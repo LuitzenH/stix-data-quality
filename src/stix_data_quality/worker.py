@@ -3,9 +3,11 @@
 import collections
 import hashlib
 import json
+import re
 
 from .codes import code_severity
 from .consistency import (
+    kill_chain_variant,
     CVE_RE,
     IsoData,
     build_vocabularies,
@@ -73,22 +75,53 @@ def relationship_checks(obj, defer):
 
 
 _SCHEMA_OPTS = None
+_MUST_OPTS = None
 _SKIP_SCHEMA = False
 _CFG = {}
 _ISO = None
 _VOCAB = {}
 
 
+# Validator best-practice codes that this tool checks itself, more precisely:
+# 202 relationship-types -> RELATIONSHIP_TYPE_UNEXPECTED (accepts indicator based-on SCO)
+# 277 countries / 278 administrative-area -> LOCATION_COUNTRY/ADMIN_AREA_INVALID (pycountry)
+# 103 uuid-check (SCOs) -> SCO_ID_NOT_DETERMINISTIC
+# 121 kill-chain-names (known chain names) -> KILL_CHAIN_NAME_VARIANT
+_VALIDATOR_CODE_RE = re.compile(r"\{(\d+)\}")
+_KILL_CHAIN_NAME_RE = re.compile(r"kill_chain_name '(.*)' should be all lowercase")
+
+
+def validator_warning_wanted(text, obj, sco_id_checked):
+    """False for validator warnings that duplicate a check of this tool."""
+    m = _VALIDATOR_CODE_RE.search(text)
+    code = m.group(1) if m else None
+    if code == "202":
+        return False
+    # validator <= 3.3 reports the country check as {201} (oasis-open/cti-stix-validator#260)
+    if code in ("277", "278") or "Location `country`" in text or "Location `administrative_area`" in text:
+        return not _ISO.available
+    if code == "103":
+        return not sco_id_checked
+    if code == "121":
+        name = _KILL_CHAIN_NAME_RE.search(text)
+        return not (name and kill_chain_variant(name.group(1)))
+    return True
+
+
 def _init_worker(skip_schema, cfg):
-    global _SCHEMA_OPTS, _SKIP_SCHEMA, _CFG, _ISO, _VOCAB
+    global _SCHEMA_OPTS, _MUST_OPTS, _SKIP_SCHEMA, _CFG, _ISO, _VOCAB
     _SKIP_SCHEMA = skip_schema
     _CFG = cfg
     _ISO = IsoData()
     _VOCAB = build_vocabularies()
     if not skip_schema:
-        # relationship types are checked by this script (RELATIONSHIP_TYPE_UNEXPECTED)
-        _SCHEMA_OPTS = ValidationOptions(strict=False, version="2.1",
-                                         disabled=["relationship-types"])
+        # All best-practice checks stay on. Disabling any check (--disable) makes
+        # stix2-validator <= 3.3 silently skip nine others (uuid-check,
+        # extension checks, six vocabularies), so overlapping checks are filtered
+        # from the results instead (see validator_warning_wanted).
+        _SCHEMA_OPTS = ValidationOptions(strict=False, version="2.1")
+        # MUST rules only: fallback when a best-practice check crashes
+        _MUST_OPTS = ValidationOptions(strict=False, version="2.1", disabled=["all"])
 
 
 def process_batch(file_no, batch):
@@ -145,15 +178,29 @@ def process_batch(file_no, batch):
             relationship_checks(obj, defer)
 
         if not _SKIP_SCHEMA:
+            sco_id_checked = cat == "sco" and expected_sco_id(obj)[0] is not None
             try:
                 result = validate_instance(obj, _SCHEMA_OPTS)
                 for issue in getattr(result, "errors", []):
                     add("error", "STIX_SCHEMA", "schema", str(issue))
                 for issue in getattr(result, "warnings", []):
-                    add("warning", "STIX_BEST_PRACTICE", "schema", str(issue))
+                    if validator_warning_wanted(str(issue), obj, sco_id_checked):
+                        add("warning", "STIX_BEST_PRACTICE", "schema", str(issue))
             except Exception as exc:  # noqa: BLE001
-                add("error", "SCHEMA_VALIDATOR_EXCEPTION", "schema",
-                    f"Validator failed: {type(exc).__name__}: {exc}")
+                # A best-practice check crashed (e.g. a property of the wrong type);
+                # validate again with the MUST rules only, so the real error shows.
+                failure = f"{type(exc).__name__}: {exc}"
+                try:
+                    result = validate_instance(obj, _MUST_OPTS)
+                except Exception as exc2:  # noqa: BLE001
+                    add("error", "SCHEMA_VALIDATOR_EXCEPTION", "schema",
+                        f"Validator failed: {type(exc2).__name__}: {exc2}")
+                else:
+                    for issue in getattr(result, "errors", []):
+                        add("error", "STIX_SCHEMA", "schema", str(issue))
+                    add("warning", "VALIDATOR_CHECK_FAILED", "schema",
+                        f"A best-practice check of the OASIS validator failed on this object "
+                        f"({failure}); only the MUST rules were checked")
 
         if oid is None:
             continue

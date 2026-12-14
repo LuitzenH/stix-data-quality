@@ -218,7 +218,8 @@ Indicators are compared with indicators and File SCOs with File SCOs: an indicat
 
 | Code | Severity | Check |
 |---|---|---|
-| `STIX_SCHEMA`, `STIX_BEST_PRACTICE` | error / warning | OASIS `stix2-validator` (skip with `--skip-schema`) |
+| `STIX_SCHEMA`, `STIX_BEST_PRACTICE` | error / warning | OASIS `stix2-validator` (skip with `--skip-schema`). All validator checks run; validator warnings that this tool checks more precisely are not repeated (see below). |
+| `VALIDATOR_CHECK_FAILED` | warning | A best-practice check of the validator crashed on the object (for example `"country": 5`). The object is validated again with the MUST rules only, so the real schema error is reported as `STIX_SCHEMA`. `SCHEMA_VALIDATOR_EXCEPTION` (error) remains for the case where that also fails. |
 | `STIX_PATTERN` | error | STIX pattern grammar (`stix2-patterns`) |
 | `HASH_FORMAT`, `HASH_SSDEEP`, `HASH_TLSH`, ... | error | Hash length and characters per algorithm, also inside patterns |
 | `IPV4_INVALID`, `IPV6_INVALID`, `MAC_INVALID` | error | Address syntax, also inside patterns |
@@ -309,6 +310,20 @@ Each finding in the report comes with concrete advice on how to fix it.
 | `--debug` | off | Show a full Python traceback on errors (contains full paths) |
 
 Exit codes: `0` no errors, `1` errors found (or warnings with `--fail-on-warning`).
+
+## Working with the OASIS validator
+
+- **No validator check is switched off.** In `stix2-validator` 3.3 and earlier, disabling any check silently skips nine others as well (103 `uuid-check`, the extension checks 305/306 and six vocabularies). stix-data-quality therefore runs all checks and filters afterwards.
+- **No duplicates.** These validator warnings are dropped because a check of this tool reports the same problem with a concrete fix:
+
+  | Validator | Replaced by |
+  |---|---|
+  | 202 `relationship-types` | `RELATIONSHIP_TYPE_UNEXPECTED` (accepts `indicator based-on <observable>`, see `--strict-relationships`) |
+  | 277 `countries` (shown as {201} up to validator 3.3), 278 `administrative-area` | `LOCATION_COUNTRY_INVALID`, `LOCATION_ADMIN_AREA_INVALID` (only when pycountry is installed) |
+  | 103 `uuid-check` for observables with ID contributing properties | `SCO_ID_NOT_DETERMINISTIC` (expected deterministic ID) |
+  | 121 `kill-chain-names` for spelling variants of known kill chains | `KILL_CHAIN_NAME_VARIANT` (the correct name) |
+
+- **Validator bugs reported upstream:** oasis-open/cti-stix-validator #260, #261 (crashes, worked around with the MUST-only fallback above) and the `--disable` issue.
 
 ## Warninglists
 

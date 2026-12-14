@@ -30,6 +30,7 @@ CODE_INFO = {
     "STIX_SCHEMA": ("structure", "Schema error (OASIS validator)"),
     "STIX_BEST_PRACTICE": ("structure", "Best-practice warning (OASIS validator)"),
     "SCHEMA_VALIDATOR_EXCEPTION": ("structure", "Schema validator failed"),
+    "VALIDATOR_CHECK_FAILED": ("structure", "A best-practice check of the OASIS validator failed; only MUST rules were checked"),
     "VERSION_CONFLICT": ("versions", "Same id + modified with different content"),
     "DUPLICATE_OBJECT": ("versions", "Identical object occurs more than once"),
     "SCO_CONTENT_DIFFERS": ("versions", "Same SCO ID with different content"),
@@ -145,6 +146,7 @@ def code_priority(code):
 
 # Warnings that are neither urgent nor recommendations.
 WARNING_CODES = {
+    "VALIDATOR_CHECK_FAILED",
     "SCO_ID_NOT_DETERMINISTIC", "LOCATION_WRONG_FIELD", "LOCATION_COUNTRY_INVALID", "LOCATION_NAME_COUNTRY_MISMATCH",
     "LOCATION_ADMIN_AREA_INVALID", "LOCATION_DUPLICATE", "EXTREF_CVE_INVALID",
     "EXTREF_ATTACK_ID_INVALID", "EXTREF_URL_INVALID", "KILL_CHAIN_NAME_VARIANT",
@@ -158,6 +160,7 @@ def code_severity(code):
 
 
 CODE_ADVICE = {
+    "VALIDATOR_CHECK_FAILED": "Fix the STIX_SCHEMA errors of the object (usually a property of the wrong type); the best-practice checks then run again.",
     "FP_NON_PUBLIC_IP": "Revoke or remove; private, loopback, link-local, multicast, reserved and documentation ranges match internal traffic.",
     "FP_BROAD_CIDR": "Narrow the range or remove it; broad ranges block or alert on large parts of the internet.",
     "FP_EMPTY_FILE_HASH": "Remove; every empty file matches this hash.",

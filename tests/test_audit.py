@@ -452,3 +452,34 @@ def test_validity_periods_and_strict_consumer_refusals(tmp_path, schema):
     assert '"region": "asia"' in region[0]
     assert summary["totals"]["objects_refused_by_strict_consumers"] == 14
     assert summary["totals"]["objects_referencing_refused_objects"] == 1
+
+
+def test_validator_interplay(tmp_path):
+    """Crashing validator checks fall back to MUST rules; no validator check is
+    switched off by accident; duplicated validator warnings are filtered."""
+    objs, expected = gen.validator_cases()
+    data = tmp_path / "validator.json"
+    json.dump(gen.bundle(objs), open(data, "w"))
+    summary, rows, _ = run_audit(tmp_path, data)
+    case = {o["id"]: o.get("x_case") for o in objs}
+    found = {}
+    for r in rows:
+        if r["object_id"] in case and case[r["object_id"]] in expected:
+            found.setdefault(case[r["object_id"]], set()).add(r["code"])
+    for c, codes in expected.items():
+        assert codes <= found.get(c, set()), (c, found.get(c))
+    assert not any(r["code"] == "SCHEMA_VALIDATOR_EXCEPTION" for r in rows)
+    bp = {}
+    for r in rows:
+        if r["code"] == "STIX_BEST_PRACTICE":
+            bp.setdefault(case.get(r["object_id"]), []).append(r["message"])
+    # vocabulary check 227 stays active (it is skipped when any validator check is disabled)
+    assert any("{227}" in m for m in bp["infra-vocab"])
+    # duplicates of this tool's own checks are not reported twice
+    assert not any("Location `country`" in m for m in bp.get("country-xx", []))
+    assert not any("kill_chain_name 'MITRE ATT&CK'" in m for m in bp.get("kill-chain-variant", []))
+    assert not any("{103}" in m for m in bp.get("sco-uuid4", []))
+    schema = [r["message"] for r in rows if case.get(r["object_id"]) == "country-int"
+              and r["code"] == "STIX_SCHEMA"]
+    assert any("country" in m for m in schema)
+

@@ -1,5 +1,18 @@
 # Changelog
 
+## 3.1.0 - 2026-12-14
+
+- All OASIS validator checks run again: passing any `disabled` option to stix2-validator
+  (<= 3.3) silently skipped nine other checks (103 `uuid-check`, 305/306 extension checks,
+  six vocabularies). Relationship-type warnings (202) are now filtered afterwards.
+- Validator warnings that duplicate a check of this tool are not repeated: 277/278
+  (countries, administrative area; when pycountry is installed), 103 for observables with
+  ID contributing properties, 121 for spelling variants of known kill chain names.
+- `VALIDATOR_CHECK_FAILED`: when a validator best-practice check crashes on an object
+  (e.g. `"country": 5`, a kill chain phase without `phase_name`), the object is validated
+  again with the MUST rules only, so the real schema error is reported instead of only
+  `SCHEMA_VALIDATOR_EXCEPTION`.
+
 ## 3.0.0 - 2026-12-14
 
 - Renamed to **stix-data-quality**. The single script is now the Python package

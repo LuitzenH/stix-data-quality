@@ -270,6 +270,18 @@ def external_reference_checks(obj, add_defer):
     return sources
 
 
+def kill_chain_variant(name):
+    """The well-known kill chain name that `name` is a spelling variant of, or None."""
+    if not isinstance(name, str) or name in KILL_CHAIN_NAMES:
+        return None
+    squeezed = fold(name.lower().replace("att&ck", "attack")).replace(" ", "")
+    for known in KILL_CHAIN_NAMES:
+        if squeezed == fold(known).replace(" ", "") or (
+                known == "lockheed-martin-cyber-kill-chain" and "lockheed" in squeezed):
+            return known
+    return None
+
+
 def kill_chain_checks(obj, defer, skip_schema):
     phases = obj.get("kill_chain_phases")
     if not isinstance(phases, list):
@@ -282,15 +294,10 @@ def kill_chain_checks(obj, defer, skip_schema):
             continue
         where = f"kill_chain_phases[{i}]"
         canonical = vocab_form(name)
-        squeezed = fold(name.lower().replace("att&ck", "attack")).replace(" ", "")
-        if name not in KILL_CHAIN_NAMES:
-            for known in KILL_CHAIN_NAMES:
-                if squeezed == fold(known).replace(" ", "") or (
-                        known == "lockheed-martin-cyber-kill-chain" and "lockheed" in squeezed):
-                    defer("KILL_CHAIN_NAME_VARIANT", where,
-                          f"kill_chain_name '{name}' should be '{known}'")
-                    canonical = known
-                    break
+        known = kill_chain_variant(name)
+        if known:
+            defer("KILL_CHAIN_NAME_VARIANT", where, f"kill_chain_name '{name}' should be '{known}'")
+            canonical = known
         valid = KILL_CHAIN_NAMES.get(canonical)
         if valid and vocab_form(phase) not in valid:
             defer("KILL_CHAIN_PHASE_UNKNOWN", where,

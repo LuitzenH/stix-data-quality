@@ -480,6 +480,48 @@ def consistency_cases():
 
 
 # --------------------------------------------------------------------------
+def validator_cases():
+    """Interplay with the OASIS validator: crashing best-practice checks, checks that
+    must stay active, and validator warnings that duplicate checks of this tool.
+
+    Returns (objects, {x_case: set of expected codes}). Negative cases expect nothing.
+    """
+    ident = author()
+
+    def sdo(case, kind, **kw):
+        d = {"type": kind, "spec_version": "2.1", "id": sid(kind), "created": ts(-30),
+             "modified": ts(-30), "created_by_ref": ident["id"],
+             "object_marking_refs": [TLP1_GREEN], "x_case": case}
+        d.update(kw)
+        return d
+
+    objs = [ident,
+            # best-practice checks of the validator crash on these (upstream #260, #261)
+            sdo("country-int", "location", name="x", country=5),
+            sdo("phase-missing", "attack-pattern", name="T1",
+                kill_chain_phases=[{"kill_chain_name": "mitre-attack"}]),
+            # validator warnings duplicated by this tool's own checks
+            sdo("country-xx", "location", name="xx", country="XX"),
+            sdo("kill-chain-variant", "attack-pattern", name="T2",
+                kill_chain_phases=[{"kill_chain_name": "MITRE ATT&CK", "phase_name": "execution"}]),
+            {"type": "ipv4-addr", "spec_version": "2.1", "id": sid("ipv4-addr"), "value": "45.9.0.2",
+             "object_marking_refs": [TLP1_GREEN], "x_case": "sco-uuid4"},
+            # a validator check that is skipped when any check is disabled (vocabulary 227)
+            sdo("infra-vocab", "infrastructure", name="i", infrastructure_types=["not-in-vocab"]),
+            # relationship types: only this tool's check (based-on SCO is accepted)
+            ]
+    expected = {
+        "country-int": {"STIX_SCHEMA", "VALIDATOR_CHECK_FAILED"},
+        "phase-missing": {"STIX_SCHEMA", "VALIDATOR_CHECK_FAILED"},
+        "country-xx": {"LOCATION_COUNTRY_INVALID"},
+        "kill-chain-variant": {"KILL_CHAIN_NAME_VARIANT"},
+        "sco-uuid4": {"SCO_ID_NOT_DETERMINISTIC"},
+        "infra-vocab": {"STIX_BEST_PRACTICE"},
+    }
+    return objs, expected
+
+
+# --------------------------------------------------------------------------
 def timeline_cases():
     """Validity periods and locations strict STIX 2.1 consumers refuse.
 
@@ -610,6 +652,8 @@ if __name__ == "__main__":
         json.dump(bundle(consistency_cases()[0]), open(out, "w"), indent=1)
     elif kind == "timeline":
         json.dump(bundle(timeline_cases()[0]), open(out, "w"), indent=1)
+    elif kind == "validator":
+        json.dump(bundle(validator_cases()[0]), open(out, "w"), indent=1)
     elif kind == "large":
         with gzip.open(out, "wt") as f:
             json.dump(bundle(large(int(sys.argv[3]) if len(sys.argv) > 3 else 200000)), f)
