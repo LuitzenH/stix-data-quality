@@ -293,7 +293,7 @@ def test_overlap_and_hash_checks_hit_only_the_right_objects(tmp_path):
 
 
 def test_value_normalisation():
-    from stix_data_quality.overlap import expected_sco_id, indicator_hashes, indicator_value_key
+    from stix_data_quality.overlap import indicator_hashes, indicator_value_key
     from stix_data_quality.patterns import analyze_pattern
 
     def key(pattern):
@@ -319,8 +319,7 @@ def test_value_normalisation():
 
 
 def test_deterministic_sco_ids_match_spec_examples():
-    from stix_data_quality.overlap import expected_sco_id, indicator_hashes, indicator_value_key
-    from stix_data_quality.patterns import analyze_pattern
+    from stix_data_quality.overlap import expected_sco_id
     # computed independently in the test generator (same STIX 2.1 section 2.9 rule)
     for kind, props in (("ipv4-addr", {"value": "8.8.8.8"}),
                         ("domain-name", {"value": "lhnetworks.nl"}),
