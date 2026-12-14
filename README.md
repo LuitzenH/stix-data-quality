@@ -49,13 +49,16 @@ This installs the `stix-dq` command and its dependencies: `ijson`, `stix2-valida
 stix-dq -i export.json -o report/
 
 # A whole directory of (gzipped) TAXII downloads, checked against the curated
-# selection of MISP warninglists (clone the repository once, see Warninglists)
+# selection of MISP warninglists (local clone, see the note below)
+git clone --depth 1 https://github.com/MISP/misp-warninglists.git
 stix-dq -i taxii-downloads/ -o report/ \
     --misp-warninglists misp-warninglists/
 
 # Fast first pass on a very large dataset: skip the (slow) OASIS schema validation
 stix-dq -i big-export.json.gz -o report/ --skip-schema
 ```
+
+> **Warninglists are not downloaded.** The tool is fully offline (see [Offline by design](#offline-by-design)), so `--misp-warninglists` needs a local clone of [MISP/misp-warninglists](https://github.com/MISP/misp-warninglists): run the `git clone` above once, point the option at that directory, and `git pull` in it whenever you want newer lists. The option is optional: without it (and without `--warninglist`) the false-positive checks against warninglists (`FP_WARNINGLIST`) are skipped, and so is the unknown-TLD check unless you pass `--tld-list`. See [Warninglists](#warninglists).
 
 Open `report/summary.html` in a browser. `report/issues.csv` holds one row per finding.
 
