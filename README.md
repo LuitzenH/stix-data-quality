@@ -323,7 +323,7 @@ Exit codes: `0` no errors, `1` errors found (or warnings with `--fail-on-warning
   | 103 `uuid-check` for observables with ID contributing properties | `SCO_ID_NOT_DETERMINISTIC` (expected deterministic ID) |
   | 121 `kill-chain-names` for spelling variants of known kill chains | `KILL_CHAIN_NAME_VARIANT` (the correct name) |
 
-- **Validator bugs reported upstream:** oasis-open/cti-stix-validator #260, #261 (crashes, worked around with the MUST-only fallback above) and the `--disable` issue.
+- **Validator bugs reported upstream:** oasis-open/cti-stix-validator #260, #261 (crashes, worked around with the MUST-only fallback above) and #266 (`--disable` skips other checks, worked around by never disabling a check). Fixes: #263, #264, #267.
 
 ## Warninglists
 
