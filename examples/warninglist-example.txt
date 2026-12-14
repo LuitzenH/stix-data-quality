@@ -1,0 +1,5 @@
+# Example warninglist: one IP, CIDR, domain or hash per line.
+# MISP warninglist JSON files (with a "list" key) are accepted as well.
+8.8.8.0/24
+1.1.1.1
+google.com

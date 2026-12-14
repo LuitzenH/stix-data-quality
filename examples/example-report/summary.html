@@ -1,0 +1,307 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
+<title>STIX data quality – summary</title>
+<style>
+body{font:14px/1.5 system-ui,-apple-system,Segoe UI,sans-serif;color:#1d232b;max-width:1100px;margin:32px auto;padding:0 24px}
+h1{font-size:24px;margin:0} h2{font-size:17px;margin:32px 0 8px;border-bottom:1px solid #dde2e8;padding-bottom:4px}
+.meta{color:#5b6672;font-size:13px} .sub{color:#6b7682;font-size:12px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:20px 0}
+.kpi{border:1px solid #dde2e8;border-radius:8px;padding:12px 14px} .kpi b{display:block;font-size:22px}
+.kpi.green b{color:#1f7a3f} .kpi.amber b{color:#a86400} .kpi.red b{color:#b3261e}
+table{border-collapse:collapse;width:100%;margin:6px 0} th,td{text-align:left;padding:5px 8px;border-bottom:1px solid #eef1f4;vertical-align:top}
+th{font-size:12px;color:#5b6672;font-weight:600} td.num{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums;width:80px}
+.barcell{width:40%} .bar{background:#eef1f4;border-radius:4px;height:10px;overflow:hidden}
+.bar span{display:block;height:100%} .blue{background:#257de0} .green{background:#2e9e57} .amber{background:#e39b1b} .red{background:#d0453b} .na{background:#c4cbd3}
+.kpi.green,.kpi.amber,.kpi.red{background:none}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:24px} li{margin:4px 0}
+.barcell.narrow{width:14%}
+code{font-size:12px} code.id{font-size:11px;word-break:break-all}
+.donutwrap{display:flex;gap:32px;align-items:center;flex-wrap:wrap;margin:8px 0} .donutwrap svg path:hover,.donutwrap svg circle:hover{opacity:.8}
+.printbtn{float:right;font:13px system-ui,sans-serif;padding:6px 12px;border:1px solid #c4cbd3;border-radius:6px;background:#fff;color:#1d232b;cursor:pointer}
+.printbtn:hover{background:#eef1f4}
+@page{size:A4;margin:14mm 12mm 16mm 12mm;@bottom-left{content:"STIX data quality – management summary";font:8pt system-ui,sans-serif;color:#6b7682}@bottom-right{content:"Page " counter(page) " of " counter(pages);font:8pt system-ui,sans-serif;color:#6b7682}}
+@media print{
+  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  body{max-width:none;margin:0;padding:0;font-size:9.5pt}
+  .noprint{display:none!important}
+  h1{font-size:18pt} h2{font-size:12.5pt;margin:18px 0 6px;break-after:avoid;page-break-after:avoid}
+  tr,.kpi,.donutwrap,svg,li{break-inside:avoid;page-break-inside:avoid}
+  thead{display:table-header-group}
+  .kpis{grid-template-columns:repeat(4,1fr)}
+  .cols{gap:16px}
+  table.legend{min-width:0}
+  a{color:inherit;text-decoration:none}
+}
+table.legend{width:auto;min-width:360px} .sw{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:8px;vertical-align:-1px}
+</style></head><body>
+<button class="printbtn noprint" onclick="window.print()" title="Print or save as PDF (A4)">Save as PDF / print</button>
+<h1>STIX data quality – management summary</h1>
+<div class="meta">2026-12-14T10:29:44+01:00 · 4 file(s) ·
+processed in 2.1 s (57 objects/s) ·
+schema validation on</div>
+
+<div class="kpis">
+<div class="kpi red"><span class="sub">Overall quality score</span><b>76.4%</b></div>
+<div class="kpi"><span class="sub">Unique objects</span><b>118</b><span class="sub">119 incl. versions</span></div>
+<div class="kpi"><span class="sub">Errors</span><b>33</b></div>
+<div class="kpi"><span class="sub">Warnings</span><b>207</b></div>
+<div class="kpi red"><span class="sub">Urgent fixes</span><b>61</b><span class="sub">218 recommendations</span></div>
+<div class="kpi red"><span class="sub">Indicators without threat context</span><b>34</b><span class="sub">3 none, 31 thin, of 36 active</span></div>
+<div class="kpi"><span class="sub">Missing references</span><b>1</b><span class="sub">1 unique objects</span></div>
+</div>
+
+<h2>Quality by dimension</h2>
+<table><tbody><tr><td>Structural validity<div class="sub">Objects without schema, pattern, hash, IP or ID errors</div></td>
+        <td class="num">82.4%</td>
+        <td class="barcell"><div class="bar"><span class="amber" style="width:82.4%"></span></div></td></tr><tr><td>Marking coverage<div class="sub">Objects with object_marking_refs or granular_markings</div></td>
+        <td class="num">94.9%</td>
+        <td class="barcell"><div class="bar"><span class="amber" style="width:94.9%"></span></div></td></tr><tr><td>Known author<div class="sub">SDOs/SROs with created_by_ref to an identity in the dataset</div></td>
+        <td class="num">97.9%</td>
+        <td class="barcell"><div class="bar"><span class="green" style="width:97.9%"></span></div></td></tr><tr><td>Referential integrity<div class="sub">References (_ref/_refs) that point to an object in the dataset</div></td>
+        <td class="num">99.6%</td>
+        <td class="barcell"><div class="bar"><span class="green" style="width:99.6%"></span></div></td></tr><tr><td>Indicators with threat context<div class="sub">Active indicators linked to a threat object (directly or via their observable) or sighted</div></td>
+        <td class="num">5.6%</td>
+        <td class="barcell"><div class="bar"><span class="red" style="width:5.6%"></span></div></td></tr><tr><td>Uniqueness and hash consistency<div class="sub">Indicators and SCOs that are not a same-author duplicate and have no conflicting hash pairing</div></td>
+        <td class="num">85.2%</td>
+        <td class="barcell"><div class="bar"><span class="amber" style="width:85.2%"></span></div></td></tr><tr><td>Consistency<div class="sub">Objects without consistency warnings (ISO codes, IDs, URLs, observable values, indicator vs observable)</div></td>
+        <td class="num">82.8%</td>
+        <td class="barcell"><div class="bar"><span class="amber" style="width:82.8%"></span></div></td></tr><tr><td>Completeness<div class="sub">Threat objects that have the fields analysts expect (description, types, aliases, ...)</div></td>
+        <td class="num">62.9%</td>
+        <td class="barcell"><div class="bar"><span class="red" style="width:62.9%"></span></div></td></tr></tbody></table>
+<div class="sub">Green ≥ 95%, amber ≥ 80%, red &lt; 80%. The overall score is the unweighted mean. Quality checks apply to the latest version of each object.</div>
+
+<h2>Key findings</h2>
+<table><thead><tr><th>Finding</th><th class="num">Affected</th><th>Share of the objects it applies to</th></tr></thead>
+<tbody><tr><td>6 objects have no marking. Without TLP, sharing rules are unclear; set a default marking in imports/connectors.</td>
+        <td class="num">5.1%</td>
+        <td class="barcell"><div class="bar"><span class="red" style="width:5.1%"></span></div>
+        <div class="sub">6 of 118</div></td></tr><tr><td>34 of 36 active indicators are not linked to any threat object, directly or via their observable (3 without any context, 31 with only labels/description). Enrich them or remove/deprioritise them; they mainly add noise to detection.</td>
+        <td class="num">94.4%</td>
+        <td class="barcell"><div class="bar"><span class="red" style="width:94.4%"></span></div>
+        <div class="sub">34 of 36</div></td></tr><tr><td>2 active indicators have expired (valid_until in the past) but are not revoked; consider cleaning them up or revoking them.</td>
+        <td class="num">5.6%</td>
+        <td class="barcell"><div class="bar"><span class="red" style="width:5.6%"></span></div>
+        <div class="sub">2 of 36</div></td></tr><tr><td>1 reference points to 1 missing object. Check whether the export is complete (all collections, --all-versions) or whether objects were deleted.</td>
+        <td class="num">0.4%</td>
+        <td class="barcell"><div class="bar"><span class="red" style="width:0.4%"></span></div>
+        <div class="sub">1 of 237</div></td></tr><tr><td>8 indicators/SCOs are duplicates from the same source or carry a conflicting hash pairing; merge them and fix the import.</td>
+        <td class="num">14.8%</td>
+        <td class="barcell"><div class="bar"><span class="red" style="width:14.8%"></span></div>
+        <div class="sub">8 of 54</div></td></tr><tr><td>20 objects have consistency problems (invalid country codes, mismatching values, malformed IDs or URLs, invalid observable values).</td>
+        <td class="num">17.2%</td>
+        <td class="barcell"><div class="bar"><span class="red" style="width:17.2%"></span></div>
+        <div class="sub">20 of 116</div></td></tr><tr><td>13 threat objects miss fields analysts expect (description, types, aliases, ...); see Consistency and completeness.</td>
+        <td class="num">37.1%</td>
+        <td class="barcell"><div class="bar"><span class="red" style="width:37.1%"></span></div>
+        <div class="sub">13 of 35</div></td></tr><tr><td>21 objects violate STIX 2.1 rules and will be refused by strict consumers (OpenTAXII, the stix2 library, other TAXII servers); 1 other object references them and would point to nothing.</td>
+        <td class="num">17.8%</td>
+        <td class="barcell"><div class="bar"><span class="red" style="width:17.8%"></span></div>
+        <div class="sub">21 of 118</div></td></tr></tbody></table>
+
+<h2>Urgent fixes</h2>
+<div class="sub">False positives, conflicting or leaking markings, indicators without threat context, expired/stale indicators, invalid relationships, duplicates and conflicting hash pairings. Fix these first.</div>
+<table><thead><tr><th>Finding</th><th class="num">Findings</th><th class="num">Objects</th><th>What to do</th></tr></thead><tbody><tr><td>Indicator matches a non-public IP range<div class="sub"><code>FP_NON_PUBLIC_IP</code></div></td>
+            <td class="num">4</td><td class="num">4</td>
+            <td>Revoke or remove; private, loopback, link-local, multicast, reserved and documentation ranges match internal traffic.</td></tr><tr><td>Indicator matches a very broad CIDR range<div class="sub"><code>FP_BROAD_CIDR</code></div></td>
+            <td class="num">1</td><td class="num">1</td>
+            <td>Narrow the range or remove it; broad ranges block or alert on large parts of the internet.</td></tr><tr><td>Indicator matches the hash of an empty file<div class="sub"><code>FP_EMPTY_FILE_HASH</code></div></td>
+            <td class="num">1</td><td class="num">1</td>
+            <td>Remove; every empty file matches this hash.</td></tr><tr><td>Indicator matches a reserved/special-use domain<div class="sub"><code>FP_RESERVED_DOMAIN</code></div></td>
+            <td class="num">3</td><td class="num">3</td>
+            <td>Remove; reserved names (RFC 2606/6761/6762) never identify a real threat.</td></tr><tr><td>Indicator value is on a warninglist/allowlist<div class="sub"><code>FP_WARNINGLIST</code></div></td>
+            <td class="num">2</td><td class="num">2</td>
+            <td>Review and revoke unless there is strong evidence; the value is on a known-benign list.</td></tr><tr><td>Object carries more than one TLP level<div class="sub"><code>MARKING_MULTIPLE_TLP</code></div></td>
+            <td class="num">1</td><td class="num">1</td>
+            <td>Keep a single TLP level per object; conflicting levels make sharing rules ambiguous.</td></tr><tr><td>Object has markings but no TLP<div class="sub"><code>MARKING_NO_TLP</code></div></td>
+            <td class="num">1</td><td class="num">1</td>
+            <td>Add a TLP marking; PAP or statements alone do not define sharing boundaries.</td></tr><tr><td>Relationship has a less restrictive TLP than its endpoints<div class="sub"><code>MARKING_RELATIONSHIP_LEAK</code></div></td>
+            <td class="num">1</td><td class="num">1</td>
+            <td>Give the relationship at least the TLP of its most restrictive endpoint; otherwise it reveals the restricted object.</td></tr><tr><td>Object less restrictive than the report/grouping it is in<div class="sub"><code>MARKING_CONTAINER_MISMATCH</code></div></td>
+            <td class="num">1</td><td class="num">1</td>
+            <td>Align the object&#x27;s TLP with the report it comes from, or confirm the lower level is intended.</td></tr><tr><td>Indicator with only labels/description, not linked to a threat object<div class="sub"><code>INDICATOR_THIN_CONTEXT</code></div></td>
+            <td class="num">31</td><td class="num">31</td>
+            <td>Link the indicator, or the observable it is based on, to the malware, actor, campaign, TTP or vulnerability it belongs to; otherwise nobody can tell why it is malicious. Revoke it if that context is unknown.</td></tr><tr><td>Indicator expired (valid_until passed) but not revoked<div class="sub"><code>INDICATOR_EXPIRED</code></div></td>
+            <td class="num">2</td><td class="num">2</td>
+            <td>Revoke expired indicators or extend valid_until if they are still relevant.</td></tr><tr><td>Indicator without valid_until and not updated for a long time<div class="sub"><code>INDICATOR_STALE</code></div></td>
+            <td class="num">1</td><td class="num">1</td>
+            <td>Set valid_until or review/revoke; indicators without expiry stay active forever.</td></tr><tr><td>Relationship type not defined in STIX 2.1 for these object types<div class="sub"><code>RELATIONSHIP_TYPE_UNEXPECTED</code></div></td>
+            <td class="num">1</td><td class="num">1</td>
+            <td>Use a relationship type defined in the STIX 2.1 spec for this source/target, or related-to.</td></tr><tr><td>Relationship from an object to itself<div class="sub"><code>RELATIONSHIP_SELF</code></div></td>
+            <td class="num">1</td><td class="num">1</td>
+            <td>Remove; a relationship from an object to itself carries no information.</td></tr><tr><td>Active relationship to a revoked object<div class="sub"><code>RELATIONSHIP_TO_REVOKED</code></div></td>
+            <td class="num">1</td><td class="num">1</td>
+            <td>Revoke the relationship as well, or point it to the replacing object.</td></tr><tr><td>Duplicate indicator (same author, different IDs)<div class="sub"><code>INDICATOR_DUPLICATE</code></div></td>
+            <td class="num">4</td><td class="num">4</td>
+            <td>Use deterministic IDs in the import/connector and merge the objects into one indicator.</td></tr><tr><td>SCO duplicate (non-deterministic ID)<div class="sub"><code>SCO_DUPLICATE</code></div></td>
+            <td class="num">2</td><td class="num">2</td>
+            <td>Generate SCO IDs as UUIDv5 from the ID-contributing properties (STIX 2.1 section 2.9) and merge the duplicates.</td></tr><tr><td>Conflicting hash pairing<div class="sub"><code>HASH_PAIRING_CONFLICT</code></div></td>
+            <td class="num">2</td><td class="num">2</td>
+            <td>Hashes of different files have been merged into one object; check the source and split the objects. (A true MD5/SHA-1 collision is possible but rare.)</td></tr><tr><td>Indicator value differs from the observable it is based on<div class="sub"><code>INDICATOR_OBSERVABLE_MISMATCH</code></div></td>
+            <td class="num">1</td><td class="num">1</td>
+            <td>The indicator is linked to the wrong observable, or one of the two was edited; correct the value or the relationship.</td></tr></tbody></table>
+
+<h2>Recommendations</h2>
+<div class="sub">Improvements that raise the value of the dataset (severity info).</div>
+<table><thead><tr><th>Finding</th><th class="num">Findings</th><th class="num">Objects</th><th>What to do</th></tr></thead><tbody><tr><td>TLP 1.0 marking in a dataset that also uses TLP 2.0<div class="sub"><code>MARKING_TLP_VERSION_MIX</code></div></td>
+            <td class="num">104</td><td class="num">104</td>
+            <td>Move to TLP 2.0 (current FIRST standard): TLP:WHITE becomes TLP:CLEAR; for TLP:AMBER check whether AMBER or AMBER+STRICT matches the intended sharing.</td></tr><tr><td>Indicator/relationship without confidence<div class="sub"><code>CONFIDENCE_MISSING</code></div></td>
+            <td class="num">21</td><td class="num">21</td>
+            <td>Set confidence (0-100) so consumers can weigh and filter the intelligence.</td></tr><tr><td>Same name/alias in multiple objects of the same type<div class="sub"><code>DUPLICATE_ENTITY_NAME</code></div></td>
+            <td class="num">10</td><td class="num">10</td>
+            <td>Merge or link (duplicate-of) objects describing the same entity.</td></tr><tr><td>Report/indicator/vulnerability without external_references<div class="sub"><code>EXTERNAL_REFERENCES_MISSING</code></div></td>
+            <td class="num">16</td><td class="num">16</td>
+            <td>Add the source (URL, report ID, CVE) as external reference.</td></tr><tr><td>Attack pattern without MITRE ATT&amp;CK ID<div class="sub"><code>ATTACK_ID_MISSING</code></div></td>
+            <td class="num">2</td><td class="num">2</td>
+            <td>Add the MITRE ATT&amp;CK technique ID as external reference.</td></tr><tr><td>Same label written in different ways<div class="sub"><code>LABEL_VARIANTS</code></div></td>
+            <td class="num">1</td><td class="num">—</td>
+            <td>Normalise labels to one spelling (or a vocabulary/taxonomy).</td></tr><tr><td>Very short description<div class="sub"><code>DESCRIPTION_TOO_SHORT</code></div></td>
+            <td class="num">7</td><td class="num">7</td>
+            <td>Write a description that explains what the object is and why it matters.</td></tr><tr><td>Indicator without indicator_types<div class="sub"><code>INDICATOR_NO_TYPES</code></div></td>
+            <td class="num">16</td><td class="num">16</td>
+            <td>Set indicator_types (e.g. malicious-activity, anomalous-activity).</td></tr><tr><td>Indicator without kill_chain_phases<div class="sub"><code>INDICATOR_NO_KILL_CHAIN</code></div></td>
+            <td class="num">16</td><td class="num">16</td>
+            <td>Add kill_chain_phases so detections can be placed in the attack chain.</td></tr><tr><td>created/modified lies in the future<div class="sub"><code>TIMESTAMP_FUTURE</code></div></td>
+            <td class="num">2</td><td class="num">1</td>
+            <td>Fix the clock/time zone of the producing system.</td></tr><tr><td>Report/grouping without object_refs<div class="sub"><code>REPORT_EMPTY</code></div></td>
+            <td class="num">1</td><td class="num">1</td>
+            <td>Add the objects the report describes or remove the empty report.</td></tr><tr><td>Report/grouping that only contains observables<div class="sub"><code>REPORT_OBSERVABLES_ONLY</code></div></td>
+            <td class="num">2</td><td class="num">2</td>
+            <td>Add the threat context (malware, actor, TTPs, indicators) the observables relate to.</td></tr><tr><td>Hash already covered by multihash object<div class="sub"><code>HASH_COVERED_BY_MULTIHASH</code></div></td>
+            <td class="num">1</td><td class="num">1</td>
+            <td>Merge into the multihash object and keep author, markings, validity and relationships; do not just delete it.</td></tr><tr><td>Same country or city written in different ways<div class="sub"><code>LOCATION_NAME_VARIANTS</code></div></td>
+            <td class="num">1</td><td class="num">—</td>
+            <td>Pick one spelling per country/city and merge the location objects.</td></tr><tr><td>Spelling variant of an open-vocabulary value<div class="sub"><code>VOCAB_VARIANT</code></div></td>
+            <td class="num">1</td><td class="num">1</td>
+            <td>Use the exact vocabulary value (lower case, hyphens) so filters and dashboards group it correctly.</td></tr><tr><td>Duplicate external reference in one object<div class="sub"><code>EXTREF_DUPLICATE</code></div></td>
+            <td class="num">1</td><td class="num">1</td>
+            <td>Remove the duplicate external reference.</td></tr><tr><td>Same reference source written in different ways<div class="sub"><code>EXTREF_SOURCE_VARIANTS</code></div></td>
+            <td class="num">1</td><td class="num">—</td>
+            <td>Use one source_name per source (e.g. mitre-attack, cve).</td></tr><tr><td>Vulnerability named after a CVE without a CVE reference<div class="sub"><code>VULN_CVE_REFERENCE_MISSING</code></div></td>
+            <td class="num">1</td><td class="num">1</td>
+            <td>Add an external reference with source_name &#x27;cve&#x27; and the CVE ID as external_id.</td></tr><tr><td>Phase does not exist in this kill chain<div class="sub"><code>KILL_CHAIN_PHASE_UNKNOWN</code></div></td>
+            <td class="num">1</td><td class="num">1</td>
+            <td>Use a phase name of this kill chain (for ATT&amp;CK: the tactic short name, e.g. initial-access).</td></tr><tr><td>Object misses fields analysts expect<div class="sub"><code>INCOMPLETE_OBJECT</code></div></td>
+            <td class="num">13</td><td class="num">13</td>
+            <td>Fill in the missing fields; they are what analysts search and filter on.</td></tr></tbody></table>
+
+<h2>Indicators</h2>
+<div class="cols"><div>
+<div class="donutwrap"><svg viewBox="0 0 190 190" width="190" height="190" role="img" aria-label="Share of objects per marking"><defs><pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" fill="#a35f00"/><rect width="2" height="6" fill="#fff" fill-opacity=".55"/></pattern></defs><path d="M95.00,2.00 A93.0,93.0 0 0 1 111.15,3.41 L105.59,34.93 A61.0,61.0 0 0 0 95.00,34.00 Z" fill="#008a17" stroke="#fff" stroke-width="2"><title>Threat context – direct relationship to a threat object: 1 objects (2.8%)</title></path><path d="M111.15,3.41 A93.0,93.0 0 0 1 126.81,7.61 L115.86,37.68 A61.0,61.0 0 0 0 105.59,34.93 Z" fill="#257de0" stroke="#fff" stroke-width="2"><title>Sighted (no threat relationship): 1 objects (2.8%)</title></path><path d="M126.81,7.61 A93.0,93.0 0 1 1 48.50,14.46 L64.50,42.17 A61.0,61.0 0 1 0 115.86,37.68 Z" fill="#f2a600" stroke="#fff" stroke-width="2"><title>Thin – only labels/description: 31 objects (86.1%)</title></path><path d="M48.50,14.46 A93.0,93.0 0 0 1 95.00,2.00 L95.00,34.00 A61.0,61.0 0 0 0 64.50,42.17 Z" fill="#ec4647" stroke="#fff" stroke-width="2"><title>Contextless – nothing: 3 objects (8.3%)</title></path><text x="95.0" y="91.0" text-anchor="middle" font-size="22" font-weight="600" fill="#1d232b">36</text><text x="95.0" y="111.0" text-anchor="middle" font-size="12" fill="#5b6672">indicators</text></svg><table class="legend"><thead><tr><th>Indicator context</th><th class="num">Count</th><th class="num">%</th></tr></thead><tbody><tr><td><span class="sw" style="background:#008a17"></span>Threat context – direct relationship to a threat object</td>
+            <td class="num">1</td><td class="num">2.8%</td></tr><tr><td><span class="sw" style="background:#257de0"></span>Sighted (no threat relationship)</td>
+            <td class="num">1</td><td class="num">2.8%</td></tr><tr><td><span class="sw" style="background:#f2a600"></span>Thin – only labels/description</td>
+            <td class="num">31</td><td class="num">86.1%</td></tr><tr><td><span class="sw" style="background:#ec4647"></span>Contextless – nothing</td>
+            <td class="num">3</td><td class="num">8.3%</td></tr></tbody></table></div>
+<div class="sub">Threat objects: malware, threat actor, intrusion set, campaign, attack pattern, tool,
+vulnerability, infrastructure, incident. Via observable = one hop: indicator → observable (SCO or
+observed-data) → threat object. Labels count as weak context; a description counts when it is at
+least 20 characters and not just the pattern, name or value.
+0 indicators without threat context are contained in a report/grouping/note.</div>
+</div><div>
+<table><thead><tr><th>Attribute (an indicator can have several)</th><th class='num'>Count</th><th class='num'>%</th><th></th></tr></thead><tbody><tr><td>Linked to an observable</td><td class="num">2</td>
+            <td class="num">5.6%</td><td class="barcell"><div class="bar"><span class="blue" style="width:5.6%"></span></div></td></tr><tr><td>Direct relationship to a threat object</td><td class="num">1</td>
+            <td class="num">2.8%</td><td class="barcell"><div class="bar"><span class="blue" style="width:2.8%"></span></div></td></tr><tr><td>Threat object via observable</td><td class="num">0</td>
+            <td class="num">0.0%</td><td class="barcell"><div class="bar"><span class="blue" style="width:0.0%"></span></div></td></tr><tr><td>Sighted</td><td class="num">1</td>
+            <td class="num">2.8%</td><td class="barcell"><div class="bar"><span class="blue" style="width:2.8%"></span></div></td></tr><tr><td>With labels</td><td class="num">32</td>
+            <td class="num">88.9%</td><td class="barcell"><div class="bar"><span class="blue" style="width:88.9%"></span></div></td></tr><tr><td>With meaningful description</td><td class="num">21</td>
+            <td class="num">58.3%</td><td class="barcell"><div class="bar"><span class="blue" style="width:58.3%"></span></div></td></tr><tr><td>In report/grouping</td><td class="num">1</td>
+            <td class="num">2.8%</td><td class="barcell"><div class="bar"><span class="blue" style="width:2.8%"></span></div></td></tr><tr><td>Expired (valid_until passed)</td><td class="num">2</td>
+            <td class="num">5.6%</td><td class="barcell"><div class="bar"><span class="blue" style="width:5.6%"></span></div></td></tr></tbody></table>
+<table><thead><tr><th>pattern_type</th><th>Count</th></tr></thead><tbody><tr><td>stix</td><td>36</td></tr></tbody></table>
+</div></div>
+<div class="cols"><div>
+<table><thead><tr><th>Last update (modified)</th><th>Active indicators</th></tr></thead><tbody><tr><td>&lt; 30 days</td><td>14</td></tr><tr><td>30-90 days</td><td>21</td></tr><tr><td>&gt; 2 years</td><td>1</td></tr></tbody></table>
+</div><div>
+<table><thead><tr><th>Confidence (indicators + relationships)</th><th>Count</th></tr></thead><tbody><tr><td>missing</td><td>21</td></tr><tr><td>0</td><td>0</td></tr><tr><td>1-29</td><td>0</td></tr><tr><td>30-69</td><td>4</td></tr><tr><td>70-100</td><td>20</td></tr></tbody></table>
+</div></div>
+
+<h2>Markings</h2>
+<div class="donutwrap"><svg viewBox="0 0 220 220" width="220" height="220" role="img" aria-label="Share of objects per marking"><defs><pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" fill="#a35f00"/><rect width="2" height="6" fill="#fff" fill-opacity=".55"/></pattern></defs><path d="M110.00,2.00 A108.0,108.0 0 1 1 41.07,26.86 L64.05,54.57 A72.0,72.0 0 1 0 110.00,38.00 Z" fill="#008a17" stroke="#fff" stroke-width="2"><title>TLP:GREEN: 105 objects (89.0%)</title></path><path d="M41.07,26.86 A108.0,108.0 0 0 1 65.37,11.65 L80.25,44.43 A72.0,72.0 0 0 0 64.05,54.57 Z" fill="#ec4647" stroke="#fff" stroke-width="2"><title>TLP:RED: 5 objects (4.2%)</title></path><path d="M65.37,11.65 A108.0,108.0 0 0 1 70.67,9.42 L83.78,42.94 A72.0,72.0 0 0 0 80.25,44.43 Z" fill="#ee7fac" stroke="#fff" stroke-width="2"><title>Conflicting TLP levels: 1 objects (0.8%)</title></path><path d="M70.67,9.42 A108.0,108.0 0 0 1 76.08,7.47 L87.39,41.64 A72.0,72.0 0 0 0 83.78,42.94 Z" fill="#257de0" stroke="#fff" stroke-width="2"><title>Other markings only (no TLP): 1 objects (0.8%)</title></path><path d="M76.08,7.47 A108.0,108.0 0 0 1 110.00,2.00 L110.00,38.00 A72.0,72.0 0 0 0 87.39,41.64 Z" fill="#59636e" stroke="#fff" stroke-width="2"><title>No marking: 6 objects (5.1%)</title></path><text x="110.0" y="106.0" text-anchor="middle" font-size="22" font-weight="600" fill="#1d232b">118</text><text x="110.0" y="126.0" text-anchor="middle" font-size="12" fill="#5b6672">objects</text></svg>
+<table class="legend"><thead><tr><th>Marking (share of 118 objects)</th><th class="num">Objects</th><th class="num">%</th></tr></thead><tbody><tr><td><span class="sw" style="background:#008a17"></span>TLP:GREEN</td>
+        <td class="num">105</td><td class="num">89.0%</td></tr><tr><td><span class="sw" style="background:#ec4647"></span>TLP:RED</td>
+        <td class="num">5</td><td class="num">4.2%</td></tr><tr><td><span class="sw" style="background:#ee7fac"></span>Conflicting TLP levels</td>
+        <td class="num">1</td><td class="num">0.8%</td></tr><tr><td><span class="sw" style="background:#257de0"></span>Other markings only (no TLP)</td>
+        <td class="num">1</td><td class="num">0.8%</td></tr><tr><td><span class="sw" style="background:#59636e"></span>No marking</td>
+        <td class="num">6</td><td class="num">5.1%</td></tr></tbody></table></div>
+<div class="sub">Each object is counted once, by its TLP level. Objects carrying several different TLP levels count as conflicting.
+TLP versions: 6 objects use TLP 2.0, 104 use TLP 1.0 (1 both).
+Mixed TLP versions: see MARKING_TLP_VERSION_MIX.</div>
+<div class="cols"><div>
+<table><thead><tr><th>Marking combination</th><th>Objects</th><th>%</th></tr></thead><tbody><tr><td>TLP:GREEN</td><td>105</td><td>89.0</td></tr><tr><td>(no object_marking_refs)</td><td>6</td><td>5.1</td></tr><tr><td>TLP:RED</td><td>5</td><td>4.2</td></tr><tr><td>TLP:GREEN + TLP:RED</td><td>1</td><td>0.8</td></tr><tr><td>PAP:AMBER</td><td>1</td><td>0.8</td></tr></tbody></table>
+</div><div>
+<table><thead><tr><th>Marking definition</th><th>Objects</th></tr></thead><tbody><tr><td>TLP:GREEN</td><td>106</td></tr><tr><td>TLP:RED</td><td>6</td></tr><tr><td>PAP:AMBER</td><td>1</td></tr></tbody></table>
+</div></div>
+
+<h2>Authors</h2>
+<div class="donutwrap"><svg viewBox="0 0 190 190" width="190" height="190" role="img" aria-label="Share of objects per marking"><defs><pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" fill="#a35f00"/><rect width="2" height="6" fill="#fff" fill-opacity=".55"/></pattern></defs><path d="M95.00,2.00 A93.0,93.0 0 1 1 50.20,13.50 L65.61,41.55 A61.0,61.0 0 1 0 95.00,34.00 Z" fill="#257de0" stroke="#fff" stroke-width="2"><title>LH Networks B.V.: 92 objects (92.0%)</title></path><path d="M50.20,13.50 A93.0,93.0 0 0 1 55.40,10.85 L69.03,39.81 A61.0,61.0 0 0 0 65.61,41.55 Z" fill="#f47230" stroke="#fff" stroke-width="2"><title>Partner CERT (fictional): 1 objects (1.0%)</title></path><path d="M55.40,10.85 A93.0,93.0 0 0 1 95.00,2.00 L95.00,34.00 A61.0,61.0 0 0 0 69.03,39.81 Z" fill="#59636e" stroke="#fff" stroke-width="2"><title>(no author): 7 objects (7.0%)</title></path><text x="95.0" y="91.0" text-anchor="middle" font-size="22" font-weight="600" fill="#1d232b">100</text><text x="95.0" y="111.0" text-anchor="middle" font-size="12" fill="#5b6672">objects</text></svg><table class="legend"><thead><tr><th>Author (SDOs and SROs)</th><th class="num">Count</th><th class="num">%</th></tr></thead><tbody><tr><td><span class="sw" style="background:#257de0"></span>LH Networks B.V.</td>
+            <td class="num">92</td><td class="num">92.0%</td></tr><tr><td><span class="sw" style="background:#f47230"></span>Partner CERT (fictional)</td>
+            <td class="num">1</td><td class="num">1.0%</td></tr><tr><td><span class="sw" style="background:#59636e"></span>(no author)</td>
+            <td class="num">7</td><td class="num">7.0%</td></tr></tbody></table></div>
+<div class="sub">93 of 95 SDOs/SROs with known author; 2 without created_by_ref. The seven largest authors are shown; the rest is grouped as Other.</div>
+
+<h2>Quality per source</h2>
+<table><thead><tr><th>Source</th><th class='num'>Objects</th><th class='num'>Score</th><th></th><th class='num'>Marked</th><th class='num'>Threat context</th><th class='num'>Complete</th><th class='num'>Clean</th><th class='num'>Urgent</th><th class='num'>Errors</th></tr></thead><tbody><tr><td>LH Networks B.V. (c52485ba)</td><td class="num">32</td><td class="num"><b>39%</b></td><td class="barcell narrow"><div class="bar"><span class="red" style="width:39.2%"></span></div></td><td class="num">100%</td><td class="num">5%</td><td class="num">33%</td><td class="num">19%</td><td class="num">37</td><td class="num">1</td></tr><tr><td>LH Networks B.V. (fbdffa3f)</td><td class="num">27</td><td class="num"><b>69%</b></td><td class="barcell narrow"><div class="bar"><span class="red" style="width:68.6%"></span></div></td><td class="num">100%</td><td class="num">0%</td><td class="num">93%</td><td class="num">82%</td><td class="num">2</td><td class="num">3</td></tr><tr><td>LH Networks B.V. (7a48d027)</td><td class="num">21</td><td class="num"><b>48%</b></td><td class="barcell narrow"><div class="bar"><span class="red" style="width:48.2%"></span></div></td><td class="num">100%</td><td class="num">50%</td><td class="num">0%</td><td class="num">43%</td><td class="num">1</td><td class="num">22</td></tr><tr><td>LH Networks B.V. (b3a50a08)</td><td class="num">11</td><td class="num"><b>36%</b></td><td class="barcell narrow"><div class="bar"><span class="red" style="width:36.4%"></span></div></td><td class="num">100%</td><td class="num">0%</td><td class="num">—</td><td class="num">9%</td><td class="num">16</td><td class="num">0</td></tr><tr><td>Partner CERT (fictional)</td><td class="num">2</td><td class="num"><b>50%</b></td><td class="barcell narrow"><div class="bar"><span class="red" style="width:50.0%"></span></div></td><td class="num">100%</td><td class="num">0%</td><td class="num">—</td><td class="num">50%</td><td class="num">2</td><td class="num">0</td></tr><tr><td>(no author)</td><td class="num">2</td><td class="num"><b>67%</b></td><td class="barcell narrow"><div class="bar"><span class="red" style="width:66.7%"></span></div></td><td class="num">0%</td><td class="num">—</td><td class="num">100%</td><td class="num">100%</td><td class="num">0</td><td class="num">0</td></tr></tbody></table>
+<div class="sub">Per author (created_by_ref; for observables x_opencti_created_by_ref). Score = mean of: marking
+coverage, indicators with threat context, complete objects and clean objects (no errors or urgent
+findings). Observables without an author are left out. </div>
+
+<h2>Referential integrity</h2>
+<div class="sub">1 of 237 references point to an object that is not in the dataset.</div>
+<div class="cols"><div>
+<div class="donutwrap"><svg viewBox="0 0 190 190" width="190" height="190" role="img" aria-label="Share of objects per marking"><defs><pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" fill="#a35f00"/><rect width="2" height="6" fill="#fff" fill-opacity=".55"/></pattern></defs><circle cx="95.0" cy="95.0" r="77.0" fill="none" stroke="#257de0" stroke-width="32"><title>ipv4-addr: 1 objects (100.0%)</title></circle><text x="95.0" y="91.0" text-anchor="middle" font-size="22" font-weight="600" fill="#1d232b">1</text><text x="95.0" y="111.0" text-anchor="middle" font-size="12" fill="#5b6672">missing refs</text></svg><table class="legend"><thead><tr><th>Missing references by object type</th><th class="num">Count</th><th class="num">%</th></tr></thead><tbody><tr><td><span class="sw" style="background:#257de0"></span>ipv4-addr</td>
+            <td class="num">1</td><td class="num">100.0%</td></tr></tbody></table></div>
+</div><div>
+<table><thead><tr><th>Most referenced missing objects (share of missing references)</th><th class='num'>Count</th><th class='num'>%</th><th></th></tr></thead><tbody><tr><td><code class="id">ipv4-addr--f29a59a7-c8d5-496b-94ec-88a10e44bba4</code></td><td class="num">1</td>
+            <td class="num">100.0%</td><td class="barcell"><div class="bar"><span class="red" style="width:100.0%"></span></div></td></tr></tbody></table>
+</div></div>
+
+<h2>Overlap and duplicates</h2>
+<div class="cols"><div>
+<table><thead><tr><th>Measure</th><th>Count</th></tr></thead><tbody><tr><td>Indicators/SCOs compared on value</td><td>54</td></tr><tr><td>Distinct values</td><td>49</td></tr><tr><td>Duplicate indicators (same author, different IDs)</td><td>4</td></tr><tr><td>SCO duplicates (non-deterministic ID)</td><td>2</td></tr><tr><td>SCO IDs that are not the deterministic UUIDv5</td><td>2</td></tr><tr><td>Values reported by multiple sources</td><td>2</td></tr><tr><td>Multihash objects</td><td>4</td></tr><tr><td>Hashes already covered by a multihash object</td><td>1</td></tr><tr><td>Objects with a conflicting hash pairing</td><td>2</td></tr></tbody></table>
+<div class="sub">Same author under different IDs is a duplicate (urgent). The same value from
+different authors is overlap between sources: confirmation, not an error. Indicator values are
+normalised (IP canonical form, lower-case domains and hashes, hash algorithm names); patterns with
+more than one comparison only match when identical apart from whitespace.</div>
+</div><div>
+<table><thead><tr><th>Value reported by most sources</th><th>Sources</th><th>Objects</th><th>Authors</th></tr></thead><tbody><tr><td>ipv6-addr:value = 2001:db8::1</td><td>2</td><td>2</td><td>LH Networks B.V., Partner CERT (fictional)</td></tr><tr><td>url: https://lhnetworks.nl/a</td><td>2</td><td>2</td><td>LH Networks B.V., Partner CERT (fictional)</td></tr></tbody></table>
+</div></div>
+
+<h2>Consistency and completeness</h2>
+<div class="cols"><div>
+<table><thead><tr><th>Type</th><th class="num">Objects</th><th class="num">Complete</th><th></th><th>Most often missing</th></tr></thead><tbody>
+<tr><td>attack-pattern</td><td class="num">7</td><td class="num">85.7%</td><td class="barcell"><div class="bar"><span class="amber" style="width:85.7%"></span></div></td><td>kill_chain_phases (1)</td></tr><tr><td>identity</td><td class="num">7</td><td class="num">100.0%</td><td class="barcell"><div class="bar"><span class="green" style="width:100.0%"></span></div></td><td>—</td></tr><tr><td>malware</td><td class="num">5</td><td class="num">20.0%</td><td class="barcell"><div class="bar"><span class="red" style="width:20.0%"></span></div></td><td>malware_types (4), description (2)</td></tr><tr><td>campaign</td><td class="num">3</td><td class="num">33.3%</td><td class="barcell"><div class="bar"><span class="red" style="width:33.3%"></span></div></td><td>description (2)</td></tr><tr><td>report</td><td class="num">3</td><td class="num">100.0%</td><td class="barcell"><div class="bar"><span class="green" style="width:100.0%"></span></div></td><td>—</td></tr><tr><td>threat-actor</td><td class="num">3</td><td class="num">33.3%</td><td class="barcell"><div class="bar"><span class="red" style="width:33.3%"></span></div></td><td>threat_actor_types (2), aliases (2), description (2)</td></tr><tr><td>tool</td><td class="num">3</td><td class="num">33.3%</td><td class="barcell"><div class="bar"><span class="red" style="width:33.3%"></span></div></td><td>tool_types (2), description (1)</td></tr><tr><td>vulnerability</td><td class="num">2</td><td class="num">100.0%</td><td class="barcell"><div class="bar"><span class="green" style="width:100.0%"></span></div></td><td>—</td></tr><tr><td>infrastructure</td><td class="num">1</td><td class="num">0.0%</td><td class="barcell"><div class="bar"><span class="red" style="width:0.0%"></span></div></td><td>infrastructure_types (1), description (1)</td></tr><tr><td>intrusion-set</td><td class="num">1</td><td class="num">0.0%</td><td class="barcell"><div class="bar"><span class="red" style="width:0.0%"></span></div></td><td>aliases (1), description (1)</td></tr>
+</tbody></table>
+<div class="sub">Expected fields per type: threat actor (types, aliases, description), intrusion set
+(aliases, description), malware/tool/infrastructure (types, description), campaign (description,
+first_seen), attack pattern (description, kill chain phases), identity (identity_class, sectors for
+organisations), report, vulnerability, course of action, incident (description).</div>
+</div><div>
+<table><thead><tr><th>Consistency finding</th><th>Count</th></tr></thead><tbody><tr><td>Same country or city in several location objects</td><td>5</td></tr><tr><td>Region or country stored as city or name</td><td>2</td></tr><tr><td>Country is not an ISO 3166-1 alpha-2 code</td><td>1</td></tr><tr><td>Location name and country code disagree</td><td>1</td></tr><tr><td>Administrative area is not a valid ISO 3166-2 code for the country</td><td>1</td></tr><tr><td>Same country or city written in different ways</td><td>1</td></tr><tr><td>Spelling variant of an open-vocabulary value</td><td>1</td></tr><tr><td>Indicator value differs from the observable it is based on</td><td>1</td></tr><tr><td>Malformed CVE identifier</td><td>1</td></tr><tr><td>Malformed MITRE ATT&amp;CK identifier</td><td>1</td></tr><tr><td>External reference URL is not valid</td><td>1</td></tr><tr><td>Duplicate external reference in one object</td><td>1</td></tr><tr><td>Same reference source written in different ways</td><td>1</td></tr><tr><td>Vulnerability named after a CVE without a CVE reference</td><td>1</td></tr><tr><td>Kill chain name written differently from the standard name</td><td>1</td></tr><tr><td>Phase does not exist in this kill chain</td><td>1</td></tr><tr><td>Domain name is not syntactically valid</td><td>1</td></tr><tr><td>Unknown top-level domain</td><td>1</td></tr><tr><td>E-mail address is not valid</td><td>1</td></tr><tr><td>URL is not valid</td><td>1</td></tr><tr><td>AS number out of range</td><td>1</td></tr></tbody></table>
+<div class="sub">Locations: 13, distinct countries: 4.
+ISO 3166 checks: on.
+Unknown-TLD check: MISP warninglist &#x27;tlds&#x27; (1,435 TLDs).</div>
+</div></div>
+
+<h2>Findings by code</h2>
+<table><thead><tr><th>Code</th><th>Severity</th><th>Category</th><th>Description</th><th>Findings</th><th>Objects</th></tr></thead><tbody><tr><td>STIX_BEST_PRACTICE</td><td>warning</td><td>structure</td><td>Best-practice warning (OASIS validator)</td><td>112</td><td>79</td></tr><tr><td>MARKING_TLP_VERSION_MIX</td><td>info</td><td>marking</td><td>TLP 1.0 marking in a dataset that also uses TLP 2.0</td><td>104</td><td>104</td></tr><tr><td>INDICATOR_THIN_CONTEXT</td><td>warning</td><td>context</td><td>Indicator with only labels/description, not linked to a threat object</td><td>31</td><td>31</td></tr><tr><td>CONFIDENCE_MISSING</td><td>info</td><td>confidence</td><td>Indicator/relationship without confidence</td><td>21</td><td>21</td></tr><tr><td>STIX_SCHEMA</td><td>error</td><td>structure</td><td>Schema error (OASIS validator)</td><td>21</td><td>21</td></tr><tr><td>EXTERNAL_REFERENCES_MISSING</td><td>info</td><td>provenance</td><td>Report/indicator/vulnerability without external_references</td><td>16</td><td>16</td></tr><tr><td>INDICATOR_NO_KILL_CHAIN</td><td>info</td><td>metadata</td><td>Indicator without kill_chain_phases</td><td>16</td><td>16</td></tr><tr><td>INDICATOR_NO_TYPES</td><td>info</td><td>metadata</td><td>Indicator without indicator_types</td><td>16</td><td>16</td></tr><tr><td>INCOMPLETE_OBJECT</td><td>info</td><td>completeness</td><td>Object misses fields analysts expect</td><td>13</td><td>13</td></tr><tr><td>TIMESTAMP_ORDER</td><td>error</td><td>structure</td><td>Timestamps in wrong order</td><td>11</td><td>11</td></tr><tr><td>DUPLICATE_ENTITY_NAME</td><td>info</td><td>duplicates</td><td>Same name/alias in multiple objects of the same type</td><td>10</td><td>10</td></tr><tr><td>DESCRIPTION_TOO_SHORT</td><td>info</td><td>metadata</td><td>Very short description</td><td>7</td><td>7</td></tr><tr><td>MARKING_MISSING</td><td>warning</td><td>marking</td><td>Object without marking (TLP/statement)</td><td>6</td><td>6</td></tr><tr><td>LOCATION_DUPLICATE</td><td>warning</td><td>consistency</td><td>Same country or city in several location objects</td><td>5</td><td>5</td></tr><tr><td>FP_NON_PUBLIC_IP</td><td>warning</td><td>false-positive</td><td>Indicator matches a non-public IP range</td><td>4</td><td>4</td></tr><tr><td>INDICATOR_DUPLICATE</td><td>warning</td><td>duplicates</td><td>Duplicate indicator (same author, different IDs)</td><td>4</td><td>4</td></tr><tr><td>VALUE_MULTIPLE_SOURCES</td><td>info</td><td>overlap</td><td>Value reported by multiple sources</td><td>4</td><td>4</td></tr><tr><td>FP_RESERVED_DOMAIN</td><td>warning</td><td>false-positive</td><td>Indicator matches a reserved/special-use domain</td><td>3</td><td>3</td></tr><tr><td>INDICATOR_CONTEXTLESS</td><td>warning</td><td>context</td><td>Indicator without any context (no threat relationship, sighting, labels or meaningful description)</td><td>3</td><td>3</td></tr><tr><td>ATTACK_ID_MISSING</td><td>info</td><td>provenance</td><td>Attack pattern without MITRE ATT&amp;CK ID</td><td>2</td><td>2</td></tr><tr><td>AUTHOR_MISSING</td><td>warning</td><td>author</td><td>SDO/SRO without created_by_ref</td><td>2</td><td>2</td></tr><tr><td>FP_WARNINGLIST</td><td>warning</td><td>false-positive</td><td>Indicator value is on a warninglist/allowlist</td><td>2</td><td>2</td></tr><tr><td>HASH_PAIRING_CONFLICT</td><td>warning</td><td>duplicates</td><td>Conflicting hash pairing</td><td>2</td><td>2</td></tr><tr><td>INDICATOR_EXPIRED</td><td>warning</td><td>freshness</td><td>Indicator expired (valid_until passed) but not revoked</td><td>2</td><td>2</td></tr><tr><td>LOCATION_WRONG_FIELD</td><td>warning</td><td>consistency</td><td>Region or country stored as city or name</td><td>2</td><td>2</td></tr><tr><td>REPORT_OBSERVABLES_ONLY</td><td>info</td><td>reports</td><td>Report/grouping that only contains observables</td><td>2</td><td>2</td></tr><tr><td>SCO_DUPLICATE</td><td>warning</td><td>duplicates</td><td>SCO duplicate (non-deterministic ID)</td><td>2</td><td>2</td></tr><tr><td>SCO_ID_NOT_DETERMINISTIC</td><td>warning</td><td>duplicates</td><td>SCO ID is not the deterministic UUIDv5 of its ID-contributing properties</td><td>2</td><td>2</td></tr><tr><td>TIMESTAMP_FUTURE</td><td>info</td><td>timestamps</td><td>created/modified lies in the future</td><td>2</td><td>1</td></tr><tr><td>EXTREF_ATTACK_ID_INVALID</td><td>warning</td><td>consistency</td><td>Malformed MITRE ATT&amp;CK identifier</td><td>1</td><td>1</td></tr><tr><td>EXTREF_CVE_INVALID</td><td>warning</td><td>consistency</td><td>Malformed CVE identifier</td><td>1</td><td>1</td></tr><tr><td>EXTREF_DUPLICATE</td><td>info</td><td>consistency</td><td>Duplicate external reference in one object</td><td>1</td><td>1</td></tr><tr><td>EXTREF_SOURCE_VARIANTS</td><td>info</td><td>consistency</td><td>Same reference source written in different ways</td><td>1</td><td>0</td></tr><tr><td>EXTREF_URL_INVALID</td><td>warning</td><td>consistency</td><td>External reference URL is not valid</td><td>1</td><td>1</td></tr><tr><td>FP_BROAD_CIDR</td><td>warning</td><td>false-positive</td><td>Indicator matches a very broad CIDR range</td><td>1</td><td>1</td></tr><tr><td>FP_EMPTY_FILE_HASH</td><td>warning</td><td>false-positive</td><td>Indicator matches the hash of an empty file</td><td>1</td><td>1</td></tr><tr><td>HASH_COVERED_BY_MULTIHASH</td><td>info</td><td>duplicates</td><td>Hash already covered by multihash object</td><td>1</td><td>1</td></tr><tr><td>INDICATOR_OBSERVABLE_MISMATCH</td><td>warning</td><td>consistency</td><td>Indicator value differs from the observable it is based on</td><td>1</td><td>1</td></tr><tr><td>INDICATOR_STALE</td><td>warning</td><td>freshness</td><td>Indicator without valid_until and not updated for a long time</td><td>1</td><td>1</td></tr><tr><td>KILL_CHAIN_NAME_VARIANT</td><td>warning</td><td>consistency</td><td>Kill chain name written differently from the standard name</td><td>1</td><td>1</td></tr><tr><td>KILL_CHAIN_PHASE_UNKNOWN</td><td>info</td><td>consistency</td><td>Phase does not exist in this kill chain</td><td>1</td><td>1</td></tr><tr><td>LABEL_VARIANTS</td><td>info</td><td>metadata</td><td>Same label written in different ways</td><td>1</td><td>0</td></tr><tr><td>LOCATION_ADMIN_AREA_INVALID</td><td>warning</td><td>consistency</td><td>Administrative area is not a valid ISO 3166-2 code for the country</td><td>1</td><td>1</td></tr><tr><td>LOCATION_COUNTRY_INVALID</td><td>warning</td><td>consistency</td><td>Country is not an ISO 3166-1 alpha-2 code</td><td>1</td><td>1</td></tr><tr><td>LOCATION_NAME_COUNTRY_MISMATCH</td><td>warning</td><td>consistency</td><td>Location name and country code disagree</td><td>1</td><td>1</td></tr><tr><td>LOCATION_NAME_VARIANTS</td><td>info</td><td>consistency</td><td>Same country or city written in different ways</td><td>1</td><td>0</td></tr><tr><td>MARKING_CONTAINER_MISMATCH</td><td>warning</td><td>marking</td><td>Object less restrictive than the report/grouping it is in</td><td>1</td><td>1</td></tr><tr><td>MARKING_MULTIPLE_TLP</td><td>warning</td><td>marking</td><td>Object carries more than one TLP level</td><td>1</td><td>1</td></tr><tr><td>MARKING_NO_TLP</td><td>warning</td><td>marking</td><td>Object has markings but no TLP</td><td>1</td><td>1</td></tr><tr><td>MARKING_RELATIONSHIP_LEAK</td><td>warning</td><td>marking</td><td>Relationship has a less restrictive TLP than its endpoints</td><td>1</td><td>1</td></tr><tr><td>NETWORK_TRAFFIC_ACTIVE_END</td><td>error</td><td>structure</td><td>Network traffic with is_active true and an end time</td><td>1</td><td>1</td></tr><tr><td>OBSERVABLE_ASN_INVALID</td><td>warning</td><td>consistency</td><td>AS number out of range</td><td>1</td><td>1</td></tr><tr><td>OBSERVABLE_DOMAIN_INVALID</td><td>warning</td><td>consistency</td><td>Domain name is not syntactically valid</td><td>1</td><td>1</td></tr><tr><td>OBSERVABLE_EMAIL_INVALID</td><td>warning</td><td>consistency</td><td>E-mail address is not valid</td><td>1</td><td>1</td></tr><tr><td>OBSERVABLE_TLD_UNKNOWN</td><td>warning</td><td>consistency</td><td>Unknown top-level domain</td><td>1</td><td>1</td></tr><tr><td>OBSERVABLE_URL_INVALID</td><td>warning</td><td>consistency</td><td>URL is not valid</td><td>1</td><td>1</td></tr><tr><td>REFERENCE_MISSING</td><td>warning</td><td>references</td><td>Reference to object not in dataset</td><td>1</td><td>1</td></tr><tr><td>REFERENCE_TO_INVALID_OBJECT</td><td>warning</td><td>references</td><td>Reference to an object that strict STIX consumers refuse</td><td>1</td><td>1</td></tr><tr><td>RELATIONSHIP_SELF</td><td>warning</td><td>relationships</td><td>Relationship from an object to itself</td><td>1</td><td>1</td></tr><tr><td>RELATIONSHIP_TO_REVOKED</td><td>warning</td><td>relationships</td><td>Active relationship to a revoked object</td><td>1</td><td>1</td></tr><tr><td>RELATIONSHIP_TYPE_UNEXPECTED</td><td>warning</td><td>relationships</td><td>Relationship type not defined in STIX 2.1 for these object types</td><td>1</td><td>1</td></tr><tr><td>REPORT_EMPTY</td><td>info</td><td>reports</td><td>Report/grouping without object_refs</td><td>1</td><td>1</td></tr><tr><td>VOCAB_VARIANT</td><td>info</td><td>consistency</td><td>Spelling variant of an open-vocabulary value</td><td>1</td><td>1</td></tr><tr><td>VULN_CVE_REFERENCE_MISSING</td><td>info</td><td>consistency</td><td>Vulnerability named after a CVE without a CVE reference</td><td>1</td><td>1</td></tr></tbody></table>
+
+<h2>Dataset</h2>
+<div class="donutwrap"><svg viewBox="0 0 190 190" width="190" height="190" role="img" aria-label="Share of objects per marking"><defs><pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" fill="#a35f00"/><rect width="2" height="6" fill="#fff" fill-opacity=".55"/></pattern></defs><path d="M95.00,2.00 A93.0,93.0 0 0 1 180.68,131.16 L151.20,118.72 A61.0,61.0 0 0 0 95.00,34.00 Z" fill="#257de0" stroke="#fff" stroke-width="2"><title>indicator: 37 objects (31.4%)</title></path><path d="M180.68,131.16 A93.0,93.0 0 0 1 137.88,177.52 L123.13,149.13 A61.0,61.0 0 0 0 151.20,118.72 Z" fill="#f47230" stroke="#fff" stroke-width="2"><title>location: 13 objects (11.0%)</title></path><path d="M137.88,177.52 A93.0,93.0 0 0 1 95.00,188.00 L95.00,156.00 A61.0,61.0 0 0 0 123.13,149.13 Z" fill="#00b894" stroke="#fff" stroke-width="2"><title>relationship: 9 objects (7.6%)</title></path><path d="M95.00,188.00 A93.0,93.0 0 0 1 61.13,181.61 L72.79,151.81 A61.0,61.0 0 0 0 95.00,156.00 Z" fill="#f2a600" stroke="#fff" stroke-width="2"><title>identity: 7 objects (5.9%)</title></path><path d="M61.13,181.61 A93.0,93.0 0 0 1 31.92,163.33 L53.62,139.82 A61.0,61.0 0 0 0 72.79,151.81 Z" fill="#ee7fac" stroke="#fff" stroke-width="2"><title>attack-pattern: 7 objects (5.9%)</title></path><path d="M31.92,163.33 A93.0,93.0 0 0 1 16.16,144.33 L43.29,127.36 A61.0,61.0 0 0 0 53.62,139.82 Z" fill="#008a17" stroke="#fff" stroke-width="2"><title>malware: 5 objects (4.2%)</title></path><path d="M16.16,144.33 A93.0,93.0 0 0 1 5.96,121.85 L36.60,112.61 A61.0,61.0 0 0 0 43.29,127.36 Z" fill="#6a4ce2" stroke="#fff" stroke-width="2"><title>domain-name: 5 objects (4.2%)</title></path><path d="M5.96,121.85 A93.0,93.0 0 0 1 95.00,2.00 L95.00,34.00 A61.0,61.0 0 0 0 36.60,112.61 Z" fill="#9aa3ad" stroke="#fff" stroke-width="2"><title>Other (18): 35 objects (29.7%)</title></path><text x="95.0" y="91.0" text-anchor="middle" font-size="22" font-weight="600" fill="#1d232b">118</text><text x="95.0" y="111.0" text-anchor="middle" font-size="12" fill="#5b6672">objects</text></svg><table class="legend"><thead><tr><th>Object type</th><th class="num">Count</th><th class="num">%</th></tr></thead><tbody><tr><td><span class="sw" style="background:#257de0"></span>indicator</td>
+            <td class="num">37</td><td class="num">31.4%</td></tr><tr><td><span class="sw" style="background:#f47230"></span>location</td>
+            <td class="num">13</td><td class="num">11.0%</td></tr><tr><td><span class="sw" style="background:#00b894"></span>relationship</td>
+            <td class="num">9</td><td class="num">7.6%</td></tr><tr><td><span class="sw" style="background:#f2a600"></span>identity</td>
+            <td class="num">7</td><td class="num">5.9%</td></tr><tr><td><span class="sw" style="background:#ee7fac"></span>attack-pattern</td>
+            <td class="num">7</td><td class="num">5.9%</td></tr><tr><td><span class="sw" style="background:#008a17"></span>malware</td>
+            <td class="num">5</td><td class="num">4.2%</td></tr><tr><td><span class="sw" style="background:#6a4ce2"></span>domain-name</td>
+            <td class="num">5</td><td class="num">4.2%</td></tr><tr><td><span class="sw" style="background:#9aa3ad"></span>Other (18)</td>
+            <td class="num">35</td><td class="num">29.7%</td></tr></tbody></table></div>
+<div class="cols"><div>
+<table><thead><tr><th>Type</th><th>Unique objects</th></tr></thead><tbody><tr><td>indicator</td><td>37</td></tr><tr><td>location</td><td>13</td></tr><tr><td>relationship</td><td>9</td></tr><tr><td>identity</td><td>7</td></tr><tr><td>attack-pattern</td><td>7</td></tr><tr><td>malware</td><td>5</td></tr><tr><td>domain-name</td><td>5</td></tr><tr><td>tool</td><td>4</td></tr><tr><td>url</td><td>3</td></tr><tr><td>threat-actor</td><td>3</td></tr><tr><td>report</td><td>3</td></tr><tr><td>network-traffic</td><td>3</td></tr><tr><td>campaign</td><td>3</td></tr><tr><td>vulnerability</td><td>2</td></tr><tr><td>sighting</td><td>2</td></tr><tr><td>ipv4-addr</td><td>2</td></tr><tr><td>file</td><td>2</td></tr><tr><td>observed-data</td><td>1</td></tr><tr><td>note</td><td>1</td></tr><tr><td>ipv6-addr</td><td>1</td></tr><tr><td>intrusion-set</td><td>1</td></tr><tr><td>infrastructure</td><td>1</td></tr><tr><td>grouping</td><td>1</td></tr><tr><td>email-addr</td><td>1</td></tr><tr><td>autonomous-system</td><td>1</td></tr></tbody></table>
+</div><div>
+<table><thead><tr><th>SDO type</th><th>Total</th><th>Without relationships</th></tr></thead><tbody><tr><td>indicator</td><td>36</td><td>32</td></tr><tr><td>location</td><td>13</td><td>13</td></tr><tr><td>attack-pattern</td><td>7</td><td>7</td></tr><tr><td>threat-actor</td><td>3</td><td>3</td></tr><tr><td>malware</td><td>5</td><td>3</td></tr><tr><td>campaign</td><td>3</td><td>3</td></tr><tr><td>vulnerability</td><td>2</td><td>2</td></tr><tr><td>tool</td><td>3</td><td>1</td></tr><tr><td>observed-data</td><td>1</td><td>1</td></tr><tr><td>intrusion-set</td><td>1</td><td>1</td></tr><tr><td>infrastructure</td><td>1</td><td>1</td></tr></tbody></table>
+<div class="sub">Checked: 38 STIX patterns, 36 hashes,
+31 IP values. Revoked objects: 2.</div>
+</div></div>
+
+<h2>Sources</h2>
+<div class="sub">sample-dataset.json<br>sample-overlap.json<br>sample-consistency.json<br>sample-timeline.json<br><br>
+All individual findings: <code>issues.csv</code></div>
+</body></html>

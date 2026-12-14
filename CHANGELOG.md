@@ -1,0 +1,102 @@
+# Changelog
+
+## 3.0.0 - 2026-12-14
+
+- Renamed to **stix-data-quality**. The single script is now the Python package
+  `stix_data_quality` (src layout) with the `stix-dq` command (`pip install .`), or
+  `python -m stix_data_quality` from the source tree.
+- Split into modules by topic (offline guard, patterns, per-object checks, warninglists,
+  overlap, consistency, worker, store, dataset checks, summary, report, CLI). Findings,
+  summary and report are identical to 2.7 (verified on all test datasets and option
+  combinations); only the `tool` field in summary.json changes.
+- License changed from MIT to BSD 3-Clause, in line with the OASIS CTI Open Repositories.
+- `pyproject.toml` replaces `requirements.txt`; `CONTRIBUTING.md` added.
+- `tools/compare_summaries.py`: compare settings, totals and counts per code of two runs.
+
+## 2.7 - 2026-12-11
+
+- Validity periods follow the stix2 library: relationship `stop_time` must be later than
+  `start_time` (equal is an error); network-traffic `end` before `start` and
+  `is_active: true` with `end` (`NETWORK_TRAFFIC_ACTIVE_END`); messages show both times.
+- `LOCATION_WRONG_FIELD`: region or country stored as city or name, with the fix.
+- `REFERENCE_TO_INVALID_OBJECT`: references to objects that strict STIX consumers refuse;
+  key finding with the number of refused objects and objects pointing to them.
+
+## 2.6 - 2026-12-11
+
+- Quality per source: scorecard per author with marking coverage, threat context,
+  completeness, clean objects, urgent findings, errors and a score.
+- `MARKING_TLP_VERSION_MIX`: TLP 1.0 markings in a dataset that also uses TLP 2.0, with
+  the TLP 2.0 equivalent; TLP version split shown in the marking section.
+- Print-ready A4 layout (page numbers, no split rows or charts) and a
+  "Save as PDF / print" button.
+- Removed `DUPLICATE_PATTERN`: fully covered by `INDICATOR_DUPLICATE` (same author) and
+  `VALUE_MULTIPLE_SOURCES` (different authors).
+
+## 2.5 - 2026-12-11
+
+- Consistency checks: ISO 3166-1/2 for locations (with suggestions), duplicate and variant
+  locations, vocabulary spelling variants, indicator vs based-on observable, CVE/ATT&CK ID
+  and URL syntax, duplicate references and source-name variants, kill chain names and
+  phases (ATT&CK v20.1 plus earlier tactic names), domain/e-mail/URL/AS syntax and unknown
+  TLDs (`--tld-list` or MISP `tlds`).
+- Completeness per object type (`INCOMPLETE_OBJECT`) and two new quality dimensions:
+  Consistency and Completeness. Duplicate identity names are reported.
+- Report: bars for key findings and indicator attributes; donut charts for indicator
+  context, authors, missing references by type and object types.
+- New optional dependency: pycountry (offline ISO 3166 data).
+
+## 2.4 - 2026-12-11
+
+- Overlap: same normalised value under different IDs. Same author: `INDICATOR_DUPLICATE` /
+  `SCO_DUPLICATE` (urgent). Different authors: `VALUE_MULTIPLE_SOURCES` (info) with a
+  top list of values reported by the most sources.
+- `SCO_ID_NOT_DETERMINISTIC`: SCO ID checked against the STIX 2.1 UUIDv5.
+- Multihash: `HASH_COVERED_BY_MULTIHASH` (recommendation, merge advice with context
+  differences) and `HASH_PAIRING_CONFLICT` (urgent).
+- New quality dimension "Uniqueness and hash consistency"; overlap section in the report.
+- STIX patterns are validated and analysed in a single parse (same errors as
+  `stix2patterns.run_validator`).
+
+## 2.3 - 2026-12-10
+
+- OPSEC: logs, reports, findings file and error messages show file names only; no full
+  paths (user, host or directory names). `--show-paths` restores full paths.
+- Errors are reported as a single line without traceback; `--debug` shows the traceback.
+
+## 2.2 - 2026-12-10
+
+- Indicator context redesigned: only relationships to threat objects count, directly or
+  one hop via the observable the indicator is based on; sightings count as evidence.
+  Levels: direct, via observable, sighted, thin, contextless.
+- New urgent finding `INDICATOR_THIN_CONTEXT` (only labels/description).
+- Indicator descriptions only count when meaningful (length, not just pattern/name/value).
+- `indicator based-on <observable>` accepted by default (OpenCTI convention);
+  `--strict-relationships` flags it per the STIX 2.1 relationship tables.
+- `--count-container-refs` now counts report membership as weak context only.
+
+## 2.1 - 2026-12-10
+
+- Offline guard: internet sockets and DNS are disabled in the process and its workers
+  before any dependency loads; `NetworkDisabledError` on any attempt.
+- Warninglists: MISP list types honoured (cidr, hostname, string, substring, regex),
+  directories accepted, the matching list is named in every finding.
+- `--misp-warninglists DIR`: curated selection of MISP lists from a local checkout;
+  warning when lists with frequently abused infrastructure are loaded.
+
+## 2.0 - 2026-12-10
+
+- Urgent fixes: false-positive detection (non-public IPs, broad CIDRs, empty-file hashes,
+  reserved domains, warninglists), TLP conflicts and leaks, expired and stale indicators,
+  relationship validity (STIX 2.1 relationship tables, self-references, revoked targets).
+- Recommendations: confidence, duplicate patterns and entity names, provenance, label
+  variants, short/boilerplate descriptions, indicator metadata, future timestamps,
+  empty/observable-only reports.
+- Marking chart (share of objects per TLP level) and marking combination table.
+- Predefined TLP 1.0, TLP 2.0 and PAP marking definitions recognised.
+- English report output; `priority` column in the findings file.
+
+## 1.0
+
+- Streaming, parallel STIX 2.1 audit with structure, marking, author, context and
+  reference checks; HTML/JSON summary and CSV/JSONL findings.

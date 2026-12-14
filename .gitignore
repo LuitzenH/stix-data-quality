@@ -1,0 +1,14 @@
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+venv/
+# audit output and data - never commit real intelligence
+stix-quality-report/
+report/
+*.sqlite
+*.json.gz
+/data/
+*.egg-info/
+build/
+dist/

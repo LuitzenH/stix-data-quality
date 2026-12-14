@@ -1,0 +1,638 @@
+{
+ "type": "bundle",
+ "id": "bundle--c6e1c8bf-2668-4ed3-a97e-4e59340b3297",
+ "objects": [
+  {
+   "type": "identity",
+   "spec_version": "2.1",
+   "id": "identity--fbdffa3f-297b-4c1e-af64-c91735239e73",
+   "created": "2026-10-12T09:49:25.000Z",
+   "modified": "2026-10-12T09:49:25.000Z",
+   "name": "LH Networks B.V.",
+   "identity_class": "organization",
+   "sectors": [
+    "technology"
+   ],
+   "contact_information": "https://lhnetworks.nl"
+  },
+  {
+   "type": "location",
+   "spec_version": "2.1",
+   "id": "location--ba60365d-2176-42b1-964d-2e65fb8e3db0",
+   "created": "2026-11-26T09:49:25.000Z",
+   "modified": "2026-11-26T09:49:25.000Z",
+   "created_by_ref": "identity--fbdffa3f-297b-4c1e-af64-c91735239e73",
+   "object_marking_refs": [
+    "marking-definition--34098fce-860f-48ae-8e50-ebd3cc5e41da"
+   ],
+   "x_case": "loc-country-uk",
+   "name": "United Kingdom",
+   "country": "UK"
+  },
+  {
+   "type": "location",
+   "spec_version": "2.1",
+   "id": "location--bcdfa9f5-6ab3-4b70-a5e2-60e12b35dae5",
+   "created": "2026-11-26T09:49:25.000Z",
+   "modified": "2026-11-26T09:49:25.000Z",
+   "created_by_ref": "identity--fbdffa3f-297b-4c1e-af64-c91735239e73",
+   "object_marking_refs": [
+    "marking-definition--34098fce-860f-48ae-8e50-ebd3cc5e41da"
+   ],
+   "x_case": "loc-mismatch",
+   "name": "Germany",
+   "country": "FR"
+  },
+  {
+   "type": "location",
+   "spec_version": "2.1",
+   "id": "location--c7fa2f50-403d-497c-8144-87a2c3b67303",
+   "created": "2026-11-26T09:49:25.000Z",
+   "modified": "2026-11-26T09:49:25.000Z",
+   "created_by_ref": "identity--fbdffa3f-297b-4c1e-af64-c91735239e73",
+   "object_marking_refs": [
+    "marking-definition--34098fce-860f-48ae-8e50-ebd3cc5e41da"
+   ],
+   "x_case": "loc-admin-invalid",
+   "name": "Somewhere",
+   "country": "NL",
+   "administrative_area": "NL-XX"
+  },
+  {
+   "type": "location",
+   "spec_version": "2.1",
+   "id": "location--b4d1951d-fd45-4f80-b40d-52b70b69b750",
+   "created": "2026-11-26T09:49:25.000Z",
+   "modified": "2026-11-26T09:49:25.000Z",
+   "created_by_ref": "identity--fbdffa3f-297b-4c1e-af64-c91735239e73",
+   "object_marking_refs": [
+    "marking-definition--34098fce-860f-48ae-8e50-ebd3cc5e41da"
+   ],
+   "x_case": "loc-dup-1",
+   "name": "Netherlands",
+   "country": "nl"
+  },
+  {
+   "type": "location",
+   "spec_version": "2.1",
+   "id": "location--2ed9237a-1d1b-4790-9d1f-e04fd02cd7c7",
+   "created": "2026-11-26T09:49:25.000Z",
+   "modified": "2026-11-26T09:49:25.000Z",
+   "created_by_ref": "identity--fbdffa3f-297b-4c1e-af64-c91735239e73",
+   "object_marking_refs": [
+    "marking-definition--34098fce-860f-48ae-8e50-ebd3cc5e41da"
+   ],
+   "x_case": "loc-dup-2",
+   "name": "The Netherlands",
+   "country": "NL"
+  },
+  {
+   "type": "location",
+   "spec_version": "2.1",
+   "id": "location--7cca137f-03a0-4de6-8366-e3a5ecaa40fe",
+   "created": "2026-11-26T09:49:25.000Z",
+   "modified": "2026-11-26T09:49:25.000Z",
+   "created_by_ref": "identity--fbdffa3f-297b-4c1e-af64-c91735239e73",
+   "object_marking_refs": [
+    "marking-definition--34098fce-860f-48ae-8e50-ebd3cc5e41da"
+   ],
+   "x_case": "loc-dup-3",
+   "name": "Holland"
+  },
+  {
+   "type": "location",
+   "spec_version": "2.1",
+   "id": "location--fe55133a-1629-4cdf-83a4-642560cee556",
+   "created": "2026-11-26T09:49:25.000Z",
+   "modified": "2026-11-26T09:49:25.000Z",
+   "created_by_ref": "identity--fbdffa3f-297b-4c1e-af64-c91735239e73",
+   "object_marking_refs": [
+    "marking-definition--34098fce-860f-48ae-8e50-ebd3cc5e41da"
+   ],
+   "x_case": "neg-loc-valid",
+   "name": "Belgium",
+   "country": "BE",
+   "administrative_area": "BE-VAN"
+  },
+  {
+   "type": "location",
+   "spec_version": "2.1",
+   "id": "location--5f7d2f19-f0fe-4aa8-9e20-52777c329bb4",
+   "created": "2026-11-26T09:49:25.000Z",
+   "modified": "2026-11-26T09:49:25.000Z",
+   "created_by_ref": "identity--fbdffa3f-297b-4c1e-af64-c91735239e73",
+   "object_marking_refs": [
+    "marking-definition--34098fce-860f-48ae-8e50-ebd3cc5e41da"
+   ],
+   "x_case": "neg-loc-kosovo",
+   "name": "Kosovo",
+   "country": "XK"
+  },
+  {
+   "type": "location",
+   "spec_version": "2.1",
+   "id": "location--784e3735-85a8-4d25-ac63-250570fad8e5",
+   "created": "2026-11-26T09:49:25.000Z",
+   "modified": "2026-11-26T09:49:25.000Z",
+   "created_by_ref": "identity--fbdffa3f-297b-4c1e-af64-c91735239e73",
+   "object_marking_refs": [
+    "marking-definition--34098fce-860f-48ae-8e50-ebd3cc5e41da"
+   ],
+   "x_case": "neg-loc-city",
+   "name": "Amsterdam",
+   "city": "Amsterdam",
+   "country": "NL",
+   "x_opencti_location_type": "City"
+  },
+  {
+   "type": "malware",
+   "spec_version": "2.1",
+   "id": "malware--ce0cf18c-aa0a-4d09-989e-62206885ae0b",
+   "created": "2026-11-26T09:49:25.000Z",
+   "modified": "2026-11-26T09:49:25.000Z",
+   "created_by_ref": "identity--fbdffa3f-297b-4c1e-af64-c91735239e73",
+   "object_marking_refs": [
+    "marking-definition--34098fce-860f-48ae-8e50-ebd3cc5e41da"
+   ],
+   "x_case": "vocab-variant",
+   "name": "Locky",
+   "is_family": true,
+   "malware_types": [
+    "Ransomware"
+   ],
+   "description": "Ransomware family seen in 2016"
+  },
+  {
+   "type": "tool",
+   "spec_version": "2.1",
+   "id": "tool--112c95ab-9a7d-47a7-8f64-beec3c68d415",
+   "created": "2026-11-26T09:49:25.000Z",
+   "modified": "2026-11-26T09:49:25.000Z",
+   "created_by_ref": "identity--fbdffa3f-297b-4c1e-af64-c91735239e73",
+   "object_marking_refs": [
+    "marking-definition--34098fce-860f-48ae-8e50-ebd3cc5e41da"
+   ],
+   "x_case": "neg-vocab-custom",
+   "name": "Custom tool",
+   "tool_types": [
+    "custom-thing"
+   ],
+   "description": "Tool with a custom tool type value"
+  },
+  {
+   "type": "ipv4-addr",
+   "spec_version": "2.1",
+   "id": "ipv4-addr--fbc4f747-0a30-5776-8f40-3eba653c24df",
+   "x_case": "ind-obs-target",
+   "object_marking_refs": [
+    "marking-definition--34098fce-860f-48ae-8e50-ebd3cc5e41da"
+   ],
+   "value": "45.6.0.2"
+  },
+  {
+   "type": "indicator",
+   "spec_version": "2.1",
+   "id": "indicator--6652cc0c-5026-47be-813a-9434befef6d0",
+   "created": "2026-11-26T09:49:25.000Z",
+   "modified": "2026-11-26T09:49:25.000Z",
+   "created_by_ref": "identity--fbdffa3f-297b-4c1e-af64-c91735239e73",
+   "object_marking_refs": [
+    "marking-definition--34098fce-860f-48ae-8e50-ebd3cc5e41da"
+   ],
+   "x_case": "ind-obs-mismatch",
+   "name": "ip",
+   "pattern": "[ipv4-addr:value = '45.6.0.1']",
+   "pattern_type": "stix",
+   "valid_from": "2026-11-26T09:49:25.000Z"
+  },
+  {
+   "type": "ipv6-addr",
+   "spec_version": "2.1",
+   "id": "ipv6-addr--9ed76cd5-ab3b-55a5-b6ec-b55c3efb0be2",
+   "x_case": "neg-ind-obs-target",
+   "object_marking_refs": [
+    "marking-definition--34098fce-860f-48ae-8e50-ebd3cc5e41da"
+   ],
+   "value": "2001:db8::7"
+  },
+  {
+   "type": "indicator",
+   "spec_version": "2.1",
+   "id": "indicator--c23b42dd-1850-4982-9df2-363cec3d8cf2",
+   "created": "2026-11-26T09:49:25.000Z",
+   "modified": "2026-11-26T09:49:25.000Z",
+   "created_by_ref": "identity--fbdffa3f-297b-4c1e-af64-c91735239e73",
+   "object_marking_refs": [
+    "marking-definition--34098fce-860f-48ae-8e50-ebd3cc5e41da"
+   ],
+   "x_case": "neg-ind-obs-match",
+   "name": "ip6",
+   "pattern": "[ipv6-addr:value = '2001:DB8:0::7']",
+   "pattern_type": "stix",
+   "valid_from": "2026-11-26T09:49:25.000Z"
+  },
+  {
+   "type": "relationship",
+   "spec_version": "2.1",
+   "id": "relationship--cc6e166e-8142-4fda-8942-3e6651eb19c4",
+   "created": "2026-11-26T09:49:25.000Z",
+   "modified": "2026-11-26T09:49:25.000Z",
+   "created_by_ref": "identity--fbdffa3f-297b-4c1e-af64-c91735239e73",
+   "object_marking_refs": [
+    "marking-definition--34098fce-860f-48ae-8e50-ebd3cc5e41da"
+   ],
+   "x_case": "rel-1",
+   "relationship_type": "based-on",
+   "source_ref": "indicator--6652cc0c-5026-47be-813a-9434befef6d0",
+   "target_ref": "ipv4-addr--fbc4f747-0a30-5776-8f40-3eba653c24df"
+  },
+  {
+   "type": "relationship",
+   "spec_version": "2.1",
+   "id": "relationship--c1a5b2ed-4ea6-4400-b000-bf1000463399",
+   "created": "2026-11-26T09:49:25.000Z",
+   "modified": "2026-11-26T09:49:25.000Z",
+   "created_by_ref": "identity--fbdffa3f-297b-4c1e-af64-c91735239e73",
+   "object_marking_refs": [
+    "marking-definition--34098fce-860f-48ae-8e50-ebd3cc5e41da"
+   ],
+   "x_case": "rel-2",
+   "relationship_type": "based-on",
+   "source_ref": "indicator--c23b42dd-1850-4982-9df2-363cec3d8cf2",
+   "target_ref": "ipv6-addr--9ed76cd5-ab3b-55a5-b6ec-b55c3efb0be2"
+  },
+  {
+   "type": "vulnerability",
+   "spec_version": "2.1",
+   "id": "vulnerability--8325a654-d802-4bb1-9ef6-60bb4ca88731",
+   "created": "2026-11-26T09:49:25.000Z",
+   "modified": "2026-11-26T09:49:25.000Z",
+   "created_by_ref": "identity--fbdffa3f-297b-4c1e-af64-c91735239e73",
+   "object_marking_refs": [
+    "marking-definition--34098fce-860f-48ae-8e50-ebd3cc5e41da"
+   ],
+   "x_case": "extref-cve-invalid",
+   "name": "CVE-2024-1234",
+   "description": "Vulnerability with a malformed CVE reference",
+   "external_references": [
+    {
+     "source_name": "cve",
+     "external_id": "CVE-24-1"
+    }
+   ]
+  },
+  {
+   "type": "vulnerability",
+   "spec_version": "2.1",
+   "id": "vulnerability--f506bcfc-71c0-4f56-8c3f-a504afc3ea07",
+   "created": "2026-11-26T09:49:25.000Z",
+   "modified": "2026-11-26T09:49:25.000Z",
+   "created_by_ref": "identity--fbdffa3f-297b-4c1e-af64-c91735239e73",
+   "object_marking_refs": [
+    "marking-definition--34098fce-860f-48ae-8e50-ebd3cc5e41da"
+   ],
+   "x_case": "vuln-cve-missing",
+   "name": "CVE-2023-9999",
+   "description": "Vulnerability without a CVE reference",
+   "external_references": [
+    {
+     "source_name": "vendor",
+     "url": "https://lhnetworks.nl/a"
+    }
+   ]
+  },
+  {
+   "type": "attack-pattern",
+   "spec_version": "2.1",
+   "id": "attack-pattern--bf17181b-559a-4bbe-ac37-1288db0d4755",
+   "created": "2026-11-26T09:49:25.000Z",
+   "modified": "2026-11-26T09:49:25.000Z",
+   "created_by_ref": "identity--fbdffa3f-297b-4c1e-af64-c91735239e73",
+   "object_marking_refs": [
+    "marking-definition--34098fce-860f-48ae-8e50-ebd3cc5e41da"
+   ],
+   "x_case": "extref-attack-invalid",
+   "name": "Phishing",
+   "description": "Phishing technique",
+   "kill_chain_phases": [
+    {
+     "kill_chain_name": "mitre-attack",
+     "phase_name": "initial-access"
+    }
+   ],
+   "external_references": [
+    {
+     "source_name": "mitre-attack",
+     "external_id": "T12345"
+    }
+   ]
+  },
+  {
+   "type": "report",
+   "spec_version": "2.1",
+   "id": "report--ecdd73d5-eb3c-43d4-9e49-957886f8dcad",
+   "created": "2026-11-26T09:49:25.000Z",
+   "modified": "2026-11-26T09:49:25.000Z",
+   "created_by_ref": "identity--fbdffa3f-297b-4c1e-af64-c91735239e73",
+   "object_marking_refs": [
+    "marking-definition--34098fce-860f-48ae-8e50-ebd3cc5e41da"
+   ],
+   "x_case": "extref-url-invalid",
+   "name": "Report",
+   "published": "2026-11-26T09:49:25.000Z",
+   "report_types": [
+    "threat-report"
+   ],
+   "object_refs": [
+    "identity--fbdffa3f-297b-4c1e-af64-c91735239e73"
+   ],
+   "description": "Report with a broken link",
+   "external_references": [
+    {
+     "source_name": "blog",
+     "url": "lhnetworks.nl/report"
+    }
+   ]
+  },
+  {
+   "type": "campaign",
+   "spec_version": "2.1",
+   "id": "campaign--80715449-4089-44fd-b4e7-c2a7f5a1541d",
+   "created": "2026-11-26T09:49:25.000Z",
+   "modified": "2026-11-26T09:49:25.000Z",
+   "created_by_ref": "identity--fbdffa3f-297b-4c1e-af64-c91735239e73",
+   "object_marking_refs": [
+    "marking-definition--34098fce-860f-48ae-8e50-ebd3cc5e41da"
+   ],
+   "x_case": "extref-dup",
+   "name": "Campaign",
+   "description": "Campaign",
+   "first_seen": "2026-11-26T09:49:25.000Z",
+   "external_references": [
+    {
+     "source_name": "blog",
+     "url": "https://lhnetworks.nl/c"
+    },
+    {
+     "source_name": "blog",
+     "url": "https://lhnetworks.nl/c"
+    }
+   ]
+  },
+  {
+   "type": "attack-pattern",
+   "spec_version": "2.1",
+   "id": "attack-pattern--061d5c78-6efe-4c2d-9ccb-1fa2b2cb184e",
+   "created": "2026-11-26T09:49:25.000Z",
+   "modified": "2026-11-26T09:49:25.000Z",
+   "created_by_ref": "identity--fbdffa3f-297b-4c1e-af64-c91735239e73",
+   "object_marking_refs": [
+    "marking-definition--34098fce-860f-48ae-8e50-ebd3cc5e41da"
+   ],
+   "x_case": "extref-source-variant",
+   "name": "Valid accounts",
+   "description": "Valid accounts technique",
+   "kill_chain_phases": [
+    {
+     "kill_chain_name": "mitre-attack",
+     "phase_name": "initial-access"
+    }
+   ],
+   "external_references": [
+    {
+     "source_name": "MITRE ATT&CK",
+     "external_id": "T1078"
+    }
+   ]
+  },
+  {
+   "type": "attack-pattern",
+   "spec_version": "2.1",
+   "id": "attack-pattern--77540ab2-8304-44f8-ac9f-8629b3d39f45",
+   "created": "2026-11-26T09:49:25.000Z",
+   "modified": "2026-11-26T09:49:25.000Z",
+   "created_by_ref": "identity--fbdffa3f-297b-4c1e-af64-c91735239e73",
+   "object_marking_refs": [
+    "marking-definition--34098fce-860f-48ae-8e50-ebd3cc5e41da"
+   ],
+   "x_case": "kc-name-variant",
+   "name": "KC name",
+   "description": "Kill chain name",
+   "external_references": [
+    {
+     "source_name": "mitre-attack",
+     "external_id": "T1566"
+    }
+   ],
+   "kill_chain_phases": [
+    {
+     "kill_chain_name": "MITRE ATT&CK",
+     "phase_name": "initial-access"
+    }
+   ]
+  },
+  {
+   "type": "attack-pattern",
+   "spec_version": "2.1",
+   "id": "attack-pattern--c4dfa493-cf8c-4693-a567-36585c3a7ccf",
+   "created": "2026-11-26T09:49:25.000Z",
+   "modified": "2026-11-26T09:49:25.000Z",
+   "created_by_ref": "identity--fbdffa3f-297b-4c1e-af64-c91735239e73",
+   "object_marking_refs": [
+    "marking-definition--34098fce-860f-48ae-8e50-ebd3cc5e41da"
+   ],
+   "x_case": "kc-phase-unknown",
+   "name": "KC phase",
+   "description": "Kill chain phase",
+   "external_references": [
+    {
+     "source_name": "mitre-attack",
+     "external_id": "T1190"
+    }
+   ],
+   "kill_chain_phases": [
+    {
+     "kill_chain_name": "mitre-attack",
+     "phase_name": "initial-acces"
+    }
+   ]
+  },
+  {
+   "type": "attack-pattern",
+   "spec_version": "2.1",
+   "id": "attack-pattern--f81c76af-dba8-4e93-9331-0a0f86e82e3e",
+   "created": "2026-11-26T09:49:25.000Z",
+   "modified": "2026-11-26T09:49:25.000Z",
+   "created_by_ref": "identity--fbdffa3f-297b-4c1e-af64-c91735239e73",
+   "object_marking_refs": [
+    "marking-definition--34098fce-860f-48ae-8e50-ebd3cc5e41da"
+   ],
+   "x_case": "kc-format",
+   "name": "KC format",
+   "description": "Kill chain format",
+   "external_references": [
+    {
+     "source_name": "mitre-attack",
+     "external_id": "T1204"
+    }
+   ],
+   "kill_chain_phases": [
+    {
+     "kill_chain_name": "lockheed-martin-cyber-kill-chain",
+     "phase_name": "Delivery"
+    }
+   ]
+  },
+  {
+   "type": "attack-pattern",
+   "spec_version": "2.1",
+   "id": "attack-pattern--61a2f423-ca75-4bcf-ad5e-bf5499cb0339",
+   "created": "2026-11-26T09:49:25.000Z",
+   "modified": "2026-11-26T09:49:25.000Z",
+   "created_by_ref": "identity--fbdffa3f-297b-4c1e-af64-c91735239e73",
+   "object_marking_refs": [
+    "marking-definition--34098fce-860f-48ae-8e50-ebd3cc5e41da"
+   ],
+   "x_case": "neg-kc-old-and-new",
+   "name": "KC ok",
+   "description": "Old and new tactics",
+   "external_references": [
+    {
+     "source_name": "mitre-attack",
+     "external_id": "T1027"
+    }
+   ],
+   "kill_chain_phases": [
+    {
+     "kill_chain_name": "mitre-attack",
+     "phase_name": "defense-evasion"
+    },
+    {
+     "kill_chain_name": "mitre-attack",
+     "phase_name": "stealth"
+    }
+   ]
+  },
+  {
+   "type": "domain-name",
+   "spec_version": "2.1",
+   "id": "domain-name--1ecfeb1b-a189-5726-aed2-37c04f650d4e",
+   "x_case": "obs-domain-invalid",
+   "object_marking_refs": [
+    "marking-definition--34098fce-860f-48ae-8e50-ebd3cc5e41da"
+   ],
+   "value": "bad..lhnetworks.nl"
+  },
+  {
+   "type": "domain-name",
+   "spec_version": "2.1",
+   "id": "domain-name--955f91b1-1330-5344-b7a9-8f4ed62254ff",
+   "x_case": "obs-tld-unknown",
+   "object_marking_refs": [
+    "marking-definition--34098fce-860f-48ae-8e50-ebd3cc5e41da"
+   ],
+   "value": "evil.notatld"
+  },
+  {
+   "type": "email-addr",
+   "spec_version": "2.1",
+   "id": "email-addr--8b96c037-4b07-5e02-b8f4-b12f1c1f5887",
+   "x_case": "obs-email-invalid",
+   "object_marking_refs": [
+    "marking-definition--34098fce-860f-48ae-8e50-ebd3cc5e41da"
+   ],
+   "value": "not-an-email"
+  },
+  {
+   "type": "url",
+   "spec_version": "2.1",
+   "id": "url--4027d3e6-2dca-56ed-b651-059875bc1915",
+   "x_case": "obs-url-invalid",
+   "object_marking_refs": [
+    "marking-definition--34098fce-860f-48ae-8e50-ebd3cc5e41da"
+   ],
+   "value": "lhnetworks.nl/path"
+  },
+  {
+   "type": "autonomous-system",
+   "spec_version": "2.1",
+   "id": "autonomous-system--b0c3087b-d7af-5d28-bf87-879a2439ff0b",
+   "x_case": "obs-asn-invalid",
+   "object_marking_refs": [
+    "marking-definition--34098fce-860f-48ae-8e50-ebd3cc5e41da"
+   ],
+   "number": 5000000000
+  },
+  {
+   "type": "domain-name",
+   "spec_version": "2.1",
+   "id": "domain-name--ad6524f8-c3cb-530e-b7df-5326ec3acc5c",
+   "x_case": "neg-obs-valid",
+   "object_marking_refs": [
+    "marking-definition--34098fce-860f-48ae-8e50-ebd3cc5e41da"
+   ],
+   "value": "www.lhnetworks.nl"
+  },
+  {
+   "type": "threat-actor",
+   "spec_version": "2.1",
+   "id": "threat-actor--c6179742-5ceb-4bc5-8365-fdafc85e5b21",
+   "created": "2026-11-26T09:49:25.000Z",
+   "modified": "2026-11-26T09:49:25.000Z",
+   "created_by_ref": "identity--fbdffa3f-297b-4c1e-af64-c91735239e73",
+   "object_marking_refs": [
+    "marking-definition--34098fce-860f-48ae-8e50-ebd3cc5e41da"
+   ],
+   "x_case": "incomplete",
+   "name": "Unknown actor"
+  },
+  {
+   "type": "threat-actor",
+   "spec_version": "2.1",
+   "id": "threat-actor--c87f2476-1d29-419c-98e4-56b9207dbf3a",
+   "created": "2026-11-26T09:49:25.000Z",
+   "modified": "2026-11-26T09:49:25.000Z",
+   "created_by_ref": "identity--fbdffa3f-297b-4c1e-af64-c91735239e73",
+   "object_marking_refs": [
+    "marking-definition--34098fce-860f-48ae-8e50-ebd3cc5e41da"
+   ],
+   "x_case": "neg-complete",
+   "name": "Known actor",
+   "threat_actor_types": [
+    "crime-syndicate"
+   ],
+   "aliases": [
+    "KA"
+   ],
+   "description": "Financially motivated group"
+  },
+  {
+   "type": "identity",
+   "spec_version": "2.1",
+   "id": "identity--f06d9277-2d4e-456e-8fe4-a178dafd53b6",
+   "created": "2026-10-12T09:49:25.000Z",
+   "modified": "2026-10-12T09:49:25.000Z",
+   "name": "ACME Corp",
+   "identity_class": "organization",
+   "sectors": [
+    "technology"
+   ],
+   "contact_information": "https://lhnetworks.nl",
+   "x_case": "identity-dup-1"
+  },
+  {
+   "type": "identity",
+   "spec_version": "2.1",
+   "id": "identity--cff12704-acb3-49ed-b269-d045a5c61b68",
+   "created": "2026-10-12T09:49:25.000Z",
+   "modified": "2026-10-12T09:49:25.000Z",
+   "name": "acme corp",
+   "identity_class": "organization",
+   "sectors": [
+    "technology"
+   ],
+   "contact_information": "https://lhnetworks.nl",
+   "x_case": "identity-dup-2"
+  }
+ ]
+}

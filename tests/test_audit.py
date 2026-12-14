@@ -1,0 +1,455 @@
+"""End-to-end tests: generate datasets, run the audit, compare findings.
+
+Run with:  python3 -m pytest -q
+"""
+import csv
+import json
+import os
+from pathlib import Path
+import subprocess
+import sys
+
+import pytest
+
+ROOT = Path(__file__).resolve().parent.parent
+SRC = ROOT / "src"
+CLI = [sys.executable, "-m", "stix_data_quality"]
+# run the package from the source tree (no install needed)
+ENV = {**os.environ, "PYTHONPATH": os.pathsep.join(
+    [str(SRC)] + ([os.environ["PYTHONPATH"]] if os.environ.get("PYTHONPATH") else []))}
+sys.path.insert(0, str(SRC))
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import generate_datasets as gen  # noqa: E402
+
+
+def run_audit(tmp_path, *inputs, extra=()):
+    out = tmp_path / "report"
+    cmd = [*CLI, "-i", *map(str, inputs), "-o", str(out),
+           "-q", "--workers", "1", *extra]
+    proc = subprocess.run(cmd, capture_output=True, text=True, env=ENV)
+    assert proc.returncode in (0, 1), proc.stderr
+    summary = json.loads((out / "summary.json").read_text(encoding="utf-8"))
+    with open(out / "issues.csv", encoding="utf-8-sig", newline="") as f:
+        rows = list(csv.DictReader(f, delimiter=";"))
+    return summary, rows, out
+
+
+def counts(rows):
+    c = {}
+    for r in rows:
+        c[r["code"]] = c.get(r["code"], 0) + 1
+    return c
+
+
+@pytest.fixture(scope="module")
+def checks_result(tmp_path_factory):
+    tmp = tmp_path_factory.mktemp("checks")
+    data, wl = tmp / "checks.json", tmp / "warninglist.txt"
+    json.dump(gen.bundle(gen.checks()), open(data, "w"))
+    wl.write_text("8.8.8.0/24\ngoogle.com\n")
+    return run_audit(tmp, data, extra=("--warninglist", str(wl), "--skip-schema"))
+
+
+def test_each_new_check_fires_exactly_as_expected(checks_result):
+    _, rows, _ = checks_result
+    found = counts(rows)
+    for code, expected in gen.EXPECTED_CHECKS.items():
+        assert found.get(code, 0) == expected, f"{code}: expected {expected}, got {found.get(code, 0)}"
+
+
+def test_priorities_and_severities(checks_result):
+    _, rows, _ = checks_result
+    for r in rows:
+        if r["priority"] == "urgent":
+            assert r["severity"] == "warning"
+        if r["priority"] == "recommendation":
+            assert r["severity"] == "info"
+
+
+def test_marking_breakdown_sums_to_total(checks_result):
+    summary, _, out = checks_result
+    m = summary["markings"]
+    assert sum(x["objects"] for x in m["breakdown"]) == m["applicable"]
+    assert "<svg" in (out / "summary.html").read_text(encoding="utf-8")
+
+
+def test_basic_dataset(tmp_path):
+    data = tmp_path / "basic.json"
+    json.dump(gen.bundle(gen.basic()), open(data, "w"))
+    summary, rows, _ = run_audit(tmp_path, data)
+    found = counts(rows)
+    for code, expected in {
+        "HASH_FORMAT": 1, "IPV4_INVALID": 1, "STIX_PATTERN": 1, "TIMESTAMP_ORDER": 1,
+        "VERSION_CONFLICT": 1, "DUPLICATE_OBJECT": 1, "AUTHOR_MISSING": 1,
+        "AUTHOR_UNRESOLVED": 1, "INDICATOR_CONTEXTLESS": 2, "INDICATOR_THIN_CONTEXT": 1,
+        "MARKING_MISSING": 3,
+        "MARKING_UNRESOLVED": 1, "RELATIONSHIP_DANGLING": 1, "INDICATOR_EXPIRED": 1,
+        "FP_RESERVED_DOMAIN": 2, "MARKING_NO_TLP": 1,
+    }.items():
+        assert found.get(code, 0) == expected, f"{code}: expected {expected}, got {found.get(code, 0)}"
+    assert summary["indicators"]["contextless"] == 2
+    # the older malware version without marking must not be reported
+    assert found["MARKING_MISSING"] == 3
+
+
+def test_parallel_matches_single_worker(tmp_path):
+    data = tmp_path / "basic.json"
+    json.dump(gen.bundle(gen.basic()), open(data, "w"))
+    _, rows1, _ = run_audit(tmp_path / "a", data)
+    out = tmp_path / "b"
+    subprocess.run([*CLI, "-i", str(data), "-o", str(out), "-q",
+                    "--workers", "2", "--batch-size", "3"], capture_output=True, env=ENV)
+    with open(out / "issues.csv", encoding="utf-8-sig", newline="") as f:
+        rows2 = list(csv.DictReader(f, delimiter=";"))
+    assert counts(rows1) == counts(rows2)
+
+
+# --------------------------------------------------------------------------
+# Warninglists and offline guard
+# --------------------------------------------------------------------------
+
+def make_misp_repo(root):
+    lists = {
+        "public-dns-v4": ("cidr", ["8.8.8.0/24"]),
+        "google": ("hostname", ["google.com"]),
+        "exact-only": ("string", ["exact.lhnetworks.nl"]),
+        "fragments": ("substring", ["/tracking-pixel/"]),
+        "patterns": ("regex", [r"^cdn\d+\.lhnetworks\.nl$"]),
+        "tor-exit-nodes": ("cidr", ["185.220.101.0/24"]),
+        "demo-scanning": ("cidr", ["198.20.69.0/24"]),
+    }
+    for name, (kind, values) in lists.items():
+        d = root / "lists" / name
+        d.mkdir(parents=True)
+        (d / "list.json").write_text(json.dumps(
+            {"name": f"Test list {name}", "type": kind, "list": values}))
+    return root
+
+
+def wl_bundle(patterns):
+    ident = gen.author()
+    objs = [ident] + [{
+        "type": "indicator", "spec_version": "2.1", "id": gen.sid("indicator"),
+        "created": gen.ts(-10), "modified": gen.ts(-10), "created_by_ref": ident["id"],
+        "object_marking_refs": [gen.TLP1_GREEN], "pattern": p, "pattern_type": "stix",
+        "valid_from": gen.ts(-10), "labels": ["x"]} for p in patterns]
+    return gen.bundle(objs)
+
+
+def fp_messages(rows):
+    return sorted(r["message"] for r in rows if r["code"] == "FP_WARNINGLIST")
+
+
+def test_misp_types_and_list_names(tmp_path):
+    repo = make_misp_repo(tmp_path / "misp")
+    data = tmp_path / "wl.json"
+    json.dump(wl_bundle([
+        "[ipv4-addr:value = '8.8.8.8']",                          # cidr
+        "[domain-name:value = 'mail.google.com']",                # hostname incl. subdomain
+        "[domain-name:value = 'exact.lhnetworks.nl']",            # string, exact
+        "[domain-name:value = 'sub.exact.lhnetworks.nl']",        # string must NOT match subdomain
+        "[url:value = 'https://lhnetworks.nl/tracking-pixel/1']",  # substring on full URL
+        "[domain-name:value = 'cdn42.lhnetworks.nl']",            # regex
+        "[ipv4-addr:value = '185.220.101.5']",                    # tor list
+    ]), open(data, "w"))
+    _, rows, _ = run_audit(tmp_path, data, extra=("--warninglist", str(repo / "lists"),
+                                                  "--skip-schema"))
+    msgs = fp_messages(rows)
+    assert len(msgs) == 6, msgs
+    assert any("'public-dns-v4'" in m for m in msgs)
+    assert any("mail.google.com" in m and "'google'" in m for m in msgs)
+    assert any("exact.lhnetworks.nl" in m and "'exact-only'" in m and "sub." not in m for m in msgs)
+    assert any("'fragments'" in m for m in msgs)
+    assert any("'patterns'" in m for m in msgs)
+    assert any("'tor-exit-nodes'" in m for m in msgs)
+
+
+def test_misp_recommended_selection(tmp_path):
+    repo = make_misp_repo(tmp_path / "misp")
+    data = tmp_path / "wl.json"
+    json.dump(wl_bundle([
+        "[ipv4-addr:value = '8.8.8.8']",            # public-dns-v4: recommended
+        "[ipv4-addr:value = '198.20.69.10']",       # *-scanning: recommended
+        "[ipv4-addr:value = '185.220.101.5']",      # tor-exit-nodes: NOT recommended
+        "[domain-name:value = 'mail.google.com']",  # google: recommended
+    ]), open(data, "w"))
+    summary, rows, _ = run_audit(tmp_path, data, extra=("--misp-warninglists", str(repo),
+                                                        "--skip-schema"))
+    msgs = fp_messages(rows)
+    assert len(msgs) == 3, msgs
+    assert not any("185.220.101.5" in m for m in msgs)
+    assert len(summary["settings"]["warninglists"]) == 3
+
+
+def test_network_is_disabled():
+    code = (
+        "import sys, socket; sys.path.insert(0, %r)\n"
+        "from stix_data_quality import offline as s\n"
+        "for f in (lambda: socket.create_connection(('192.0.2.1', 80), timeout=1),\n"
+        "          lambda: socket.getaddrinfo('example.org', 443),\n"
+        "          lambda: socket.socket()):\n"
+        "    try:\n"
+        "        f(); print('OPEN'); sys.exit(1)\n"
+        "    except s.NetworkDisabledError:\n"
+        "        pass\n"
+        "a, b = socket.socketpair(); a.send(b'x'); assert b.recv(1) == b'x'\n"
+        "print('BLOCKED')\n" % str(SRC))
+    proc = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True, env=ENV)
+    assert proc.stdout.strip() == "BLOCKED", proc.stdout + proc.stderr
+
+
+# --------------------------------------------------------------------------
+# Indicator context levels
+# --------------------------------------------------------------------------
+
+def context_run(tmp_path, extra=()):
+    objs, expected = gen.context_cases()
+    data = tmp_path / "context.json"
+    json.dump(gen.bundle(objs), open(data, "w"))
+    summary, rows, _ = run_audit(tmp_path, data, extra=("--skip-schema", *extra))
+    names = {o["id"]: o["name"] for o in objs if o["type"] == "indicator"}
+    flagged = {names[r["object_id"]]: r["code"] for r in rows
+               if r["code"] in ("INDICATOR_CONTEXTLESS", "INDICATOR_THIN_CONTEXT")}
+    return summary, expected, flagged
+
+
+def test_context_levels(tmp_path):
+    summary, expected, flagged = context_run(tmp_path)
+    code = {"none": "INDICATOR_CONTEXTLESS", "thin": "INDICATOR_THIN_CONTEXT"}
+    for name, level in expected.items():
+        assert flagged.get(name) == code.get(level), (name, level, flagged.get(name))
+    levels = summary["indicators"]["context_levels"]
+    assert levels == {"direct": 1, "via_observable": 1, "sighting": 1, "thin": 2, "none": 4}
+
+
+def test_context_container_refs_count_as_weak_only(tmp_path):
+    _, _, flagged = context_run(tmp_path, extra=("--count-container-refs",))
+    assert flagged["report-only"] == "INDICATOR_THIN_CONTEXT"
+
+
+def test_based_on_observable_accepted_unless_strict(tmp_path):
+    objs, _ = gen.context_cases()
+    data = tmp_path / "context.json"
+    json.dump(gen.bundle(objs), open(data, "w"))
+    _, rows, _ = run_audit(tmp_path / "a", data, extra=("--skip-schema",))
+    assert counts(rows).get("RELATIONSHIP_TYPE_UNEXPECTED", 0) == 0
+    _, rows, _ = run_audit(tmp_path / "b", data, extra=("--skip-schema", "--strict-relationships"))
+    assert counts(rows).get("RELATIONSHIP_TYPE_UNEXPECTED", 0) == 4
+
+
+def test_output_does_not_reveal_paths(tmp_path):
+    secret = tmp_path / "home" / "user-zq7x" / "secret-devvm-01"
+    (secret / "data").mkdir(parents=True)
+    json.dump(gen.bundle(gen.basic()), open(secret / "data" / "stix.json", "w"))
+    (secret / "data" / "broken.json").write_text('{"objects": [ {"type":')
+    out = secret / "report"
+    proc = subprocess.run([*CLI, "-i", str(secret / "data"),
+                           "-o", str(out), "--workers", "1", "--skip-schema", "--keep-db"],
+                          capture_output=True, text=True, cwd=secret, env=ENV)
+    texts = [proc.stdout, proc.stderr] + [(out / f).read_text(encoding="utf-8-sig")
+                                         for f in ("summary.html", "summary.json", "issues.csv")]
+    for text in texts:
+        assert "secret-devvm-01" not in text and "user-zq7x" not in text
+    missing = subprocess.run([*CLI, "-i", str(secret / "data"),
+                              "-o", str(out), "--warninglist", str(secret / "nope.txt")],
+                             capture_output=True, text=True, env=ENV)
+    assert missing.returncode != 0
+    assert "Traceback" not in missing.stderr and "secret-devvm-01" not in missing.stderr
+    assert "nope.txt" in missing.stderr
+
+
+# --------------------------------------------------------------------------
+# Overlap, duplicates and multihash
+# --------------------------------------------------------------------------
+
+NEW_OVERLAP_CODES = {"INDICATOR_DUPLICATE", "VALUE_MULTIPLE_SOURCES", "SCO_DUPLICATE",
+                     "SCO_ID_NOT_DETERMINISTIC", "HASH_COVERED_BY_MULTIHASH",
+                     "HASH_PAIRING_CONFLICT"}
+
+
+def test_overlap_and_hash_checks_hit_only_the_right_objects(tmp_path):
+    objs, expected = gen.overlap_cases()
+    data = tmp_path / "overlap.json"
+    json.dump(gen.bundle(objs), open(data, "w"))
+    summary, rows, _ = run_audit(tmp_path, data, extra=("--skip-schema",))
+    case = {o["id"]: o.get("x_case") for o in objs}
+    found = {}
+    for r in rows:
+        if r["code"] in NEW_OVERLAP_CODES:
+            found.setdefault(case.get(r["object_id"]), set()).add(r["code"])
+    assert found == expected
+    covered = [r["message"] for r in rows if r["code"] == "HASH_COVERED_BY_MULTIHASH"]
+    assert "valid_from/valid_until" in covered[0] and "do not just delete" in covered[0]
+    sev = {r["code"]: (r["severity"], r["priority"]) for r in rows}
+    assert sev["INDICATOR_DUPLICATE"] == ("warning", "urgent")
+    assert sev["SCO_DUPLICATE"] == ("warning", "urgent")
+    assert sev["HASH_PAIRING_CONFLICT"] == ("warning", "urgent")
+    assert sev["HASH_COVERED_BY_MULTIHASH"] == ("info", "recommendation")
+    assert sev["VALUE_MULTIPLE_SOURCES"][0] == "info"
+    assert sev["SCO_ID_NOT_DETERMINISTIC"][0] == "warning"
+    o = summary["overlap"]
+    assert o["values_with_multiple_sources"] == 2 and o["hashes_covered_by_multihash"] == 1
+    assert summary["quality_scores_pct"]["uniqueness"] is not None
+
+
+def test_value_normalisation():
+    from stix_data_quality.overlap import expected_sco_id, indicator_hashes, indicator_value_key
+    from stix_data_quality.patterns import analyze_pattern
+
+    def key(pattern):
+        _, info = analyze_pattern(pattern)
+        return indicator_value_key({"pattern": pattern, "pattern_type": "stix"}, info)[0]
+
+    assert key("[ipv6-addr:value = '2001:DB8:0:0::1']") == key("[ipv6-addr:value='2001:db8::1']")
+    assert key("[domain-name:value = 'A.Example.ORG.']") == key("[domain-name:value = 'a.example.org']")
+    assert key("[file:hashes.SHA256 = 'AB']") == key("[file:hashes.'SHA-256' = 'ab']")
+    assert key("[ipv4-addr:value = '1.2.3.4'] OR [domain-name:value = 'x.org']") == \
+        key("[ipv4-addr:value='1.2.3.4']  OR  [domain-name:value='x.org']")
+    # complex patterns are not normalised beyond whitespace
+    assert key("[ipv4-addr:value = '1.2.3.4'] OR [domain-name:value = 'X.org']") != \
+        key("[ipv4-addr:value = '1.2.3.4'] OR [domain-name:value = 'x.org']")
+    assert key("[ipv4-addr:value = '1.2.3.4']") != key("[ipv4-addr:value = '1.2.3.5']")
+    # multihash detection
+    _, info = analyze_pattern("[file:hashes.MD5 = 'aa' OR file:hashes.'SHA-256' = 'bb']")
+    assert indicator_hashes(info) == [("MD5", "aa"), ("SHA-256", "bb")]
+    _, info = analyze_pattern("[file:hashes.MD5 = 'aa' AND file:hashes.'SHA-256' = 'bb']")
+    assert indicator_hashes(info) is None
+    _, info = analyze_pattern("[file:hashes.MD5 = 'aa'] WITHIN 5 SECONDS")
+    assert indicator_hashes(info) is None
+
+
+def test_deterministic_sco_ids_match_spec_examples():
+    from stix_data_quality.overlap import expected_sco_id, indicator_hashes, indicator_value_key
+    from stix_data_quality.patterns import analyze_pattern
+    # computed independently in the test generator (same STIX 2.1 section 2.9 rule)
+    for kind, props in (("ipv4-addr", {"value": "8.8.8.8"}),
+                        ("domain-name", {"value": "lhnetworks.nl"}),
+                        ("url", {"value": "https://lhnetworks.nl/ä"})):
+        expected = gen.det_id(kind, props)
+        assert expected_sco_id({"type": kind, **props})[0] == expected
+    # file: MD5 is preferred over SHA-256 for the ID
+    file_obj = {"type": "file", "hashes": {"SHA-256": "a" * 64, "MD5": "b" * 32}}
+    assert expected_sco_id(file_obj)[0] == gen.det_id("file", {"hashes": {"MD5": "b" * 32}})
+
+
+# --------------------------------------------------------------------------
+# Consistency and completeness
+# --------------------------------------------------------------------------
+
+def test_consistency_checks_hit_only_the_right_objects(tmp_path):
+    objs, expected, groups = gen.consistency_cases()
+    data, tlds = tmp_path / "consistency.json", tmp_path / "tlds.txt"
+    json.dump(gen.bundle(objs), open(data, "w"))
+    tlds.write_text("NL\nCOM\nORG\n")
+    summary, rows, _ = run_audit(tmp_path, data, extra=("--skip-schema", "--tld-list", str(tlds)))
+    codes = set().union(*expected.values()) | set(groups)
+    case = {o["id"]: o.get("x_case") for o in objs}
+    found, group_found = {}, {}
+    for r in rows:
+        if r["code"] in codes:
+            if r["object_id"]:
+                found.setdefault(case.get(r["object_id"]), set()).add(r["code"])
+            else:
+                group_found[r["code"]] = group_found.get(r["code"], 0) + 1
+    assert found == expected
+    assert group_found == groups
+    dup_ids = {case[r["object_id"]] for r in rows
+               if r["code"] == "DUPLICATE_ENTITY_NAME" and r["object_type"] == "identity"}
+    assert dup_ids == {"identity-dup-1", "identity-dup-2"}
+    hint = [r["message"] for r in rows if r["code"] == "LOCATION_COUNTRY_INVALID"][0]
+    assert "use 'GB'" in hint
+    assert summary["consistency"]["completeness_by_type"]
+
+
+def test_location_must_rules_only_without_schema(tmp_path):
+    loc = {"type": "location", "spec_version": "2.1", "id": gen.sid("location"),
+           "created": gen.ts(-1), "modified": gen.ts(-1), "latitude": 95.0}
+    data = tmp_path / "loc.json"
+    json.dump(gen.bundle([loc]), open(data, "w"))
+    _, rows, _ = run_audit(tmp_path / "a", data, extra=("--skip-schema",))
+    assert counts(rows).get("LOCATION_COORDINATES_INVALID", 0) >= 1
+    _, rows, _ = run_audit(tmp_path / "b", data)
+    assert counts(rows).get("LOCATION_COORDINATES_INVALID", 0) == 0  # schema reports it
+    assert counts(rows).get("STIX_SCHEMA", 0) >= 1
+
+
+def test_tlp_version_mix(tmp_path):
+    white1 = "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"  # TLP:WHITE (1.0)
+    amber1 = "marking-definition--f88d31f6-486f-44da-b317-01333bde0b82"  # TLP:AMBER (1.0)
+    green2 = "marking-definition--bab4a63c-aed9-4cf5-a766-dfca5abac2bb"  # TLP:GREEN (2.0)
+    ident = gen.author()
+
+    def ip(value, mark):
+        return {"type": "ipv4-addr", "spec_version": "2.1", "id": gen.det_id("ipv4-addr", {"value": value}),
+                "value": value, "object_marking_refs": [mark]}
+
+    mixed = [ident, ip("45.7.0.1", white1), ip("45.7.0.2", amber1), ip("45.7.0.3", green2)]
+    data = tmp_path / "mixed.json"
+    json.dump(gen.bundle(mixed), open(data, "w"))
+    summary, rows, out = run_audit(tmp_path / "a", data, extra=("--skip-schema",))
+    msgs = {r["object_id"]: r["message"] for r in rows if r["code"] == "MARKING_TLP_VERSION_MIX"}
+    assert set(msgs) == {mixed[1]["id"], mixed[2]["id"]}
+    assert "TLP:CLEAR" in msgs[mixed[1]["id"]]
+    assert "AMBER+STRICT" in msgs[mixed[2]["id"]]
+    assert summary["markings"]["tlp_versions"]["objects_tlp_2_0"] == 1
+
+    only10 = [ident, ip("45.7.0.1", white1), ip("45.7.0.2", amber1)]
+    json.dump(gen.bundle(only10), open(data, "w"))
+    summary, rows, out = run_audit(tmp_path / "b", data, extra=("--skip-schema",))
+    assert counts(rows).get("MARKING_TLP_VERSION_MIX", 0) == 0
+    assert "Only TLP 1.0 is used" in (out / "summary.html").read_text(encoding="utf-8")
+
+
+def test_quality_per_source(tmp_path):
+    good, bad = gen.author(), gen.author()
+    bad["name"] = "Noisy Feed (fictional)"
+    green = gen.TLP1_GREEN
+
+    def obj(kind, who, marked=True, **kw):
+        d = {"type": kind, "spec_version": "2.1", "id": gen.sid(kind), "created": gen.ts(-5),
+             "modified": gen.ts(-5), "created_by_ref": who["id"], **kw}
+        if marked:
+            d["object_marking_refs"] = [green]
+        return d
+
+    mal = obj("malware", good, name="Emotet", is_family=True, malware_types=["trojan"],
+              description="Banking trojan family")
+    ind_good = obj("indicator", good, pattern="[ipv4-addr:value = '45.8.0.1']",
+                   pattern_type="stix", valid_from=gen.ts(-5))
+    rel = obj("relationship", good, relationship_type="indicates", source_ref=ind_good["id"],
+              target_ref=mal["id"])
+    ind_bad = [obj("indicator", bad, marked=False, pattern=f"[ipv4-addr:value = '10.0.0.{k}']",
+                   pattern_type="stix", valid_from=gen.ts(-5)) for k in range(1, 4)]
+    data = tmp_path / "sources.json"
+    json.dump(gen.bundle([good, bad, mal, ind_good, rel, *ind_bad]), open(data, "w"))
+    summary, _, out = run_audit(tmp_path, data, extra=("--skip-schema",))
+    src = {x["source"]: x for x in summary["sources"]}
+    g, b = src["LH Networks B.V."], src["Noisy Feed (fictional)"]
+    assert g["objects"] == 3 and b["objects"] == 3
+    assert g["scores_pct"]["threat_context"] == 100.0 and b["scores_pct"]["threat_context"] == 0.0
+    assert b["scores_pct"]["marking"] == 0.0 and b["urgent_findings"] > 0
+    assert g["score_pct"] > b["score_pct"]
+    assert "Quality per source" in (out / "summary.html").read_text(encoding="utf-8")
+
+
+@pytest.mark.parametrize("schema", [False, True])
+def test_validity_periods_and_strict_consumer_refusals(tmp_path, schema):
+    objs, expected = gen.timeline_cases()
+    data = tmp_path / "timeline.json"
+    json.dump(gen.bundle(objs), open(data, "w"))
+    summary, rows, _ = run_audit(tmp_path, data, extra=() if schema else ("--skip-schema",))
+    codes = set().union(*expected.values())
+    case = {o["id"]: o.get("x_case") for o in objs}
+    found = {}
+    for r in rows:
+        if r["code"] in codes:
+            found.setdefault(case.get(r["object_id"]), set()).add(r["code"])
+    assert found == expected
+    equal = [r["message"] for r in rows if case.get(r["object_id"]) == "rel-stop-equals-start"
+             and r["code"] == "TIMESTAMP_ORDER"]
+    assert "must be later than" in equal[0]
+    region = [r["message"] for r in rows if case.get(r["object_id"]) == "loc-asia-city"
+              and r["code"] == "LOCATION_WRONG_FIELD"]
+    assert '"region": "asia"' in region[0]
+    assert summary["totals"]["objects_refused_by_strict_consumers"] == 14
+    assert summary["totals"]["objects_referencing_refused_objects"] == 1

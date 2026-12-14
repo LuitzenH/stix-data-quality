@@ -1,0 +1,1647 @@
+{
+  "tool": "stix-data-quality 3.0.0",
+  "generated": "2026-12-14T10:29:44+01:00",
+  "inputs": [
+    "sample-dataset.json",
+    "sample-overlap.json",
+    "sample-consistency.json",
+    "sample-timeline.json"
+  ],
+  "settings": {
+    "marking_scope": "all",
+    "count_container_refs": false,
+    "complete_dataset": false,
+    "schema_validation": true,
+    "workers": 2,
+    "stale_days": 365,
+    "min_description": 20,
+    "boilerplate_min": 25,
+    "warninglists": [
+      "warninglist-example.txt (text, 3 entries) - warninglist-example.txt",
+      "public-dns-v4 (cidr, 62,780 entries) - List of known IPv4 public DNS resolvers",
+      "public-dns-v6 (cidr, 358 entries) - List of known IPv6 public DNS resolvers",
+      "public-dns-hostname (hostname, 34,783 entries) - List of known public DNS resolvers expressed as hostname",
+      "rfc1918 (cidr, 3 entries) - List of RFC 1918 CIDR blocks",
+      "rfc3849 (cidr, 1 entries) - List of RFC 3849 CIDR blocks",
+      "rfc5735 (cidr, 15 entries) - List of RFC 5735 CIDR blocks",
+      "rfc6598 (cidr, 1 entries) - List of RFC 6598 CIDR blocks",
+      "rfc6761 (hostname, 25 entries) - List of RFC 6761 Special-Use Domain Names",
+      "ipv6-linklocal (cidr, 1 entries) - List of IPv6 link local blocks",
+      "multicast (cidr, 16 entries) - List of RFC 5771 multicast CIDR blocks",
+      "empty-hashes (string, 6 entries) - List of known hashes for empty files",
+      "common-ioc-false-positive (string, 69 entries) - List of known hashes with common false-positives (based on Florian Roth input list)",
+      "ti-falsepositives (string, 24,645 entries) - Hashes that are often included in IOC lists but are false positives.",
+      "nioc-filehash (string, 197,415 entries) - List of known hashes for benign files",
+      "windows-binary-hashes (string, 789,700 entries) - List of known hashes for Windows binaries",
+      "eicar.com (string, 15 entries) - List of hashes for EICAR test virus",
+      "mozilla-CA (string, 501 entries) - Fingerprint of trusted CA certificates",
+      "mozilla-IntermediateCA (string, 7,413 entries) - Fingerprint of known intermediate of trusted certificates",
+      "crl-hostname (string, 211 entries) - CRL and OCSP domains",
+      "crl-ip (cidr, 369 entries) - CRL and OCSP IP addresses",
+      "automated-malware-analysis (substring, 47 entries) - List of known domains used by automated malware analysis services & security vendors",
+      "captive-portals (string, 21 entries) - Captive Portal Detection Hostnames",
+      "google (hostname, 7,560 entries) - List of known google domains",
+      "microsoft (hostname, 295 entries) - List of known microsoft domains",
+      "microsoft-office365 (hostname, 151 entries) - List of known Office 365 URLs",
+      "microsoft-win10-connection-endpoints (hostname, 123 entries) - List of known Windows 10 connection endpoints",
+      "microsoft-win11-connection-endpoints (hostname, 148 entries) - List of known Windows 11 connection endpoints",
+      "apple-domains (hostname, 1,904 entries) - List of known Apple hosts for enterprise networks",
+      "sinkholes (cidr, 203 entries) - List of known sinkholes",
+      "umbrella-blockpage-v4 (cidr, 6 entries) - cisco-umbrella-blockpage-ipv4",
+      "umbrella-blockpage-v6 (cidr, 6 entries) - cisco-umbrella-blockpage-ipv6",
+      "umbrella-blockpage-hostname (hostname, 5 entries) - cisco-umbrella-blockpage-hostname",
+      "shadowserver (cidr, 42 entries) - Shadowserver IP-Ranges, pot. used for Scanning",
+      "second-level-tlds (string, 10,548 entries) - Second level TLDs as known by Mozilla Foundation",
+      "tlds (string, 1,435 entries) - TLDs as known by IANA",
+      "a10networks-scanning (cidr, 880 entries) - A10 Networks (a10protects.com / a10networks.com) IP ranges used for scanning",
+      "academyforinternetresearch-scanning (cidr, 62 entries) - Academy for Internet Research (academyforinternetresearch.org) IP ranges used for scanning",
+      "adscore-scanning (cidr, 15 entries) - Adscore (adscore.com) IP ranges used for scanning",
+      "alphastrike-research-nt-scanning (cidr, 22 entries) - Alphastrike research IP Ranges Used for Scanning",
+      "alphastrike-scanning (cidr, 5 entries) - Alpha Strike Labs IP Ranges Used for Scanning",
+      "binaryedge-scanning (cidr, 23,036 entries) - BinaryEdge (binaryedge.io / binaryedge.ninja) IP ranges used for scanning",
+      "bitsight-scanning (cidr, 6 entries) - BitSight Technologies Inc. / Internet Census Group (bitsight.com / internet-census.org) IP ranges used for scanning",
+      "bufferover-nt-scanning (cidr, 31 entries) - Bufferover IP Ranges Used for Scanning",
+      "bufferoverrun-scanning (cidr, 48 entries) - bufferover.run / erbbysam (bufferover.run) IP ranges used for scanning",
+      "censys-scanning (cidr, 23 entries) - Censys IP Ranges Used for Scanning",
+      "cert_pl-artemis-scanning (cidr, 7 entries) - CERT Polska Artemis scanner IP addresses",
+      "circl-security-scanning (cidr, 20 entries) - CIRCL IP address used for security scanning",
+      "circl-ssh-scanning (cidr, 2 entries) - CIRCL IP address used for SSH scanning",
+      "coalition-signals-intelligence-nt-scanning (cidr, 1,307 entries) - Coalition signals intelligence IP Ranges Used for Scanning",
+      "criminalip-scanning (cidr, 2 entries) - Criminal IP / AiSpera (criminalip.com / aispera.com) IP ranges used for scanning",
+      "crowdstrikefalconsurface-scanning (cidr, 6 entries) - CrowdStrike Falcon Surface (crowdstrike.com) IP ranges used for scanning",
+      "cybcube-scanning (cidr, 9 entries) - CyberCube (cybcube.com) IP ranges used for scanning",
+      "cybergreen-nt-scanning (cidr, 1 entries) - Cybergreen IP Ranges Used for Scanning",
+      "cybergreen-scanning (cidr, 1 entries) - CyberGreen Institute (cybergreen.net) IP ranges used for scanning",
+      "cyberok-scanning (cidr, 1 entries) - CyberOK (cyberok.ru) IP ranges used for scanning",
+      "cyberresilience-nt-scanning (cidr, 14 entries) - Cyberresilience IP Ranges Used for Scanning",
+      "cyberresilience-scanning (cidr, 43 entries) - CyberResilience (cyberresilience.io) IP ranges used for scanning",
+      "cypex-nt-scanning (cidr, 10 entries) - Cypex IP Ranges Used for Scanning",
+      "cypex-scanning (cidr, 21 entries) - Cypex (cypex.ai) IP ranges used for scanning",
+      "dataplane-scanning (cidr, 4 entries) - Dataplane.org (dataplane.org) IP ranges used for scanning",
+      "deepfield-scanning (cidr, 48 entries) - Nokia Deepfield (deepfield.net) IP ranges used for scanning",
+      "detectify-scanning (cidr, 11 entries) - Detectify (detectify.com) IP ranges used for scanning",
+      "edgewatch-scanning (cidr, 1 entries) - Edgewatch Security Intelligence (edgewatch.com) IP ranges used for scanning",
+      "eset-scanning (cidr, 1 entries) - ESET Research (eset.com) IP ranges used for scanning",
+      "f6-nt-scanning (cidr, 2 entries) - F6 IP Ranges Used for Scanning",
+      "fofa-scanning (cidr, 319 entries) - FOFA Search Engine (fofa.info) IP ranges used for scanning",
+      "groupib-scanning (cidr, 18 entries) - Group-IB (rnd.group-ib.com) IP ranges used for scanning",
+      "hackertarget-scanning (cidr, 3 entries) - Hacker Target Pty Ltd (hackertarget.com / hackertarget.io) IP ranges used for scanning",
+      "hadrian-scanning (cidr, 8 entries) - Hadrian (hdrn.nu / hadrian.io) IP ranges used for scanning",
+      "hunter-scanning (cidr, 3,528 entries) - Hunter Search Engine (hunter.how / hunter.qianxin.com) IP ranges used for scanning",
+      "infrawatch-scanning (cidr, 35 entries) - Infrawatch (infrawat.ch / infrawatch.com / infrawatch.app) IP ranges used for scanning",
+      "internet-census-nt-scanning (cidr, 253 entries) - Internet census IP Ranges Used for Scanning",
+      "internetcleanup-scanner (cidr, 6 entries) - List of published IP address ranges for Internet Cleanup Foundation scanners",
+      "internetmeasurementresearch-scanning (cidr, 10 entries) - Internet Measurement Research (internetmeasurementresearch.com) IP ranges used for scanning",
+      "internetmetrics-scanning (cidr, 2 entries) - Internet Metrics (internet-metrics.com) IP ranges used for scanning",
+      "internetresearchproject-scanning (cidr, 17 entries) - Internet Research Project (internet-research-project.net) IP ranges used for scanning",
+      "internettl-scanning (cidr, 1 entries) - InterneTTL (internettl.org) IP ranges used for scanning",
+      "intrinsec-nt-scanning (cidr, 3 entries) - Intrinsec IP Ranges Used for Scanning",
+      "intrinsec-scanning (cidr, 5 entries) - Intrinsec (intrinsec.com) IP ranges used for scanning",
+      "intruder-scanning (cidr, 36 entries) - Intruder (intruder.io) IP ranges used for scanning",
+      "ipinfo-nt-scanning (cidr, 15 entries) - Ipinfo IP Ranges Used for Scanning",
+      "ipinfo-scanning (cidr, 4,244 entries) - IPinfo Internet Census Data Collection (ipinfo.io) IP ranges used for scanning",
+      "ipip-nt-scanning (cidr, 21 entries) - Ipip IP Ranges Used for Scanning",
+      "ipip-scanning (cidr, 55 entries) - IPIP (ipip.net) IP ranges used for scanning",
+      "ki3-scanning (cidr, 8 entries) - KI3 (ki3.org.cn) IP ranges used for scanning",
+      "knoq-scanning (cidr, 1 entries) - Knoq (knoq.nl) IP ranges used for scanning",
+      "leakix-scanning (cidr, 188 entries) - LeakIX (leakix.org / leakix.net) IP ranges used for scanning",
+      "mandiantasm-scanning (cidr, 105 entries) - Mandiant ASM / GTI (mandiant.com) IP ranges used for scanning",
+      "modat-nt-scanning (cidr, 37 entries) - Modat IP Ranges Used for Scanning",
+      "modat-scanner (cidr, 34 entries) - List of published IP address ranges for Modat Scanner",
+      "netlas-scanning (cidr, 11 entries) - Netlas (netlas.io) IP ranges used for scanning",
+      "netscout-scanning (cidr, 1 entries) - NETSCOUT (internet-albedo.net) IP ranges used for scanning",
+      "netsecscan-nt-scanning (cidr, 11 entries) - Netsecscan IP Ranges Used for Scanning",
+      "netsecscan-scanning (cidr, 11 entries) - NetSecScan IP-Ranges, pot. used for Scanning",
+      "odin-scanning (cidr, 617 entries) - Cyble ODIN (odin.io) IP ranges used for scanning",
+      "onlyscans-scanning (cidr, 28 entries) - ONLYSCANS (onlyscans.com / onlyscans.net) IP ranges used for scanning",
+      "onyphe-nt-scanning (cidr, 167 entries) - Onyphe IP Ranges Used for Scanning",
+      "onyphe-scanner (cidr, 8 entries) - List of published IP address ranges for Onyphe Scanner",
+      "pocnroll-scanning (cidr, 1 entries) - pocnroll (pocnroll.com) IP ranges used for scanning",
+      "probethenet-nt-scanning (cidr, 6 entries) - Probethenet IP Ranges Used for Scanning",
+      "probethenet-scanning (cidr, 6 entries) - ProbeTheNet Project / mThreat Technology Inc. (probethenet.com) IP ranges used for scanning",
+      "quake-scanning (cidr, 641 entries) - 360 Quake (quake.360.net) IP ranges used for scanning",
+      "rapid7-nt-scanning (cidr, 18 entries) - Rapid7 IP Ranges Used for Scanning",
+      "rapid7-scanning (cidr, 11 entries) - Rapid7 Project Sonar (rapid7.com) IP ranges used for scanning",
+      "recordedfuture-scanning (cidr, 7 entries) - Recorded Future / SecurityTrails (securitytrails.com) IP ranges used for scanning",
+      "recyber-scanning (cidr, 10 entries) - Recyber (recyber.net) IP ranges used for scanning",
+      "research-scanner-nt-scanning (cidr, 24 entries) - Research scanner IP Ranges Used for Scanning",
+      "researchscanner-scanning (cidr, 25 entries) - Research Scanner (research-scanner.com) IP ranges used for scanning",
+      "rootevidence-scanning (cidr, 728 entries) - Root Evidence (rootevidence.com) IP ranges used for scanning",
+      "securityresearch-scanning (cidr, 1 entries) - securityresearch.net IP ranges used for scanning",
+      "shadowforce-nt-scanning (cidr, 1 entries) - Shadowforce IP Ranges Used for Scanning",
+      "shadowforce-scanning (cidr, 23 entries) - Shadowforce IP-Ranges, pot. used for Scanning",
+      "shadowserver-nt-scanning (cidr, 9 entries) - Shadowserver IP Ranges Used for Scanning",
+      "shodan-nt-scanning (cidr, 28 entries) - Shodan IP Ranges Used for Scanning",
+      "shodan-scanning (cidr, 104 entries) - Shodan IP-Ranges, pot. used for Scanning",
+      "skipa-nt-scanning (cidr, 1 entries) - Skipa IP Ranges Used for Scanning",
+      "stretchoid-nt-scanning (cidr, 1,242 entries) - Stretchoid IP Ranges Used for Scanning",
+      "stretchoid-scanning (cidr, 7,190 entries) - Stretchoid (stretchoid.com) IP ranges used for scanning",
+      "tenableasm-scanning (cidr, 139 entries) - Tenable ASM (tenable.com / tenable.io) IP ranges used for scanning",
+      "university-scanning (cidr, 233 entries) - Scanners from various universities IP ranges used for scanning",
+      "visionheight-scanning (cidr, 211 entries) - VisionHeight (visionheight.com) IP ranges used for scanning",
+      "xmco-scanning (cidr, 44 entries) - XMCO Serenety (xmco.fr) IP ranges used for scanning",
+      "zern-scanning (cidr, 131 entries) - ZERN (zern.io) IP ranges used for scanning",
+      "zoomeye-scanning (cidr, 13 entries) - ZoomEye (zoomeye.ai) IP ranges used for scanning"
+    ]
+  },
+  "runtime_seconds": 2.1,
+  "objects_per_second": 57,
+  "totals": {
+    "objects_incl_versions": 119,
+    "unique_objects": 118,
+    "revoked": 2,
+    "patterns_checked": 38,
+    "hashes_checked": 36,
+    "ip_values_checked": 31,
+    "errors": 33,
+    "warnings": 207,
+    "info": 222,
+    "urgent_findings": 61,
+    "recommendation_findings": 218,
+    "objects_with_structural_errors": 21,
+    "objects_refused_by_strict_consumers": 21,
+    "objects_referencing_refused_objects": 1
+  },
+  "quality_scores_pct": {
+    "structure": 82.4,
+    "marking": 94.9,
+    "author": 97.9,
+    "references": 99.6,
+    "indicator_context": 5.6,
+    "uniqueness": 85.2,
+    "consistency": 82.8,
+    "completeness": 62.9
+  },
+  "overall_quality_pct": 76.4,
+  "markings": {
+    "applicable": 118,
+    "with_marking": 112,
+    "without_marking": 6,
+    "with_unresolved_marking": 0,
+    "distribution": [
+      {
+        "id": "marking-definition--34098fce-860f-48ae-8e50-ebd3cc5e41da",
+        "label": "TLP:GREEN",
+        "objects": 106
+      },
+      {
+        "id": "marking-definition--e828b379-4e03-4974-9ac4-e53a884c97c1",
+        "label": "TLP:RED",
+        "objects": 6
+      },
+      {
+        "id": "marking-definition--60f8932b-e51e-4458-b265-a2e8be9a80ab",
+        "label": "PAP:AMBER",
+        "objects": 1
+      }
+    ],
+    "breakdown": [
+      {
+        "key": "tlp0",
+        "label": "TLP:CLEAR / WHITE",
+        "objects": 0,
+        "pct": 0.0
+      },
+      {
+        "key": "tlp1",
+        "label": "TLP:GREEN",
+        "objects": 105,
+        "pct": 89.0
+      },
+      {
+        "key": "tlp2",
+        "label": "TLP:AMBER",
+        "objects": 0,
+        "pct": 0.0
+      },
+      {
+        "key": "tlp3",
+        "label": "TLP:AMBER+STRICT",
+        "objects": 0,
+        "pct": 0.0
+      },
+      {
+        "key": "tlp4",
+        "label": "TLP:RED",
+        "objects": 5,
+        "pct": 4.2
+      },
+      {
+        "key": "multi",
+        "label": "Conflicting TLP levels",
+        "objects": 1,
+        "pct": 0.8
+      },
+      {
+        "key": "other",
+        "label": "Other markings only (no TLP)",
+        "objects": 1,
+        "pct": 0.8
+      },
+      {
+        "key": "none",
+        "label": "No marking",
+        "objects": 6,
+        "pct": 5.1
+      }
+    ],
+    "tlp_versions": {
+      "objects_tlp_1_0": 104,
+      "objects_tlp_2_0": 6,
+      "objects_both": 1
+    },
+    "combinations": [
+      {
+        "markings": "TLP:GREEN",
+        "objects": 105,
+        "pct": 89.0
+      },
+      {
+        "markings": "(no object_marking_refs)",
+        "objects": 6,
+        "pct": 5.1
+      },
+      {
+        "markings": "TLP:RED",
+        "objects": 5,
+        "pct": 4.2
+      },
+      {
+        "markings": "TLP:GREEN + TLP:RED",
+        "objects": 1,
+        "pct": 0.8
+      },
+      {
+        "markings": "PAP:AMBER",
+        "objects": 1,
+        "pct": 0.8
+      }
+    ]
+  },
+  "authors": {
+    "applicable": 95,
+    "resolved": 93,
+    "missing": 2,
+    "unresolved_or_invalid": 0,
+    "top": [
+      {
+        "id": "identity--c52485ba-de77-41f7-a097-23a930b81261",
+        "name": "LH Networks B.V.",
+        "objects": 33
+      },
+      {
+        "id": "identity--fbdffa3f-297b-4c1e-af64-c91735239e73",
+        "name": "LH Networks B.V.",
+        "objects": 27
+      },
+      {
+        "id": "identity--7a48d027-a507-474e-b1a5-81ca5bb7b471",
+        "name": "LH Networks B.V.",
+        "objects": 21
+      },
+      {
+        "id": "identity--b3a50a08-1330-4028-a1c6-e3364953009b",
+        "name": "LH Networks B.V.",
+        "objects": 11
+      },
+      {
+        "id": "identity--d6c78d9c-8685-4664-aece-2d023c6e96b8",
+        "name": "Partner CERT (fictional)",
+        "objects": 1
+      }
+    ]
+  },
+  "references": {
+    "total": 237,
+    "missing": 1,
+    "distinct_missing_targets": 1,
+    "missing_by_type": [
+      {
+        "type": "ipv4-addr",
+        "distinct_targets": 1,
+        "references": 1
+      }
+    ],
+    "top_missing_targets": [
+      {
+        "id": "ipv4-addr--f29a59a7-c8d5-496b-94ec-88a10e44bba4",
+        "references": 1
+      }
+    ]
+  },
+  "indicators": {
+    "active": 36,
+    "contextless": 3,
+    "thin_context": 31,
+    "threat_context": 2,
+    "weak_or_none_but_in_report": 0,
+    "context_levels": {
+      "direct": 1,
+      "via_observable": 0,
+      "sighting": 1,
+      "thin": 31,
+      "none": 3
+    },
+    "with_labels": 32,
+    "with_meaningful_description": 21,
+    "with_direct_threat_relationship": 1,
+    "with_threat_via_observable": 0,
+    "with_observable_link": 2,
+    "with_sighting": 1,
+    "in_report_or_grouping": 1,
+    "expired": 2,
+    "pattern_types": {
+      "stix": 36
+    },
+    "age_since_last_update": {
+      "< 30 days": 14,
+      "30-90 days": 21,
+      "> 2 years": 1
+    }
+  },
+  "confidence_indicators_relationships": {
+    "missing": 21,
+    "0": 0,
+    "1-29": 0,
+    "30-69": 4,
+    "70-100": 20
+  },
+  "overlap": {
+    "objects_with_value": 54,
+    "distinct_values": 49,
+    "duplicate_groups_indicators": 2,
+    "duplicate_groups_scos": 1,
+    "indicator_duplicates": 4,
+    "sco_duplicates": 2,
+    "sco_ids_not_deterministic": 2,
+    "values_with_multiple_sources": 2,
+    "objects_with_multiple_sources": 4,
+    "multihash_objects": 4,
+    "hashes_covered_by_multihash": 1,
+    "conflicting_hash_pairings": 2,
+    "top_multi_source_values": [
+      {
+        "value": "ipv6-addr:value = 2001:db8::1",
+        "type": "indicator",
+        "sources": 2,
+        "objects": 2,
+        "authors": [
+          "LH Networks B.V.",
+          "Partner CERT (fictional)"
+        ]
+      },
+      {
+        "value": "url: https://lhnetworks.nl/a",
+        "type": "url",
+        "sources": 2,
+        "objects": 2,
+        "authors": [
+          "LH Networks B.V.",
+          "Partner CERT (fictional)"
+        ]
+      }
+    ]
+  },
+  "consistency": {
+    "objects_checked": 116,
+    "objects_with_consistency_issues": 20,
+    "iso_3166_available": true,
+    "tld_list": "MISP warninglist 'tlds' (1,435 TLDs)",
+    "locations": 13,
+    "distinct_countries": 4,
+    "findings": {
+      "LOCATION_WRONG_FIELD": 2,
+      "LOCATION_COUNTRY_INVALID": 1,
+      "LOCATION_NAME_COUNTRY_MISMATCH": 1,
+      "LOCATION_ADMIN_AREA_INVALID": 1,
+      "LOCATION_DUPLICATE": 5,
+      "LOCATION_NAME_VARIANTS": 1,
+      "VOCAB_VARIANT": 1,
+      "INDICATOR_OBSERVABLE_MISMATCH": 1,
+      "EXTREF_CVE_INVALID": 1,
+      "EXTREF_ATTACK_ID_INVALID": 1,
+      "EXTREF_URL_INVALID": 1,
+      "EXTREF_DUPLICATE": 1,
+      "EXTREF_SOURCE_VARIANTS": 1,
+      "VULN_CVE_REFERENCE_MISSING": 1,
+      "KILL_CHAIN_NAME_VARIANT": 1,
+      "KILL_CHAIN_PHASE_UNKNOWN": 1,
+      "KILL_CHAIN_FORMAT": 0,
+      "OBSERVABLE_DOMAIN_INVALID": 1,
+      "OBSERVABLE_TLD_UNKNOWN": 1,
+      "OBSERVABLE_EMAIL_INVALID": 1,
+      "OBSERVABLE_URL_INVALID": 1,
+      "OBSERVABLE_ASN_INVALID": 1,
+      "INCOMPLETE_OBJECT": 13
+    },
+    "vocab_variants_by_property": {
+      "malware_types": 1
+    },
+    "completeness_by_type": [
+      {
+        "type": "attack-pattern",
+        "objects": 7,
+        "complete": 6,
+        "missing": {
+          "kill_chain_phases": 1
+        },
+        "pct_complete": 85.7
+      },
+      {
+        "type": "identity",
+        "objects": 7,
+        "complete": 7,
+        "missing": {},
+        "pct_complete": 100.0
+      },
+      {
+        "type": "malware",
+        "objects": 5,
+        "complete": 1,
+        "missing": {
+          "malware_types": 4,
+          "description": 2
+        },
+        "pct_complete": 20.0
+      },
+      {
+        "type": "campaign",
+        "objects": 3,
+        "complete": 1,
+        "missing": {
+          "description": 2
+        },
+        "pct_complete": 33.3
+      },
+      {
+        "type": "report",
+        "objects": 3,
+        "complete": 3,
+        "missing": {},
+        "pct_complete": 100.0
+      },
+      {
+        "type": "threat-actor",
+        "objects": 3,
+        "complete": 1,
+        "missing": {
+          "threat_actor_types": 2,
+          "aliases": 2,
+          "description": 2
+        },
+        "pct_complete": 33.3
+      },
+      {
+        "type": "tool",
+        "objects": 3,
+        "complete": 1,
+        "missing": {
+          "tool_types": 2,
+          "description": 1
+        },
+        "pct_complete": 33.3
+      },
+      {
+        "type": "vulnerability",
+        "objects": 2,
+        "complete": 2,
+        "missing": {},
+        "pct_complete": 100.0
+      },
+      {
+        "type": "infrastructure",
+        "objects": 1,
+        "complete": 0,
+        "missing": {
+          "infrastructure_types": 1,
+          "description": 1
+        },
+        "pct_complete": 0.0
+      },
+      {
+        "type": "intrusion-set",
+        "objects": 1,
+        "complete": 0,
+        "missing": {
+          "aliases": 1,
+          "description": 1
+        },
+        "pct_complete": 0.0
+      }
+    ]
+  },
+  "author_breakdown": [
+    {
+      "author": "LH Networks B.V.",
+      "objects": 92
+    },
+    {
+      "author": "(no author)",
+      "objects": 7
+    },
+    {
+      "author": "Partner CERT (fictional)",
+      "objects": 1
+    }
+  ],
+  "sources": [
+    {
+      "source": "LH Networks B.V. (c52485ba)",
+      "id": "identity--c52485ba-de77-41f7-a097-23a930b81261",
+      "objects": 32,
+      "indicators": 21,
+      "scores_pct": {
+        "marking": 100.0,
+        "threat_context": 4.8,
+        "completeness": 33.3,
+        "clean": 18.8
+      },
+      "score_pct": 39.2,
+      "objects_with_errors_or_urgent": 26,
+      "urgent_findings": 37,
+      "errors": 1,
+      "warnings": 38
+    },
+    {
+      "source": "LH Networks B.V. (fbdffa3f)",
+      "id": "identity--fbdffa3f-297b-4c1e-af64-c91735239e73",
+      "objects": 27,
+      "indicators": 2,
+      "scores_pct": {
+        "marking": 100.0,
+        "threat_context": 0.0,
+        "completeness": 92.9,
+        "clean": 81.5
+      },
+      "score_pct": 68.6,
+      "objects_with_errors_or_urgent": 5,
+      "urgent_findings": 2,
+      "errors": 3,
+      "warnings": 54
+    },
+    {
+      "source": "LH Networks B.V. (7a48d027)",
+      "id": "identity--7a48d027-a507-474e-b1a5-81ca5bb7b471",
+      "objects": 21,
+      "indicators": 2,
+      "scores_pct": {
+        "marking": 100.0,
+        "threat_context": 50.0,
+        "completeness": 0.0,
+        "clean": 42.9
+      },
+      "score_pct": 48.2,
+      "objects_with_errors_or_urgent": 12,
+      "urgent_findings": 1,
+      "errors": 22,
+      "warnings": 30
+    },
+    {
+      "source": "LH Networks B.V. (b3a50a08)",
+      "id": "identity--b3a50a08-1330-4028-a1c6-e3364953009b",
+      "objects": 11,
+      "indicators": 10,
+      "scores_pct": {
+        "marking": 100.0,
+        "threat_context": 0.0,
+        "completeness": null,
+        "clean": 9.1
+      },
+      "score_pct": 36.4,
+      "objects_with_errors_or_urgent": 10,
+      "urgent_findings": 16,
+      "errors": 0,
+      "warnings": 39
+    },
+    {
+      "source": "Partner CERT (fictional)",
+      "id": "identity--d6c78d9c-8685-4664-aece-2d023c6e96b8",
+      "objects": 2,
+      "indicators": 1,
+      "scores_pct": {
+        "marking": 100.0,
+        "threat_context": 0.0,
+        "completeness": null,
+        "clean": 50.0
+      },
+      "score_pct": 50.0,
+      "objects_with_errors_or_urgent": 1,
+      "urgent_findings": 2,
+      "errors": 0,
+      "warnings": 7
+    },
+    {
+      "source": "(no author)",
+      "id": null,
+      "objects": 2,
+      "indicators": 0,
+      "scores_pct": {
+        "marking": 0.0,
+        "threat_context": null,
+        "completeness": 100.0,
+        "clean": 100.0
+      },
+      "score_pct": 66.7,
+      "objects_with_errors_or_urgent": 0,
+      "urgent_findings": 0,
+      "errors": 0,
+      "warnings": 6
+    }
+  ],
+  "urgent_fixes": [
+    {
+      "code": "FP_NON_PUBLIC_IP",
+      "category": "false-positive",
+      "description": "Indicator matches a non-public IP range",
+      "advice": "Revoke or remove; private, loopback, link-local, multicast, reserved and documentation ranges match internal traffic.",
+      "count": 4,
+      "objects": 4
+    },
+    {
+      "code": "FP_BROAD_CIDR",
+      "category": "false-positive",
+      "description": "Indicator matches a very broad CIDR range",
+      "advice": "Narrow the range or remove it; broad ranges block or alert on large parts of the internet.",
+      "count": 1,
+      "objects": 1
+    },
+    {
+      "code": "FP_EMPTY_FILE_HASH",
+      "category": "false-positive",
+      "description": "Indicator matches the hash of an empty file",
+      "advice": "Remove; every empty file matches this hash.",
+      "count": 1,
+      "objects": 1
+    },
+    {
+      "code": "FP_RESERVED_DOMAIN",
+      "category": "false-positive",
+      "description": "Indicator matches a reserved/special-use domain",
+      "advice": "Remove; reserved names (RFC 2606/6761/6762) never identify a real threat.",
+      "count": 3,
+      "objects": 3
+    },
+    {
+      "code": "FP_WARNINGLIST",
+      "category": "false-positive",
+      "description": "Indicator value is on a warninglist/allowlist",
+      "advice": "Review and revoke unless there is strong evidence; the value is on a known-benign list.",
+      "count": 2,
+      "objects": 2
+    },
+    {
+      "code": "MARKING_MULTIPLE_TLP",
+      "category": "marking",
+      "description": "Object carries more than one TLP level",
+      "advice": "Keep a single TLP level per object; conflicting levels make sharing rules ambiguous.",
+      "count": 1,
+      "objects": 1
+    },
+    {
+      "code": "MARKING_NO_TLP",
+      "category": "marking",
+      "description": "Object has markings but no TLP",
+      "advice": "Add a TLP marking; PAP or statements alone do not define sharing boundaries.",
+      "count": 1,
+      "objects": 1
+    },
+    {
+      "code": "MARKING_RELATIONSHIP_LEAK",
+      "category": "marking",
+      "description": "Relationship has a less restrictive TLP than its endpoints",
+      "advice": "Give the relationship at least the TLP of its most restrictive endpoint; otherwise it reveals the restricted object.",
+      "count": 1,
+      "objects": 1
+    },
+    {
+      "code": "MARKING_CONTAINER_MISMATCH",
+      "category": "marking",
+      "description": "Object less restrictive than the report/grouping it is in",
+      "advice": "Align the object's TLP with the report it comes from, or confirm the lower level is intended.",
+      "count": 1,
+      "objects": 1
+    },
+    {
+      "code": "INDICATOR_THIN_CONTEXT",
+      "category": "context",
+      "description": "Indicator with only labels/description, not linked to a threat object",
+      "advice": "Link the indicator, or the observable it is based on, to the malware, actor, campaign, TTP or vulnerability it belongs to; otherwise nobody can tell why it is malicious. Revoke it if that context is unknown.",
+      "count": 31,
+      "objects": 31
+    },
+    {
+      "code": "INDICATOR_EXPIRED",
+      "category": "freshness",
+      "description": "Indicator expired (valid_until passed) but not revoked",
+      "advice": "Revoke expired indicators or extend valid_until if they are still relevant.",
+      "count": 2,
+      "objects": 2
+    },
+    {
+      "code": "INDICATOR_STALE",
+      "category": "freshness",
+      "description": "Indicator without valid_until and not updated for a long time",
+      "advice": "Set valid_until or review/revoke; indicators without expiry stay active forever.",
+      "count": 1,
+      "objects": 1
+    },
+    {
+      "code": "RELATIONSHIP_TYPE_UNEXPECTED",
+      "category": "relationships",
+      "description": "Relationship type not defined in STIX 2.1 for these object types",
+      "advice": "Use a relationship type defined in the STIX 2.1 spec for this source/target, or related-to.",
+      "count": 1,
+      "objects": 1
+    },
+    {
+      "code": "RELATIONSHIP_SELF",
+      "category": "relationships",
+      "description": "Relationship from an object to itself",
+      "advice": "Remove; a relationship from an object to itself carries no information.",
+      "count": 1,
+      "objects": 1
+    },
+    {
+      "code": "RELATIONSHIP_TO_REVOKED",
+      "category": "relationships",
+      "description": "Active relationship to a revoked object",
+      "advice": "Revoke the relationship as well, or point it to the replacing object.",
+      "count": 1,
+      "objects": 1
+    },
+    {
+      "code": "INDICATOR_DUPLICATE",
+      "category": "duplicates",
+      "description": "Duplicate indicator (same author, different IDs)",
+      "advice": "Use deterministic IDs in the import/connector and merge the objects into one indicator.",
+      "count": 4,
+      "objects": 4
+    },
+    {
+      "code": "SCO_DUPLICATE",
+      "category": "duplicates",
+      "description": "SCO duplicate (non-deterministic ID)",
+      "advice": "Generate SCO IDs as UUIDv5 from the ID-contributing properties (STIX 2.1 section 2.9) and merge the duplicates.",
+      "count": 2,
+      "objects": 2
+    },
+    {
+      "code": "HASH_PAIRING_CONFLICT",
+      "category": "duplicates",
+      "description": "Conflicting hash pairing",
+      "advice": "Hashes of different files have been merged into one object; check the source and split the objects. (A true MD5/SHA-1 collision is possible but rare.)",
+      "count": 2,
+      "objects": 2
+    },
+    {
+      "code": "INDICATOR_OBSERVABLE_MISMATCH",
+      "category": "consistency",
+      "description": "Indicator value differs from the observable it is based on",
+      "advice": "The indicator is linked to the wrong observable, or one of the two was edited; correct the value or the relationship.",
+      "count": 1,
+      "objects": 1
+    }
+  ],
+  "recommendations": [
+    {
+      "code": "MARKING_TLP_VERSION_MIX",
+      "category": "marking",
+      "description": "TLP 1.0 marking in a dataset that also uses TLP 2.0",
+      "advice": "Move to TLP 2.0 (current FIRST standard): TLP:WHITE becomes TLP:CLEAR; for TLP:AMBER check whether AMBER or AMBER+STRICT matches the intended sharing.",
+      "count": 104,
+      "objects": 104
+    },
+    {
+      "code": "CONFIDENCE_MISSING",
+      "category": "confidence",
+      "description": "Indicator/relationship without confidence",
+      "advice": "Set confidence (0-100) so consumers can weigh and filter the intelligence.",
+      "count": 21,
+      "objects": 21
+    },
+    {
+      "code": "DUPLICATE_ENTITY_NAME",
+      "category": "duplicates",
+      "description": "Same name/alias in multiple objects of the same type",
+      "advice": "Merge or link (duplicate-of) objects describing the same entity.",
+      "count": 10,
+      "objects": 10
+    },
+    {
+      "code": "EXTERNAL_REFERENCES_MISSING",
+      "category": "provenance",
+      "description": "Report/indicator/vulnerability without external_references",
+      "advice": "Add the source (URL, report ID, CVE) as external reference.",
+      "count": 16,
+      "objects": 16
+    },
+    {
+      "code": "ATTACK_ID_MISSING",
+      "category": "provenance",
+      "description": "Attack pattern without MITRE ATT&CK ID",
+      "advice": "Add the MITRE ATT&CK technique ID as external reference.",
+      "count": 2,
+      "objects": 2
+    },
+    {
+      "code": "LABEL_VARIANTS",
+      "category": "metadata",
+      "description": "Same label written in different ways",
+      "advice": "Normalise labels to one spelling (or a vocabulary/taxonomy).",
+      "count": 1,
+      "objects": 0
+    },
+    {
+      "code": "DESCRIPTION_TOO_SHORT",
+      "category": "metadata",
+      "description": "Very short description",
+      "advice": "Write a description that explains what the object is and why it matters.",
+      "count": 7,
+      "objects": 7
+    },
+    {
+      "code": "DESCRIPTION_BOILERPLATE",
+      "category": "metadata",
+      "description": "Same description reused on many objects",
+      "advice": "Replace generic text with object-specific context.",
+      "count": 0,
+      "objects": 0
+    },
+    {
+      "code": "INDICATOR_NO_TYPES",
+      "category": "metadata",
+      "description": "Indicator without indicator_types",
+      "advice": "Set indicator_types (e.g. malicious-activity, anomalous-activity).",
+      "count": 16,
+      "objects": 16
+    },
+    {
+      "code": "INDICATOR_NO_KILL_CHAIN",
+      "category": "metadata",
+      "description": "Indicator without kill_chain_phases",
+      "advice": "Add kill_chain_phases so detections can be placed in the attack chain.",
+      "count": 16,
+      "objects": 16
+    },
+    {
+      "code": "TIMESTAMP_FUTURE",
+      "category": "timestamps",
+      "description": "created/modified lies in the future",
+      "advice": "Fix the clock/time zone of the producing system.",
+      "count": 2,
+      "objects": 1
+    },
+    {
+      "code": "REPORT_EMPTY",
+      "category": "reports",
+      "description": "Report/grouping without object_refs",
+      "advice": "Add the objects the report describes or remove the empty report.",
+      "count": 1,
+      "objects": 1
+    },
+    {
+      "code": "REPORT_OBSERVABLES_ONLY",
+      "category": "reports",
+      "description": "Report/grouping that only contains observables",
+      "advice": "Add the threat context (malware, actor, TTPs, indicators) the observables relate to.",
+      "count": 2,
+      "objects": 2
+    },
+    {
+      "code": "HASH_COVERED_BY_MULTIHASH",
+      "category": "duplicates",
+      "description": "Hash already covered by multihash object",
+      "advice": "Merge into the multihash object and keep author, markings, validity and relationships; do not just delete it.",
+      "count": 1,
+      "objects": 1
+    },
+    {
+      "code": "LOCATION_NAME_VARIANTS",
+      "category": "consistency",
+      "description": "Same country or city written in different ways",
+      "advice": "Pick one spelling per country/city and merge the location objects.",
+      "count": 1,
+      "objects": 0
+    },
+    {
+      "code": "VOCAB_VARIANT",
+      "category": "consistency",
+      "description": "Spelling variant of an open-vocabulary value",
+      "advice": "Use the exact vocabulary value (lower case, hyphens) so filters and dashboards group it correctly.",
+      "count": 1,
+      "objects": 1
+    },
+    {
+      "code": "EXTREF_DUPLICATE",
+      "category": "consistency",
+      "description": "Duplicate external reference in one object",
+      "advice": "Remove the duplicate external reference.",
+      "count": 1,
+      "objects": 1
+    },
+    {
+      "code": "EXTREF_SOURCE_VARIANTS",
+      "category": "consistency",
+      "description": "Same reference source written in different ways",
+      "advice": "Use one source_name per source (e.g. mitre-attack, cve).",
+      "count": 1,
+      "objects": 0
+    },
+    {
+      "code": "VULN_CVE_REFERENCE_MISSING",
+      "category": "consistency",
+      "description": "Vulnerability named after a CVE without a CVE reference",
+      "advice": "Add an external reference with source_name 'cve' and the CVE ID as external_id.",
+      "count": 1,
+      "objects": 1
+    },
+    {
+      "code": "KILL_CHAIN_PHASE_UNKNOWN",
+      "category": "consistency",
+      "description": "Phase does not exist in this kill chain",
+      "advice": "Use a phase name of this kill chain (for ATT&CK: the tactic short name, e.g. initial-access).",
+      "count": 1,
+      "objects": 1
+    },
+    {
+      "code": "KILL_CHAIN_FORMAT",
+      "category": "consistency",
+      "description": "Kill chain phase not lower case with hyphens",
+      "advice": "Write kill chain names and phases in lower case with hyphens.",
+      "count": 0,
+      "objects": 0
+    },
+    {
+      "code": "INCOMPLETE_OBJECT",
+      "category": "completeness",
+      "description": "Object misses fields analysts expect",
+      "advice": "Fill in the missing fields; they are what analysts search and filter on.",
+      "count": 13,
+      "objects": 13
+    }
+  ],
+  "objects_by_type": {
+    "indicator": 37,
+    "location": 13,
+    "relationship": 9,
+    "identity": 7,
+    "attack-pattern": 7,
+    "malware": 5,
+    "domain-name": 5,
+    "tool": 4,
+    "url": 3,
+    "threat-actor": 3,
+    "report": 3,
+    "network-traffic": 3,
+    "campaign": 3,
+    "vulnerability": 2,
+    "sighting": 2,
+    "ipv4-addr": 2,
+    "file": 2,
+    "observed-data": 1,
+    "note": 1,
+    "ipv6-addr": 1,
+    "intrusion-set": 1,
+    "infrastructure": 1,
+    "grouping": 1,
+    "email-addr": 1,
+    "autonomous-system": 1
+  },
+  "sdo_without_relations": [
+    {
+      "type": "indicator",
+      "total": 36,
+      "without_relations": 32
+    },
+    {
+      "type": "location",
+      "total": 13,
+      "without_relations": 13
+    },
+    {
+      "type": "attack-pattern",
+      "total": 7,
+      "without_relations": 7
+    },
+    {
+      "type": "threat-actor",
+      "total": 3,
+      "without_relations": 3
+    },
+    {
+      "type": "malware",
+      "total": 5,
+      "without_relations": 3
+    },
+    {
+      "type": "campaign",
+      "total": 3,
+      "without_relations": 3
+    },
+    {
+      "type": "vulnerability",
+      "total": 2,
+      "without_relations": 2
+    },
+    {
+      "type": "tool",
+      "total": 3,
+      "without_relations": 1
+    },
+    {
+      "type": "observed-data",
+      "total": 1,
+      "without_relations": 1
+    },
+    {
+      "type": "intrusion-set",
+      "total": 1,
+      "without_relations": 1
+    },
+    {
+      "type": "infrastructure",
+      "total": 1,
+      "without_relations": 1
+    }
+  ],
+  "issues_by_code": [
+    {
+      "code": "STIX_BEST_PRACTICE",
+      "severity": "warning",
+      "priority": "standard",
+      "category": "structure",
+      "description": "Best-practice warning (OASIS validator)",
+      "count": 112,
+      "objects": 79
+    },
+    {
+      "code": "MARKING_TLP_VERSION_MIX",
+      "severity": "info",
+      "priority": "recommendation",
+      "category": "marking",
+      "description": "TLP 1.0 marking in a dataset that also uses TLP 2.0",
+      "count": 104,
+      "objects": 104
+    },
+    {
+      "code": "INDICATOR_THIN_CONTEXT",
+      "severity": "warning",
+      "priority": "urgent",
+      "category": "context",
+      "description": "Indicator with only labels/description, not linked to a threat object",
+      "count": 31,
+      "objects": 31
+    },
+    {
+      "code": "CONFIDENCE_MISSING",
+      "severity": "info",
+      "priority": "recommendation",
+      "category": "confidence",
+      "description": "Indicator/relationship without confidence",
+      "count": 21,
+      "objects": 21
+    },
+    {
+      "code": "STIX_SCHEMA",
+      "severity": "error",
+      "priority": "standard",
+      "category": "structure",
+      "description": "Schema error (OASIS validator)",
+      "count": 21,
+      "objects": 21
+    },
+    {
+      "code": "EXTERNAL_REFERENCES_MISSING",
+      "severity": "info",
+      "priority": "recommendation",
+      "category": "provenance",
+      "description": "Report/indicator/vulnerability without external_references",
+      "count": 16,
+      "objects": 16
+    },
+    {
+      "code": "INDICATOR_NO_KILL_CHAIN",
+      "severity": "info",
+      "priority": "recommendation",
+      "category": "metadata",
+      "description": "Indicator without kill_chain_phases",
+      "count": 16,
+      "objects": 16
+    },
+    {
+      "code": "INDICATOR_NO_TYPES",
+      "severity": "info",
+      "priority": "recommendation",
+      "category": "metadata",
+      "description": "Indicator without indicator_types",
+      "count": 16,
+      "objects": 16
+    },
+    {
+      "code": "INCOMPLETE_OBJECT",
+      "severity": "info",
+      "priority": "recommendation",
+      "category": "completeness",
+      "description": "Object misses fields analysts expect",
+      "count": 13,
+      "objects": 13
+    },
+    {
+      "code": "TIMESTAMP_ORDER",
+      "severity": "error",
+      "priority": "standard",
+      "category": "structure",
+      "description": "Timestamps in wrong order",
+      "count": 11,
+      "objects": 11
+    },
+    {
+      "code": "DUPLICATE_ENTITY_NAME",
+      "severity": "info",
+      "priority": "recommendation",
+      "category": "duplicates",
+      "description": "Same name/alias in multiple objects of the same type",
+      "count": 10,
+      "objects": 10
+    },
+    {
+      "code": "DESCRIPTION_TOO_SHORT",
+      "severity": "info",
+      "priority": "recommendation",
+      "category": "metadata",
+      "description": "Very short description",
+      "count": 7,
+      "objects": 7
+    },
+    {
+      "code": "MARKING_MISSING",
+      "severity": "warning",
+      "priority": "standard",
+      "category": "marking",
+      "description": "Object without marking (TLP/statement)",
+      "count": 6,
+      "objects": 6
+    },
+    {
+      "code": "LOCATION_DUPLICATE",
+      "severity": "warning",
+      "priority": "standard",
+      "category": "consistency",
+      "description": "Same country or city in several location objects",
+      "count": 5,
+      "objects": 5
+    },
+    {
+      "code": "FP_NON_PUBLIC_IP",
+      "severity": "warning",
+      "priority": "urgent",
+      "category": "false-positive",
+      "description": "Indicator matches a non-public IP range",
+      "count": 4,
+      "objects": 4
+    },
+    {
+      "code": "INDICATOR_DUPLICATE",
+      "severity": "warning",
+      "priority": "urgent",
+      "category": "duplicates",
+      "description": "Duplicate indicator (same author, different IDs)",
+      "count": 4,
+      "objects": 4
+    },
+    {
+      "code": "VALUE_MULTIPLE_SOURCES",
+      "severity": "info",
+      "priority": "standard",
+      "category": "overlap",
+      "description": "Value reported by multiple sources",
+      "count": 4,
+      "objects": 4
+    },
+    {
+      "code": "FP_RESERVED_DOMAIN",
+      "severity": "warning",
+      "priority": "urgent",
+      "category": "false-positive",
+      "description": "Indicator matches a reserved/special-use domain",
+      "count": 3,
+      "objects": 3
+    },
+    {
+      "code": "INDICATOR_CONTEXTLESS",
+      "severity": "warning",
+      "priority": "standard",
+      "category": "context",
+      "description": "Indicator without any context (no threat relationship, sighting, labels or meaningful description)",
+      "count": 3,
+      "objects": 3
+    },
+    {
+      "code": "ATTACK_ID_MISSING",
+      "severity": "info",
+      "priority": "recommendation",
+      "category": "provenance",
+      "description": "Attack pattern without MITRE ATT&CK ID",
+      "count": 2,
+      "objects": 2
+    },
+    {
+      "code": "AUTHOR_MISSING",
+      "severity": "warning",
+      "priority": "standard",
+      "category": "author",
+      "description": "SDO/SRO without created_by_ref",
+      "count": 2,
+      "objects": 2
+    },
+    {
+      "code": "FP_WARNINGLIST",
+      "severity": "warning",
+      "priority": "urgent",
+      "category": "false-positive",
+      "description": "Indicator value is on a warninglist/allowlist",
+      "count": 2,
+      "objects": 2
+    },
+    {
+      "code": "HASH_PAIRING_CONFLICT",
+      "severity": "warning",
+      "priority": "urgent",
+      "category": "duplicates",
+      "description": "Conflicting hash pairing",
+      "count": 2,
+      "objects": 2
+    },
+    {
+      "code": "INDICATOR_EXPIRED",
+      "severity": "warning",
+      "priority": "urgent",
+      "category": "freshness",
+      "description": "Indicator expired (valid_until passed) but not revoked",
+      "count": 2,
+      "objects": 2
+    },
+    {
+      "code": "LOCATION_WRONG_FIELD",
+      "severity": "warning",
+      "priority": "standard",
+      "category": "consistency",
+      "description": "Region or country stored as city or name",
+      "count": 2,
+      "objects": 2
+    },
+    {
+      "code": "REPORT_OBSERVABLES_ONLY",
+      "severity": "info",
+      "priority": "recommendation",
+      "category": "reports",
+      "description": "Report/grouping that only contains observables",
+      "count": 2,
+      "objects": 2
+    },
+    {
+      "code": "SCO_DUPLICATE",
+      "severity": "warning",
+      "priority": "urgent",
+      "category": "duplicates",
+      "description": "SCO duplicate (non-deterministic ID)",
+      "count": 2,
+      "objects": 2
+    },
+    {
+      "code": "SCO_ID_NOT_DETERMINISTIC",
+      "severity": "warning",
+      "priority": "standard",
+      "category": "duplicates",
+      "description": "SCO ID is not the deterministic UUIDv5 of its ID-contributing properties",
+      "count": 2,
+      "objects": 2
+    },
+    {
+      "code": "TIMESTAMP_FUTURE",
+      "severity": "info",
+      "priority": "recommendation",
+      "category": "timestamps",
+      "description": "created/modified lies in the future",
+      "count": 2,
+      "objects": 1
+    },
+    {
+      "code": "EXTREF_ATTACK_ID_INVALID",
+      "severity": "warning",
+      "priority": "standard",
+      "category": "consistency",
+      "description": "Malformed MITRE ATT&CK identifier",
+      "count": 1,
+      "objects": 1
+    },
+    {
+      "code": "EXTREF_CVE_INVALID",
+      "severity": "warning",
+      "priority": "standard",
+      "category": "consistency",
+      "description": "Malformed CVE identifier",
+      "count": 1,
+      "objects": 1
+    },
+    {
+      "code": "EXTREF_DUPLICATE",
+      "severity": "info",
+      "priority": "recommendation",
+      "category": "consistency",
+      "description": "Duplicate external reference in one object",
+      "count": 1,
+      "objects": 1
+    },
+    {
+      "code": "EXTREF_SOURCE_VARIANTS",
+      "severity": "info",
+      "priority": "recommendation",
+      "category": "consistency",
+      "description": "Same reference source written in different ways",
+      "count": 1,
+      "objects": 0
+    },
+    {
+      "code": "EXTREF_URL_INVALID",
+      "severity": "warning",
+      "priority": "standard",
+      "category": "consistency",
+      "description": "External reference URL is not valid",
+      "count": 1,
+      "objects": 1
+    },
+    {
+      "code": "FP_BROAD_CIDR",
+      "severity": "warning",
+      "priority": "urgent",
+      "category": "false-positive",
+      "description": "Indicator matches a very broad CIDR range",
+      "count": 1,
+      "objects": 1
+    },
+    {
+      "code": "FP_EMPTY_FILE_HASH",
+      "severity": "warning",
+      "priority": "urgent",
+      "category": "false-positive",
+      "description": "Indicator matches the hash of an empty file",
+      "count": 1,
+      "objects": 1
+    },
+    {
+      "code": "HASH_COVERED_BY_MULTIHASH",
+      "severity": "info",
+      "priority": "recommendation",
+      "category": "duplicates",
+      "description": "Hash already covered by multihash object",
+      "count": 1,
+      "objects": 1
+    },
+    {
+      "code": "INDICATOR_OBSERVABLE_MISMATCH",
+      "severity": "warning",
+      "priority": "urgent",
+      "category": "consistency",
+      "description": "Indicator value differs from the observable it is based on",
+      "count": 1,
+      "objects": 1
+    },
+    {
+      "code": "INDICATOR_STALE",
+      "severity": "warning",
+      "priority": "urgent",
+      "category": "freshness",
+      "description": "Indicator without valid_until and not updated for a long time",
+      "count": 1,
+      "objects": 1
+    },
+    {
+      "code": "KILL_CHAIN_NAME_VARIANT",
+      "severity": "warning",
+      "priority": "standard",
+      "category": "consistency",
+      "description": "Kill chain name written differently from the standard name",
+      "count": 1,
+      "objects": 1
+    },
+    {
+      "code": "KILL_CHAIN_PHASE_UNKNOWN",
+      "severity": "info",
+      "priority": "recommendation",
+      "category": "consistency",
+      "description": "Phase does not exist in this kill chain",
+      "count": 1,
+      "objects": 1
+    },
+    {
+      "code": "LABEL_VARIANTS",
+      "severity": "info",
+      "priority": "recommendation",
+      "category": "metadata",
+      "description": "Same label written in different ways",
+      "count": 1,
+      "objects": 0
+    },
+    {
+      "code": "LOCATION_ADMIN_AREA_INVALID",
+      "severity": "warning",
+      "priority": "standard",
+      "category": "consistency",
+      "description": "Administrative area is not a valid ISO 3166-2 code for the country",
+      "count": 1,
+      "objects": 1
+    },
+    {
+      "code": "LOCATION_COUNTRY_INVALID",
+      "severity": "warning",
+      "priority": "standard",
+      "category": "consistency",
+      "description": "Country is not an ISO 3166-1 alpha-2 code",
+      "count": 1,
+      "objects": 1
+    },
+    {
+      "code": "LOCATION_NAME_COUNTRY_MISMATCH",
+      "severity": "warning",
+      "priority": "standard",
+      "category": "consistency",
+      "description": "Location name and country code disagree",
+      "count": 1,
+      "objects": 1
+    },
+    {
+      "code": "LOCATION_NAME_VARIANTS",
+      "severity": "info",
+      "priority": "recommendation",
+      "category": "consistency",
+      "description": "Same country or city written in different ways",
+      "count": 1,
+      "objects": 0
+    },
+    {
+      "code": "MARKING_CONTAINER_MISMATCH",
+      "severity": "warning",
+      "priority": "urgent",
+      "category": "marking",
+      "description": "Object less restrictive than the report/grouping it is in",
+      "count": 1,
+      "objects": 1
+    },
+    {
+      "code": "MARKING_MULTIPLE_TLP",
+      "severity": "warning",
+      "priority": "urgent",
+      "category": "marking",
+      "description": "Object carries more than one TLP level",
+      "count": 1,
+      "objects": 1
+    },
+    {
+      "code": "MARKING_NO_TLP",
+      "severity": "warning",
+      "priority": "urgent",
+      "category": "marking",
+      "description": "Object has markings but no TLP",
+      "count": 1,
+      "objects": 1
+    },
+    {
+      "code": "MARKING_RELATIONSHIP_LEAK",
+      "severity": "warning",
+      "priority": "urgent",
+      "category": "marking",
+      "description": "Relationship has a less restrictive TLP than its endpoints",
+      "count": 1,
+      "objects": 1
+    },
+    {
+      "code": "NETWORK_TRAFFIC_ACTIVE_END",
+      "severity": "error",
+      "priority": "standard",
+      "category": "structure",
+      "description": "Network traffic with is_active true and an end time",
+      "count": 1,
+      "objects": 1
+    },
+    {
+      "code": "OBSERVABLE_ASN_INVALID",
+      "severity": "warning",
+      "priority": "standard",
+      "category": "consistency",
+      "description": "AS number out of range",
+      "count": 1,
+      "objects": 1
+    },
+    {
+      "code": "OBSERVABLE_DOMAIN_INVALID",
+      "severity": "warning",
+      "priority": "standard",
+      "category": "consistency",
+      "description": "Domain name is not syntactically valid",
+      "count": 1,
+      "objects": 1
+    },
+    {
+      "code": "OBSERVABLE_EMAIL_INVALID",
+      "severity": "warning",
+      "priority": "standard",
+      "category": "consistency",
+      "description": "E-mail address is not valid",
+      "count": 1,
+      "objects": 1
+    },
+    {
+      "code": "OBSERVABLE_TLD_UNKNOWN",
+      "severity": "warning",
+      "priority": "standard",
+      "category": "consistency",
+      "description": "Unknown top-level domain",
+      "count": 1,
+      "objects": 1
+    },
+    {
+      "code": "OBSERVABLE_URL_INVALID",
+      "severity": "warning",
+      "priority": "standard",
+      "category": "consistency",
+      "description": "URL is not valid",
+      "count": 1,
+      "objects": 1
+    },
+    {
+      "code": "REFERENCE_MISSING",
+      "severity": "warning",
+      "priority": "standard",
+      "category": "references",
+      "description": "Reference to object not in dataset",
+      "count": 1,
+      "objects": 1
+    },
+    {
+      "code": "REFERENCE_TO_INVALID_OBJECT",
+      "severity": "warning",
+      "priority": "standard",
+      "category": "references",
+      "description": "Reference to an object that strict STIX consumers refuse",
+      "count": 1,
+      "objects": 1
+    },
+    {
+      "code": "RELATIONSHIP_SELF",
+      "severity": "warning",
+      "priority": "urgent",
+      "category": "relationships",
+      "description": "Relationship from an object to itself",
+      "count": 1,
+      "objects": 1
+    },
+    {
+      "code": "RELATIONSHIP_TO_REVOKED",
+      "severity": "warning",
+      "priority": "urgent",
+      "category": "relationships",
+      "description": "Active relationship to a revoked object",
+      "count": 1,
+      "objects": 1
+    },
+    {
+      "code": "RELATIONSHIP_TYPE_UNEXPECTED",
+      "severity": "warning",
+      "priority": "urgent",
+      "category": "relationships",
+      "description": "Relationship type not defined in STIX 2.1 for these object types",
+      "count": 1,
+      "objects": 1
+    },
+    {
+      "code": "REPORT_EMPTY",
+      "severity": "info",
+      "priority": "recommendation",
+      "category": "reports",
+      "description": "Report/grouping without object_refs",
+      "count": 1,
+      "objects": 1
+    },
+    {
+      "code": "VOCAB_VARIANT",
+      "severity": "info",
+      "priority": "recommendation",
+      "category": "consistency",
+      "description": "Spelling variant of an open-vocabulary value",
+      "count": 1,
+      "objects": 1
+    },
+    {
+      "code": "VULN_CVE_REFERENCE_MISSING",
+      "severity": "info",
+      "priority": "recommendation",
+      "category": "consistency",
+      "description": "Vulnerability named after a CVE without a CVE reference",
+      "count": 1,
+      "objects": 1
+    }
+  ],
+  "issues_file": "issues.csv",
+  "issues_written": 462
+}

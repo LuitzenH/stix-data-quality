@@ -1,0 +1,1026 @@
+{
+ "type": "bundle",
+ "id": "bundle--e9468c02-e637-43a7-969b-3daf1c6b7cc4",
+ "objects": [
+  {
+   "type": "identity",
+   "spec_version": "2.1",
+   "id": "identity--c52485ba-de77-41f7-a097-23a930b81261",
+   "created": "2026-10-11T09:59:00.000Z",
+   "modified": "2026-10-11T09:59:00.000Z",
+   "name": "LH Networks B.V.",
+   "identity_class": "organization",
+   "sectors": [
+    "technology"
+   ],
+   "contact_information": "https://lhnetworks.nl",
+   "object_marking_refs": [
+    "marking-definition--34098fce-860f-48ae-8e50-ebd3cc5e41da"
+   ]
+  },
+  {
+   "type": "malware",
+   "spec_version": "2.1",
+   "id": "malware--f34a7d68-c0cc-4fa0-83db-452a4e00fd34",
+   "created": "2026-11-10T09:59:00.000Z",
+   "modified": "2026-11-10T09:59:00.000Z",
+   "created_by_ref": "identity--c52485ba-de77-41f7-a097-23a930b81261",
+   "object_marking_refs": [
+    "marking-definition--e828b379-4e03-4974-9ac4-e53a884c97c1"
+   ],
+   "name": "Emotet",
+   "is_family": true,
+   "description": "Banking trojan family"
+  },
+  {
+   "type": "malware",
+   "spec_version": "2.1",
+   "id": "malware--f7af7e9c-1d2e-4b44-abce-b3a78d71b619",
+   "created": "2026-11-10T09:59:00.000Z",
+   "modified": "2026-11-10T09:59:00.000Z",
+   "created_by_ref": "identity--c52485ba-de77-41f7-a097-23a930b81261",
+   "object_marking_refs": [
+    "marking-definition--34098fce-860f-48ae-8e50-ebd3cc5e41da"
+   ],
+   "name": "Heodo",
+   "aliases": [
+    "emotet"
+   ],
+   "is_family": true,
+   "description": "Same family under another name"
+  },
+  {
+   "type": "tool",
+   "spec_version": "2.1",
+   "id": "tool--f62fefa6-1d11-4b9a-b2d4-b17ae87a3d56",
+   "created": "2026-11-10T09:59:00.000Z",
+   "modified": "2026-11-10T09:59:00.000Z",
+   "created_by_ref": "identity--c52485ba-de77-41f7-a097-23a930b81261",
+   "object_marking_refs": [
+    "marking-definition--34098fce-860f-48ae-8e50-ebd3cc5e41da"
+   ],
+   "name": "Mimikatz",
+   "description": "Credential dumping tool"
+  },
+  {
+   "type": "tool",
+   "spec_version": "2.1",
+   "id": "tool--d4c1227f-ce5c-494d-9630-23da411f75eb",
+   "created": "2026-11-10T09:59:00.000Z",
+   "modified": "2026-11-10T09:59:00.000Z",
+   "created_by_ref": "identity--c52485ba-de77-41f7-a097-23a930b81261",
+   "object_marking_refs": [
+    "marking-definition--34098fce-860f-48ae-8e50-ebd3cc5e41da"
+   ],
+   "name": "Old tool",
+   "revoked": true,
+   "description": "Revoked tool object"
+  },
+  {
+   "type": "indicator",
+   "spec_version": "2.1",
+   "id": "indicator--2d9a2374-5b35-4a41-b9cd-97d2d0e7b215",
+   "created": "2026-11-10T09:59:00.000Z",
+   "modified": "2026-11-10T09:59:00.000Z",
+   "created_by_ref": "identity--c52485ba-de77-41f7-a097-23a930b81261",
+   "object_marking_refs": [
+    "marking-definition--34098fce-860f-48ae-8e50-ebd3cc5e41da"
+   ],
+   "name": "indicator",
+   "description": "Observed: [ipv4-addr:value = '45.1.1.20']",
+   "labels": [
+    "malicious-activity"
+   ],
+   "pattern": "[ipv4-addr:value = '45.1.1.20']",
+   "pattern_type": "stix",
+   "valid_from": "2025-11-05T09:59:00.000Z",
+   "valid_until": "2027-12-10T09:59:00.000Z",
+   "indicator_types": [
+    "malicious-activity"
+   ],
+   "kill_chain_phases": [
+    {
+     "kill_chain_name": "lockheed-martin-cyber-kill-chain",
+     "phase_name": "delivery"
+    }
+   ],
+   "confidence": 80,
+   "external_references": [
+    {
+     "source_name": "lh-networks",
+     "url": "https://lhnetworks.nl/",
+     "hashes": {
+      "SHA-256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+     }
+    }
+   ]
+  },
+  {
+   "type": "indicator",
+   "spec_version": "2.1",
+   "id": "indicator--8b819e0d-5a86-438b-b1b3-256a88732ef9",
+   "created": "2026-11-10T09:59:00.000Z",
+   "modified": "2026-11-10T09:59:00.000Z",
+   "created_by_ref": "identity--c52485ba-de77-41f7-a097-23a930b81261",
+   "object_marking_refs": [
+    "marking-definition--34098fce-860f-48ae-8e50-ebd3cc5e41da"
+   ],
+   "name": "indicator",
+   "description": "Observed: [ipv4-addr:value = '10.1.2.3']",
+   "labels": [
+    "malicious-activity"
+   ],
+   "pattern": "[ipv4-addr:value = '10.1.2.3']",
+   "pattern_type": "stix",
+   "valid_from": "2025-11-05T09:59:00.000Z",
+   "valid_until": "2027-12-10T09:59:00.000Z",
+   "indicator_types": [
+    "malicious-activity"
+   ],
+   "kill_chain_phases": [
+    {
+     "kill_chain_name": "lockheed-martin-cyber-kill-chain",
+     "phase_name": "delivery"
+    }
+   ],
+   "confidence": 80,
+   "external_references": [
+    {
+     "source_name": "lh-networks",
+     "url": "https://lhnetworks.nl/",
+     "hashes": {
+      "SHA-256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+     }
+    }
+   ]
+  },
+  {
+   "type": "indicator",
+   "spec_version": "2.1",
+   "id": "indicator--30edab3b-19fe-40dd-9d2e-1a40ba994bfd",
+   "created": "2026-11-10T09:59:00.000Z",
+   "modified": "2026-11-10T09:59:00.000Z",
+   "created_by_ref": "identity--c52485ba-de77-41f7-a097-23a930b81261",
+   "object_marking_refs": [
+    "marking-definition--34098fce-860f-48ae-8e50-ebd3cc5e41da"
+   ],
+   "name": "indicator",
+   "description": "Observed: [ipv4-addr:value = '8.0.0.0/8']",
+   "labels": [
+    "malicious-activity"
+   ],
+   "pattern": "[ipv4-addr:value = '8.0.0.0/8']",
+   "pattern_type": "stix",
+   "valid_from": "2025-11-05T09:59:00.000Z",
+   "valid_until": "2027-12-10T09:59:00.000Z",
+   "indicator_types": [
+    "malicious-activity"
+   ],
+   "kill_chain_phases": [
+    {
+     "kill_chain_name": "lockheed-martin-cyber-kill-chain",
+     "phase_name": "delivery"
+    }
+   ],
+   "confidence": 80,
+   "external_references": [
+    {
+     "source_name": "lh-networks",
+     "url": "https://lhnetworks.nl/",
+     "hashes": {
+      "SHA-256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+     }
+    }
+   ]
+  },
+  {
+   "type": "indicator",
+   "spec_version": "2.1",
+   "id": "indicator--e9f766f2-accc-4cbc-a562-d90b00b1cc52",
+   "created": "2026-11-10T09:59:00.000Z",
+   "modified": "2026-11-10T09:59:00.000Z",
+   "created_by_ref": "identity--c52485ba-de77-41f7-a097-23a930b81261",
+   "object_marking_refs": [
+    "marking-definition--34098fce-860f-48ae-8e50-ebd3cc5e41da"
+   ],
+   "name": "indicator",
+   "description": "Observed: [file:hashes.'SHA-256' = 'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855']",
+   "labels": [
+    "malicious-activity"
+   ],
+   "pattern": "[file:hashes.'SHA-256' = 'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855']",
+   "pattern_type": "stix",
+   "valid_from": "2025-11-05T09:59:00.000Z",
+   "valid_until": "2027-12-10T09:59:00.000Z",
+   "indicator_types": [
+    "malicious-activity"
+   ],
+   "kill_chain_phases": [
+    {
+     "kill_chain_name": "lockheed-martin-cyber-kill-chain",
+     "phase_name": "delivery"
+    }
+   ],
+   "confidence": 80,
+   "external_references": [
+    {
+     "source_name": "lh-networks",
+     "url": "https://lhnetworks.nl/",
+     "hashes": {
+      "SHA-256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+     }
+    }
+   ]
+  },
+  {
+   "type": "indicator",
+   "spec_version": "2.1",
+   "id": "indicator--b26dc864-7b05-4c38-b928-0fb2e7564b6a",
+   "created": "2026-11-10T09:59:00.000Z",
+   "modified": "2026-11-10T09:59:00.000Z",
+   "created_by_ref": "identity--c52485ba-de77-41f7-a097-23a930b81261",
+   "object_marking_refs": [
+    "marking-definition--34098fce-860f-48ae-8e50-ebd3cc5e41da"
+   ],
+   "name": "indicator",
+   "description": "Observed: [domain-name:value = 'evil.test']",
+   "labels": [
+    "malicious-activity"
+   ],
+   "pattern": "[domain-name:value = 'evil.test']",
+   "pattern_type": "stix",
+   "valid_from": "2025-11-05T09:59:00.000Z",
+   "valid_until": "2027-12-10T09:59:00.000Z",
+   "indicator_types": [
+    "malicious-activity"
+   ],
+   "kill_chain_phases": [
+    {
+     "kill_chain_name": "lockheed-martin-cyber-kill-chain",
+     "phase_name": "delivery"
+    }
+   ],
+   "confidence": 80,
+   "external_references": [
+    {
+     "source_name": "lh-networks",
+     "url": "https://lhnetworks.nl/",
+     "hashes": {
+      "SHA-256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+     }
+    }
+   ]
+  },
+  {
+   "type": "indicator",
+   "spec_version": "2.1",
+   "id": "indicator--8888d381-60e9-4159-90b0-f7c1620154ee",
+   "created": "2026-11-10T09:59:00.000Z",
+   "modified": "2026-11-10T09:59:00.000Z",
+   "created_by_ref": "identity--c52485ba-de77-41f7-a097-23a930b81261",
+   "object_marking_refs": [
+    "marking-definition--34098fce-860f-48ae-8e50-ebd3cc5e41da"
+   ],
+   "name": "indicator",
+   "description": "Observed: [url:value = 'https://mail.google.com/x']",
+   "labels": [
+    "malicious-activity"
+   ],
+   "pattern": "[url:value = 'https://mail.google.com/x']",
+   "pattern_type": "stix",
+   "valid_from": "2025-11-05T09:59:00.000Z",
+   "valid_until": "2027-12-10T09:59:00.000Z",
+   "indicator_types": [
+    "malicious-activity"
+   ],
+   "kill_chain_phases": [
+    {
+     "kill_chain_name": "lockheed-martin-cyber-kill-chain",
+     "phase_name": "delivery"
+    }
+   ],
+   "confidence": 80,
+   "external_references": [
+    {
+     "source_name": "lh-networks",
+     "url": "https://lhnetworks.nl/",
+     "hashes": {
+      "SHA-256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+     }
+    }
+   ]
+  },
+  {
+   "type": "indicator",
+   "spec_version": "2.1",
+   "id": "indicator--feba3895-2e6c-4f19-8fb3-db1880186f6f",
+   "created": "2026-11-10T09:59:00.000Z",
+   "modified": "2026-11-10T09:59:00.000Z",
+   "created_by_ref": "identity--c52485ba-de77-41f7-a097-23a930b81261",
+   "object_marking_refs": [
+    "marking-definition--34098fce-860f-48ae-8e50-ebd3cc5e41da"
+   ],
+   "name": "indicator",
+   "description": "Observed: [ipv4-addr:value = '8.8.8.8']",
+   "labels": [
+    "malicious-activity"
+   ],
+   "pattern": "[ipv4-addr:value = '8.8.8.8']",
+   "pattern_type": "stix",
+   "valid_from": "2025-11-05T09:59:00.000Z",
+   "valid_until": "2027-12-10T09:59:00.000Z",
+   "indicator_types": [
+    "malicious-activity"
+   ],
+   "kill_chain_phases": [
+    {
+     "kill_chain_name": "lockheed-martin-cyber-kill-chain",
+     "phase_name": "delivery"
+    }
+   ],
+   "confidence": 80,
+   "external_references": [
+    {
+     "source_name": "lh-networks",
+     "url": "https://lhnetworks.nl/",
+     "hashes": {
+      "SHA-256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+     }
+    }
+   ]
+  },
+  {
+   "type": "indicator",
+   "spec_version": "2.1",
+   "id": "indicator--68324b13-7cc8-41b4-bc83-6c64d522316b",
+   "created": "2026-11-10T09:59:00.000Z",
+   "modified": "2026-11-10T09:59:00.000Z",
+   "created_by_ref": "identity--c52485ba-de77-41f7-a097-23a930b81261",
+   "object_marking_refs": [
+    "marking-definition--34098fce-860f-48ae-8e50-ebd3cc5e41da",
+    "marking-definition--e828b379-4e03-4974-9ac4-e53a884c97c1"
+   ],
+   "name": "indicator",
+   "description": "Observed: [ipv4-addr:value = '45.1.1.1']",
+   "labels": [
+    "malicious-activity"
+   ],
+   "pattern": "[ipv4-addr:value = '45.1.1.1']",
+   "pattern_type": "stix",
+   "valid_from": "2025-11-05T09:59:00.000Z",
+   "valid_until": "2027-12-10T09:59:00.000Z",
+   "indicator_types": [
+    "malicious-activity"
+   ],
+   "kill_chain_phases": [
+    {
+     "kill_chain_name": "lockheed-martin-cyber-kill-chain",
+     "phase_name": "delivery"
+    }
+   ],
+   "confidence": 80,
+   "external_references": [
+    {
+     "source_name": "lh-networks",
+     "url": "https://lhnetworks.nl/",
+     "hashes": {
+      "SHA-256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+     }
+    }
+   ]
+  },
+  {
+   "type": "indicator",
+   "spec_version": "2.1",
+   "id": "indicator--a5dd466e-ad5c-45ad-8b29-ebe02aca8a54",
+   "created": "2026-11-10T09:59:00.000Z",
+   "modified": "2026-11-10T09:59:00.000Z",
+   "created_by_ref": "identity--c52485ba-de77-41f7-a097-23a930b81261",
+   "object_marking_refs": [
+    "marking-definition--60f8932b-e51e-4458-b265-a2e8be9a80ab"
+   ],
+   "name": "indicator",
+   "description": "Observed: [ipv4-addr:value = '45.1.1.2']",
+   "labels": [
+    "malicious-activity"
+   ],
+   "pattern": "[ipv4-addr:value = '45.1.1.2']",
+   "pattern_type": "stix",
+   "valid_from": "2025-11-05T09:59:00.000Z",
+   "valid_until": "2027-12-10T09:59:00.000Z",
+   "indicator_types": [
+    "malicious-activity"
+   ],
+   "kill_chain_phases": [
+    {
+     "kill_chain_name": "lockheed-martin-cyber-kill-chain",
+     "phase_name": "delivery"
+    }
+   ],
+   "confidence": 80,
+   "external_references": [
+    {
+     "source_name": "lh-networks",
+     "url": "https://lhnetworks.nl/",
+     "hashes": {
+      "SHA-256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+     }
+    }
+   ]
+  },
+  {
+   "type": "indicator",
+   "spec_version": "2.1",
+   "id": "indicator--08d9a21d-2794-4a79-881e-4bae30314704",
+   "created": "2026-11-10T09:59:00.000Z",
+   "modified": "2026-11-10T09:59:00.000Z",
+   "created_by_ref": "identity--c52485ba-de77-41f7-a097-23a930b81261",
+   "object_marking_refs": [
+    "marking-definition--34098fce-860f-48ae-8e50-ebd3cc5e41da"
+   ],
+   "name": "indicator",
+   "description": "Observed: [ipv4-addr:value = '45.1.1.3']",
+   "labels": [
+    "malicious-activity"
+   ],
+   "pattern": "[ipv4-addr:value = '45.1.1.3']",
+   "pattern_type": "stix",
+   "valid_from": "2025-11-05T09:59:00.000Z",
+   "valid_until": "2026-09-01T09:59:00.000Z",
+   "indicator_types": [
+    "malicious-activity"
+   ],
+   "kill_chain_phases": [
+    {
+     "kill_chain_name": "lockheed-martin-cyber-kill-chain",
+     "phase_name": "delivery"
+    }
+   ],
+   "confidence": 80,
+   "external_references": [
+    {
+     "source_name": "lh-networks",
+     "url": "https://lhnetworks.nl/",
+     "hashes": {
+      "SHA-256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+     }
+    }
+   ]
+  },
+  {
+   "type": "indicator",
+   "spec_version": "2.1",
+   "id": "indicator--a37b3435-02df-4313-a0e0-0968e030c4c7",
+   "created": "2024-03-15T09:59:00.000Z",
+   "modified": "2024-03-15T09:59:00.000Z",
+   "created_by_ref": "identity--c52485ba-de77-41f7-a097-23a930b81261",
+   "object_marking_refs": [
+    "marking-definition--34098fce-860f-48ae-8e50-ebd3cc5e41da"
+   ],
+   "name": "indicator",
+   "description": "Observed: [ipv4-addr:value = '45.1.1.4']",
+   "labels": [
+    "malicious-activity"
+   ],
+   "pattern": "[ipv4-addr:value = '45.1.1.4']",
+   "pattern_type": "stix",
+   "valid_from": "2024-03-15T09:59:00.000Z",
+   "indicator_types": [
+    "malicious-activity"
+   ],
+   "kill_chain_phases": [
+    {
+     "kill_chain_name": "lockheed-martin-cyber-kill-chain",
+     "phase_name": "delivery"
+    }
+   ],
+   "confidence": 80,
+   "external_references": [
+    {
+     "source_name": "lh-networks",
+     "url": "https://lhnetworks.nl/",
+     "hashes": {
+      "SHA-256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+     }
+    }
+   ]
+  },
+  {
+   "type": "indicator",
+   "spec_version": "2.1",
+   "id": "indicator--bccd9358-2944-4ac9-a751-84f6d9a6b2cd",
+   "created": "2026-11-10T09:59:00.000Z",
+   "modified": "2026-11-10T09:59:00.000Z",
+   "created_by_ref": "identity--c52485ba-de77-41f7-a097-23a930b81261",
+   "object_marking_refs": [
+    "marking-definition--34098fce-860f-48ae-8e50-ebd3cc5e41da"
+   ],
+   "name": "indicator",
+   "description": "Observed: [ipv4-addr:value = '45.1.1.5']",
+   "labels": [
+    "malicious-activity"
+   ],
+   "pattern": "[ipv4-addr:value = '45.1.1.5']",
+   "pattern_type": "stix",
+   "valid_from": "2025-11-05T09:59:00.000Z",
+   "valid_until": "2027-12-10T09:59:00.000Z",
+   "indicator_types": [
+    "malicious-activity"
+   ],
+   "kill_chain_phases": [
+    {
+     "kill_chain_name": "lockheed-martin-cyber-kill-chain",
+     "phase_name": "delivery"
+    }
+   ],
+   "external_references": [
+    {
+     "source_name": "lh-networks",
+     "url": "https://lhnetworks.nl/",
+     "hashes": {
+      "SHA-256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+     }
+    }
+   ]
+  },
+  {
+   "type": "indicator",
+   "spec_version": "2.1",
+   "id": "indicator--a14c7eb5-c250-4488-8183-5e89cde81c73",
+   "created": "2026-11-10T09:59:00.000Z",
+   "modified": "2026-11-10T09:59:00.000Z",
+   "created_by_ref": "identity--c52485ba-de77-41f7-a097-23a930b81261",
+   "object_marking_refs": [
+    "marking-definition--34098fce-860f-48ae-8e50-ebd3cc5e41da"
+   ],
+   "name": "indicator",
+   "description": "Observed: [ipv4-addr:value = '45.1.1.6']",
+   "labels": [
+    "malicious-activity"
+   ],
+   "pattern": "[ipv4-addr:value = '45.1.1.6']",
+   "pattern_type": "stix",
+   "valid_from": "2025-11-05T09:59:00.000Z",
+   "valid_until": "2027-12-10T09:59:00.000Z",
+   "indicator_types": [
+    "malicious-activity"
+   ],
+   "kill_chain_phases": [
+    {
+     "kill_chain_name": "lockheed-martin-cyber-kill-chain",
+     "phase_name": "delivery"
+    }
+   ],
+   "confidence": 80,
+   "external_references": [
+    {
+     "source_name": "lh-networks",
+     "url": "https://lhnetworks.nl/",
+     "hashes": {
+      "SHA-256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+     }
+    }
+   ]
+  },
+  {
+   "type": "indicator",
+   "spec_version": "2.1",
+   "id": "indicator--b32aa405-13e0-4bb5-9ee6-c21e61a19258",
+   "created": "2026-11-10T09:59:00.000Z",
+   "modified": "2026-11-10T09:59:00.000Z",
+   "created_by_ref": "identity--c52485ba-de77-41f7-a097-23a930b81261",
+   "object_marking_refs": [
+    "marking-definition--34098fce-860f-48ae-8e50-ebd3cc5e41da"
+   ],
+   "name": "indicator",
+   "description": "Observed: [ipv4-addr:value = '45.1.1.6']",
+   "labels": [
+    "malicious-activity"
+   ],
+   "pattern": "[ipv4-addr:value = '45.1.1.6']",
+   "pattern_type": "stix",
+   "valid_from": "2025-11-05T09:59:00.000Z",
+   "valid_until": "2027-12-10T09:59:00.000Z",
+   "indicator_types": [
+    "malicious-activity"
+   ],
+   "kill_chain_phases": [
+    {
+     "kill_chain_name": "lockheed-martin-cyber-kill-chain",
+     "phase_name": "delivery"
+    }
+   ],
+   "confidence": 80,
+   "external_references": [
+    {
+     "source_name": "lh-networks",
+     "url": "https://lhnetworks.nl/",
+     "hashes": {
+      "SHA-256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+     }
+    }
+   ]
+  },
+  {
+   "type": "indicator",
+   "spec_version": "2.1",
+   "id": "indicator--8b331cb6-8f68-45ed-a3b8-d7699b1a6f2e",
+   "created": "2026-11-10T09:59:00.000Z",
+   "modified": "2026-11-10T09:59:00.000Z",
+   "created_by_ref": "identity--c52485ba-de77-41f7-a097-23a930b81261",
+   "object_marking_refs": [
+    "marking-definition--34098fce-860f-48ae-8e50-ebd3cc5e41da"
+   ],
+   "name": "indicator",
+   "description": "Observed: [ipv4-addr:value = '45.1.1.7']",
+   "labels": [
+    "C2"
+   ],
+   "pattern": "[ipv4-addr:value = '45.1.1.7']",
+   "pattern_type": "stix",
+   "valid_from": "2025-11-05T09:59:00.000Z",
+   "valid_until": "2027-12-10T09:59:00.000Z",
+   "indicator_types": [
+    "malicious-activity"
+   ],
+   "kill_chain_phases": [
+    {
+     "kill_chain_name": "lockheed-martin-cyber-kill-chain",
+     "phase_name": "delivery"
+    }
+   ],
+   "confidence": 80,
+   "external_references": [
+    {
+     "source_name": "lh-networks",
+     "url": "https://lhnetworks.nl/",
+     "hashes": {
+      "SHA-256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+     }
+    }
+   ]
+  },
+  {
+   "type": "indicator",
+   "spec_version": "2.1",
+   "id": "indicator--e99b2c84-4abe-4798-9bcf-dba7b6db1506",
+   "created": "2026-11-10T09:59:00.000Z",
+   "modified": "2026-11-10T09:59:00.000Z",
+   "created_by_ref": "identity--c52485ba-de77-41f7-a097-23a930b81261",
+   "object_marking_refs": [
+    "marking-definition--34098fce-860f-48ae-8e50-ebd3cc5e41da"
+   ],
+   "name": "indicator",
+   "description": "Observed: [ipv4-addr:value = '45.1.1.8']",
+   "labels": [
+    "c2"
+   ],
+   "pattern": "[ipv4-addr:value = '45.1.1.8']",
+   "pattern_type": "stix",
+   "valid_from": "2025-11-05T09:59:00.000Z",
+   "valid_until": "2027-12-10T09:59:00.000Z",
+   "indicator_types": [
+    "malicious-activity"
+   ],
+   "kill_chain_phases": [
+    {
+     "kill_chain_name": "lockheed-martin-cyber-kill-chain",
+     "phase_name": "delivery"
+    }
+   ],
+   "confidence": 80,
+   "external_references": [
+    {
+     "source_name": "lh-networks",
+     "url": "https://lhnetworks.nl/",
+     "hashes": {
+      "SHA-256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+     }
+    }
+   ]
+  },
+  {
+   "type": "indicator",
+   "spec_version": "2.1",
+   "id": "indicator--3a89b5e3-478e-4166-b976-1f1ba9517e0d",
+   "created": "2026-11-10T09:59:00.000Z",
+   "modified": "2026-11-10T09:59:00.000Z",
+   "created_by_ref": "identity--c52485ba-de77-41f7-a097-23a930b81261",
+   "object_marking_refs": [
+    "marking-definition--34098fce-860f-48ae-8e50-ebd3cc5e41da"
+   ],
+   "name": "indicator",
+   "description": "short",
+   "labels": [
+    "malicious-activity"
+   ],
+   "pattern": "[ipv4-addr:value = '45.1.1.9']",
+   "pattern_type": "stix",
+   "valid_from": "2025-11-05T09:59:00.000Z",
+   "valid_until": "2027-12-10T09:59:00.000Z",
+   "indicator_types": [
+    "malicious-activity"
+   ],
+   "kill_chain_phases": [
+    {
+     "kill_chain_name": "lockheed-martin-cyber-kill-chain",
+     "phase_name": "delivery"
+    }
+   ],
+   "confidence": 80,
+   "external_references": [
+    {
+     "source_name": "lh-networks",
+     "url": "https://lhnetworks.nl/",
+     "hashes": {
+      "SHA-256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+     }
+    }
+   ]
+  },
+  {
+   "type": "indicator",
+   "spec_version": "2.1",
+   "id": "indicator--ae9aacd5-8cb9-452c-a173-510398731b7f",
+   "created": "2026-11-10T09:59:00.000Z",
+   "modified": "2026-11-10T09:59:00.000Z",
+   "created_by_ref": "identity--c52485ba-de77-41f7-a097-23a930b81261",
+   "object_marking_refs": [
+    "marking-definition--34098fce-860f-48ae-8e50-ebd3cc5e41da"
+   ],
+   "name": "indicator",
+   "description": "Observed: [ipv4-addr:value = '45.1.1.10']",
+   "labels": [
+    "malicious-activity"
+   ],
+   "pattern": "[ipv4-addr:value = '45.1.1.10']",
+   "pattern_type": "stix",
+   "valid_from": "2025-11-05T09:59:00.000Z",
+   "valid_until": "2027-12-10T09:59:00.000Z",
+   "indicator_types": [
+    "malicious-activity"
+   ],
+   "kill_chain_phases": [
+    {
+     "kill_chain_name": "lockheed-martin-cyber-kill-chain",
+     "phase_name": "delivery"
+    }
+   ],
+   "confidence": 80
+  },
+  {
+   "type": "indicator",
+   "spec_version": "2.1",
+   "id": "indicator--0e102e66-abb2-4bbc-bb10-e2d9dd204e1b",
+   "created": "2026-11-10T09:59:00.000Z",
+   "modified": "2026-11-10T09:59:00.000Z",
+   "created_by_ref": "identity--c52485ba-de77-41f7-a097-23a930b81261",
+   "object_marking_refs": [
+    "marking-definition--34098fce-860f-48ae-8e50-ebd3cc5e41da"
+   ],
+   "name": "indicator",
+   "description": "Observed: [ipv4-addr:value = '45.1.1.11']",
+   "labels": [
+    "malicious-activity"
+   ],
+   "pattern": "[ipv4-addr:value = '45.1.1.11']",
+   "pattern_type": "stix",
+   "valid_from": "2025-11-05T09:59:00.000Z",
+   "valid_until": "2027-12-10T09:59:00.000Z",
+   "kill_chain_phases": [
+    {
+     "kill_chain_name": "lockheed-martin-cyber-kill-chain",
+     "phase_name": "delivery"
+    }
+   ],
+   "confidence": 80,
+   "external_references": [
+    {
+     "source_name": "lh-networks",
+     "url": "https://lhnetworks.nl/",
+     "hashes": {
+      "SHA-256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+     }
+    }
+   ]
+  },
+  {
+   "type": "indicator",
+   "spec_version": "2.1",
+   "id": "indicator--b6e73b6e-b5df-4294-a1c2-6779579136aa",
+   "created": "2026-11-10T09:59:00.000Z",
+   "modified": "2026-11-10T09:59:00.000Z",
+   "created_by_ref": "identity--c52485ba-de77-41f7-a097-23a930b81261",
+   "object_marking_refs": [
+    "marking-definition--34098fce-860f-48ae-8e50-ebd3cc5e41da"
+   ],
+   "name": "indicator",
+   "description": "Observed: [ipv4-addr:value = '45.1.1.12']",
+   "labels": [
+    "malicious-activity"
+   ],
+   "pattern": "[ipv4-addr:value = '45.1.1.12']",
+   "pattern_type": "stix",
+   "valid_from": "2025-11-05T09:59:00.000Z",
+   "valid_until": "2027-12-10T09:59:00.000Z",
+   "indicator_types": [
+    "malicious-activity"
+   ],
+   "confidence": 80,
+   "external_references": [
+    {
+     "source_name": "lh-networks",
+     "url": "https://lhnetworks.nl/",
+     "hashes": {
+      "SHA-256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+     }
+    }
+   ]
+  },
+  {
+   "type": "indicator",
+   "spec_version": "2.1",
+   "id": "indicator--df3eaf98-5916-4331-a7d0-253e22a0fb4a",
+   "created": "2031-01-18T09:59:00.000Z",
+   "modified": "2031-01-18T09:59:00.000Z",
+   "created_by_ref": "identity--c52485ba-de77-41f7-a097-23a930b81261",
+   "object_marking_refs": [
+    "marking-definition--34098fce-860f-48ae-8e50-ebd3cc5e41da"
+   ],
+   "name": "indicator",
+   "description": "Observed: [ipv4-addr:value = '45.1.1.13']",
+   "labels": [
+    "malicious-activity"
+   ],
+   "pattern": "[ipv4-addr:value = '45.1.1.13']",
+   "pattern_type": "stix",
+   "valid_from": "2031-01-18T09:59:00.000Z",
+   "valid_until": "2032-02-22T09:59:00.000Z",
+   "indicator_types": [
+    "malicious-activity"
+   ],
+   "kill_chain_phases": [
+    {
+     "kill_chain_name": "lockheed-martin-cyber-kill-chain",
+     "phase_name": "delivery"
+    }
+   ],
+   "confidence": 80,
+   "external_references": [
+    {
+     "source_name": "lh-networks",
+     "url": "https://lhnetworks.nl/",
+     "hashes": {
+      "SHA-256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+     }
+    }
+   ]
+  },
+  {
+   "type": "attack-pattern",
+   "spec_version": "2.1",
+   "id": "attack-pattern--c8fb1cd8-eacb-4ae5-988e-99a8fb078077",
+   "created": "2026-11-10T09:59:00.000Z",
+   "modified": "2026-11-10T09:59:00.000Z",
+   "created_by_ref": "identity--c52485ba-de77-41f7-a097-23a930b81261",
+   "object_marking_refs": [
+    "marking-definition--34098fce-860f-48ae-8e50-ebd3cc5e41da"
+   ],
+   "name": "Phishing",
+   "description": "Phishing without ATT&CK ID"
+  },
+  {
+   "type": "relationship",
+   "spec_version": "2.1",
+   "id": "relationship--262b5595-2aca-42ab-902c-a059f6f44b4e",
+   "created": "2026-11-10T09:59:00.000Z",
+   "modified": "2026-11-10T09:59:00.000Z",
+   "created_by_ref": "identity--c52485ba-de77-41f7-a097-23a930b81261",
+   "object_marking_refs": [
+    "marking-definition--34098fce-860f-48ae-8e50-ebd3cc5e41da"
+   ],
+   "relationship_type": "indicates",
+   "source_ref": "indicator--2d9a2374-5b35-4a41-b9cd-97d2d0e7b215",
+   "target_ref": "malware--f34a7d68-c0cc-4fa0-83db-452a4e00fd34",
+   "confidence": 50
+  },
+  {
+   "type": "relationship",
+   "spec_version": "2.1",
+   "id": "relationship--59219bef-4566-4e22-a698-9a89130f614d",
+   "created": "2026-11-10T09:59:00.000Z",
+   "modified": "2026-11-10T09:59:00.000Z",
+   "created_by_ref": "identity--c52485ba-de77-41f7-a097-23a930b81261",
+   "object_marking_refs": [
+    "marking-definition--e828b379-4e03-4974-9ac4-e53a884c97c1"
+   ],
+   "relationship_type": "eats",
+   "source_ref": "malware--f34a7d68-c0cc-4fa0-83db-452a4e00fd34",
+   "target_ref": "tool--f62fefa6-1d11-4b9a-b2d4-b17ae87a3d56",
+   "confidence": 50
+  },
+  {
+   "type": "relationship",
+   "spec_version": "2.1",
+   "id": "relationship--22093140-c705-4993-8216-d437b23aa873",
+   "created": "2026-11-10T09:59:00.000Z",
+   "modified": "2026-11-10T09:59:00.000Z",
+   "created_by_ref": "identity--c52485ba-de77-41f7-a097-23a930b81261",
+   "object_marking_refs": [
+    "marking-definition--e828b379-4e03-4974-9ac4-e53a884c97c1"
+   ],
+   "relationship_type": "variant-of",
+   "source_ref": "malware--f34a7d68-c0cc-4fa0-83db-452a4e00fd34",
+   "target_ref": "malware--f34a7d68-c0cc-4fa0-83db-452a4e00fd34",
+   "confidence": 50
+  },
+  {
+   "type": "relationship",
+   "spec_version": "2.1",
+   "id": "relationship--4e7f60db-8a51-405b-b81d-5654309adb14",
+   "created": "2026-11-10T09:59:00.000Z",
+   "modified": "2026-11-10T09:59:00.000Z",
+   "created_by_ref": "identity--c52485ba-de77-41f7-a097-23a930b81261",
+   "object_marking_refs": [
+    "marking-definition--e828b379-4e03-4974-9ac4-e53a884c97c1"
+   ],
+   "relationship_type": "uses",
+   "source_ref": "malware--f34a7d68-c0cc-4fa0-83db-452a4e00fd34",
+   "target_ref": "tool--d4c1227f-ce5c-494d-9630-23da411f75eb",
+   "confidence": 50
+  },
+  {
+   "type": "report",
+   "spec_version": "2.1",
+   "id": "report--bfc0011f-19f9-4cac-b516-bbe762a0e383",
+   "created": "2026-11-10T09:59:00.000Z",
+   "modified": "2026-11-10T09:59:00.000Z",
+   "created_by_ref": "identity--c52485ba-de77-41f7-a097-23a930b81261",
+   "object_marking_refs": [
+    "marking-definition--e828b379-4e03-4974-9ac4-e53a884c97c1"
+   ],
+   "name": "Red report",
+   "published": "2026-11-10T09:59:00.000Z",
+   "report_types": [
+    "threat-report"
+   ],
+   "object_refs": [
+    "indicator--2d9a2374-5b35-4a41-b9cd-97d2d0e7b215",
+    "malware--f34a7d68-c0cc-4fa0-83db-452a4e00fd34"
+   ],
+   "external_references": [
+    {
+     "source_name": "lh-networks",
+     "url": "https://lhnetworks.nl/",
+     "hashes": {
+      "SHA-256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+     }
+    }
+   ],
+   "description": "Report on Emotet activity"
+  },
+  {
+   "type": "grouping",
+   "spec_version": "2.1",
+   "id": "grouping--c5f37f3b-9217-4484-8559-5f73940d79d1",
+   "created": "2026-11-10T09:59:00.000Z",
+   "modified": "2026-11-10T09:59:00.000Z",
+   "created_by_ref": "identity--c52485ba-de77-41f7-a097-23a930b81261",
+   "object_marking_refs": [
+    "marking-definition--34098fce-860f-48ae-8e50-ebd3cc5e41da"
+   ],
+   "name": "Empty",
+   "context": "suspicious-activity",
+   "description": "Grouping without content"
+  },
+  {
+   "type": "report",
+   "spec_version": "2.1",
+   "id": "report--cb87398c-ef1b-4c37-9e8b-56b27c7a2132",
+   "created": "2026-11-10T09:59:00.000Z",
+   "modified": "2026-11-10T09:59:00.000Z",
+   "created_by_ref": "identity--c52485ba-de77-41f7-a097-23a930b81261",
+   "object_marking_refs": [
+    "marking-definition--34098fce-860f-48ae-8e50-ebd3cc5e41da"
+   ],
+   "name": "Observables only",
+   "published": "2026-11-10T09:59:00.000Z",
+   "report_types": [
+    "threat-report"
+   ],
+   "object_refs": [
+    "ipv4-addr--f29a59a7-c8d5-496b-94ec-88a10e44bba4"
+   ],
+   "external_references": [
+    {
+     "source_name": "lh-networks",
+     "url": "https://lhnetworks.nl/",
+     "hashes": {
+      "SHA-256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+     }
+    }
+   ],
+   "description": "Only observables in this report"
+  }
+ ]
+}

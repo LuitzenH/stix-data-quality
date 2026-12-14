@@ -1,0 +1,362 @@
+{
+ "type": "bundle",
+ "id": "bundle--2276b748-d423-4e66-bd70-1739c9c32003",
+ "objects": [
+  {
+   "type": "identity",
+   "spec_version": "2.1",
+   "id": "identity--b3a50a08-1330-4028-a1c6-e3364953009b",
+   "created": "2026-10-12T09:49:25.000Z",
+   "modified": "2026-10-12T09:49:25.000Z",
+   "name": "LH Networks B.V.",
+   "identity_class": "organization",
+   "sectors": [
+    "technology"
+   ],
+   "contact_information": "https://lhnetworks.nl"
+  },
+  {
+   "type": "identity",
+   "spec_version": "2.1",
+   "id": "identity--d6c78d9c-8685-4664-aece-2d023c6e96b8",
+   "created": "2026-10-12T09:49:25.000Z",
+   "modified": "2026-10-12T09:49:25.000Z",
+   "name": "Partner CERT (fictional)",
+   "identity_class": "organization",
+   "sectors": [
+    "technology"
+   ],
+   "contact_information": "https://lhnetworks.nl"
+  },
+  {
+   "type": "indicator",
+   "spec_version": "2.1",
+   "id": "indicator--9e8acc99-026f-4645-bd94-838904a015d0",
+   "created": "2026-11-21T09:49:25.000Z",
+   "modified": "2026-11-21T09:49:25.000Z",
+   "created_by_ref": "identity--b3a50a08-1330-4028-a1c6-e3364953009b",
+   "object_marking_refs": [
+    "marking-definition--34098fce-860f-48ae-8e50-ebd3cc5e41da"
+   ],
+   "name": "dup-1",
+   "pattern": "[domain-name:value = 'Evil.Example.org.']",
+   "pattern_type": "stix",
+   "valid_from": "2026-11-21T09:49:25.000Z",
+   "valid_until": "2027-06-29T09:49:25.000Z",
+   "labels": [
+    "malicious-activity"
+   ],
+   "x_case": "dup-1"
+  },
+  {
+   "type": "indicator",
+   "spec_version": "2.1",
+   "id": "indicator--e6458f5a-8f78-463b-b612-ca25dc206e8f",
+   "created": "2026-11-21T09:49:25.000Z",
+   "modified": "2026-11-21T09:49:25.000Z",
+   "created_by_ref": "identity--b3a50a08-1330-4028-a1c6-e3364953009b",
+   "object_marking_refs": [
+    "marking-definition--34098fce-860f-48ae-8e50-ebd3cc5e41da"
+   ],
+   "name": "dup-2",
+   "pattern": "[domain-name:value='evil.example.org']",
+   "pattern_type": "stix",
+   "valid_from": "2026-11-21T09:49:25.000Z",
+   "valid_until": "2027-06-29T09:49:25.000Z",
+   "labels": [
+    "malicious-activity"
+   ],
+   "x_case": "dup-2"
+  },
+  {
+   "type": "indicator",
+   "spec_version": "2.1",
+   "id": "indicator--b010a1a6-f53f-48df-8d4b-d95aba0f34a5",
+   "created": "2026-11-21T09:49:25.000Z",
+   "modified": "2026-11-21T09:49:25.000Z",
+   "created_by_ref": "identity--b3a50a08-1330-4028-a1c6-e3364953009b",
+   "object_marking_refs": [
+    "marking-definition--34098fce-860f-48ae-8e50-ebd3cc5e41da"
+   ],
+   "name": "multi-src-a",
+   "pattern": "[ipv6-addr:value = '2001:DB8:0:0::1']",
+   "pattern_type": "stix",
+   "valid_from": "2026-11-21T09:49:25.000Z",
+   "valid_until": "2027-06-29T09:49:25.000Z",
+   "labels": [
+    "malicious-activity"
+   ],
+   "x_case": "multi-src-a"
+  },
+  {
+   "type": "indicator",
+   "spec_version": "2.1",
+   "id": "indicator--3147530a-bca7-418a-a599-6c6c9ef746f5",
+   "created": "2026-11-21T09:49:25.000Z",
+   "modified": "2026-11-21T09:49:25.000Z",
+   "created_by_ref": "identity--d6c78d9c-8685-4664-aece-2d023c6e96b8",
+   "object_marking_refs": [
+    "marking-definition--34098fce-860f-48ae-8e50-ebd3cc5e41da"
+   ],
+   "name": "multi-src-b",
+   "pattern": "[ipv6-addr:value = '2001:db8::1']",
+   "pattern_type": "stix",
+   "valid_from": "2026-11-21T09:49:25.000Z",
+   "valid_until": "2027-06-29T09:49:25.000Z",
+   "labels": [
+    "malicious-activity"
+   ],
+   "x_case": "multi-src-b"
+  },
+  {
+   "type": "domain-name",
+   "spec_version": "2.1",
+   "id": "domain-name--c058ac19-e5bc-59eb-8ddb-ba54d88a6f98",
+   "x_case": "sco-dup-det",
+   "object_marking_refs": [
+    "marking-definition--34098fce-860f-48ae-8e50-ebd3cc5e41da"
+   ],
+   "value": "dup.lhnetworks.nl"
+  },
+  {
+   "type": "domain-name",
+   "spec_version": "2.1",
+   "id": "domain-name--5b44fd4d-ee05-4a6f-86c6-d9184318b505",
+   "x_case": "sco-dup-random",
+   "object_marking_refs": [
+    "marking-definition--34098fce-860f-48ae-8e50-ebd3cc5e41da"
+   ],
+   "value": "dup.lhnetworks.nl"
+  },
+  {
+   "type": "indicator",
+   "spec_version": "2.1",
+   "id": "indicator--a1e849a9-27af-47ab-b45a-e687116c8b25",
+   "created": "2026-11-21T09:49:25.000Z",
+   "modified": "2026-11-21T09:49:25.000Z",
+   "created_by_ref": "identity--b3a50a08-1330-4028-a1c6-e3364953009b",
+   "object_marking_refs": [
+    "marking-definition--34098fce-860f-48ae-8e50-ebd3cc5e41da"
+   ],
+   "name": "multihash",
+   "pattern": "[file:hashes.MD5 = '0000000000000000000000000000000a' OR file:hashes.'SHA-1' = '111111111111111111111111111111111111111b' OR file:hashes.'SHA-256' = '222222222222222222222222222222222222222222222222222222222222222c']",
+   "pattern_type": "stix",
+   "valid_from": "2026-11-21T09:49:25.000Z",
+   "valid_until": "2027-06-29T09:49:25.000Z",
+   "labels": [
+    "malicious-activity"
+   ],
+   "x_case": "multihash"
+  },
+  {
+   "type": "indicator",
+   "spec_version": "2.1",
+   "id": "indicator--03915815-226f-46e6-b2c5-840b9fea35b7",
+   "created": "2026-11-21T09:49:25.000Z",
+   "modified": "2026-11-21T09:49:25.000Z",
+   "created_by_ref": "identity--b3a50a08-1330-4028-a1c6-e3364953009b",
+   "object_marking_refs": [
+    "marking-definition--34098fce-860f-48ae-8e50-ebd3cc5e41da"
+   ],
+   "name": "covered-single",
+   "pattern": "[file:hashes.SHA256 = '222222222222222222222222222222222222222222222222222222222222222C']",
+   "pattern_type": "stix",
+   "valid_from": "2026-11-21T09:49:25.000Z",
+   "valid_until": "2027-03-21T09:49:25.000Z",
+   "labels": [
+    "malicious-activity"
+   ],
+   "x_case": "covered-single"
+  },
+  {
+   "type": "file",
+   "spec_version": "2.1",
+   "id": "file--f1b76d9c-6e0f-5911-9526-1a303bcc022b",
+   "x_case": "conflict-file",
+   "object_marking_refs": [
+    "marking-definition--34098fce-860f-48ae-8e50-ebd3cc5e41da"
+   ],
+   "hashes": {
+    "MD5": "5555555555555555555555555555555f",
+    "SHA-256": "333333333333333333333333333333333333333333333333333333333333333d"
+   }
+  },
+  {
+   "type": "indicator",
+   "spec_version": "2.1",
+   "id": "indicator--85a0a375-3e10-493f-8425-ee41c096f9d4",
+   "created": "2026-11-21T09:49:25.000Z",
+   "modified": "2026-11-21T09:49:25.000Z",
+   "created_by_ref": "identity--b3a50a08-1330-4028-a1c6-e3364953009b",
+   "object_marking_refs": [
+    "marking-definition--34098fce-860f-48ae-8e50-ebd3cc5e41da"
+   ],
+   "name": "conflict-indicator",
+   "pattern": "[file:hashes.MD5 = '5555555555555555555555555555555f'] OR [file:hashes.'SHA-256' = '444444444444444444444444444444444444444444444444444444444444444e']",
+   "pattern_type": "stix",
+   "valid_from": "2026-11-21T09:49:25.000Z",
+   "valid_until": "2027-06-29T09:49:25.000Z",
+   "labels": [
+    "malicious-activity"
+   ],
+   "x_case": "conflict-indicator"
+  },
+  {
+   "type": "url",
+   "spec_version": "2.1",
+   "id": "url--98475c99-b7ac-5e8b-83f9-c01d08e5eef4",
+   "x_case": "neg-sco-author-a",
+   "object_marking_refs": [
+    "marking-definition--34098fce-860f-48ae-8e50-ebd3cc5e41da"
+   ],
+   "value": "https://lhnetworks.nl/a",
+   "x_opencti_created_by_ref": "identity--b3a50a08-1330-4028-a1c6-e3364953009b"
+  },
+  {
+   "type": "url",
+   "spec_version": "2.1",
+   "id": "url--8a509eeb-8ffd-411f-9dbe-9ea29b1cef02",
+   "x_case": "neg-sco-author-b",
+   "object_marking_refs": [
+    "marking-definition--34098fce-860f-48ae-8e50-ebd3cc5e41da"
+   ],
+   "value": "https://lhnetworks.nl/a",
+   "x_opencti_created_by_ref": "identity--d6c78d9c-8685-4664-aece-2d023c6e96b8"
+  },
+  {
+   "type": "indicator",
+   "spec_version": "2.1",
+   "id": "indicator--584ec4a4-228a-4e9b-808d-68a53f3da2f9",
+   "created": "2026-11-21T09:49:25.000Z",
+   "modified": "2026-11-21T09:49:25.000Z",
+   "created_by_ref": "identity--b3a50a08-1330-4028-a1c6-e3364953009b",
+   "object_marking_refs": [
+    "marking-definition--34098fce-860f-48ae-8e50-ebd3cc5e41da"
+   ],
+   "name": "neg-and-pattern",
+   "pattern": "[file:hashes.MD5 = '6666666666666666666666666666666a' AND file:hashes.'SHA-256' = '777777777777777777777777777777777777777777777777777777777777777b']",
+   "pattern_type": "stix",
+   "valid_from": "2026-11-21T09:49:25.000Z",
+   "valid_until": "2027-06-29T09:49:25.000Z",
+   "labels": [
+    "malicious-activity"
+   ],
+   "x_case": "neg-and-pattern"
+  },
+  {
+   "type": "indicator",
+   "spec_version": "2.1",
+   "id": "indicator--d2597053-4e16-4e96-9dba-e189813d1294",
+   "created": "2026-11-21T09:49:25.000Z",
+   "modified": "2026-11-21T09:49:25.000Z",
+   "created_by_ref": "identity--b3a50a08-1330-4028-a1c6-e3364953009b",
+   "object_marking_refs": [
+    "marking-definition--34098fce-860f-48ae-8e50-ebd3cc5e41da"
+   ],
+   "name": "neg-and-single",
+   "pattern": "[file:hashes.'SHA-256' = '777777777777777777777777777777777777777777777777777777777777777b']",
+   "pattern_type": "stix",
+   "valid_from": "2026-11-21T09:49:25.000Z",
+   "valid_until": "2027-06-29T09:49:25.000Z",
+   "labels": [
+    "malicious-activity"
+   ],
+   "x_case": "neg-and-single"
+  },
+  {
+   "type": "file",
+   "spec_version": "2.1",
+   "id": "file--d56fa794-c632-596f-9638-443a28bd3e3d",
+   "x_case": "neg-and-file",
+   "object_marking_refs": [
+    "marking-definition--34098fce-860f-48ae-8e50-ebd3cc5e41da"
+   ],
+   "hashes": {
+    "MD5": "6666666666666666666666666666666a",
+    "SHA-256": "8888888888888888888888888888888888888888888888888888888888888888"
+   }
+  },
+  {
+   "type": "indicator",
+   "spec_version": "2.1",
+   "id": "indicator--5728ddc1-a2fa-40e6-8e22-b7d2238e7603",
+   "created": "2026-11-21T09:49:25.000Z",
+   "modified": "2026-11-21T09:49:25.000Z",
+   "created_by_ref": "identity--b3a50a08-1330-4028-a1c6-e3364953009b",
+   "object_marking_refs": [
+    "marking-definition--34098fce-860f-48ae-8e50-ebd3cc5e41da"
+   ],
+   "name": "neg-revoked-live",
+   "pattern": "[ipv4-addr:value = '45.5.0.1']",
+   "pattern_type": "stix",
+   "valid_from": "2026-11-21T09:49:25.000Z",
+   "valid_until": "2027-06-29T09:49:25.000Z",
+   "labels": [
+    "malicious-activity"
+   ],
+   "x_case": "neg-revoked-live"
+  },
+  {
+   "type": "indicator",
+   "spec_version": "2.1",
+   "id": "indicator--ff35aa08-3526-4486-8864-e13c3d8cabc2",
+   "created": "2026-11-21T09:49:25.000Z",
+   "modified": "2026-11-21T09:49:25.000Z",
+   "created_by_ref": "identity--b3a50a08-1330-4028-a1c6-e3364953009b",
+   "object_marking_refs": [
+    "marking-definition--34098fce-860f-48ae-8e50-ebd3cc5e41da"
+   ],
+   "name": "neg-revoked-dead",
+   "pattern": "[ipv4-addr:value = '45.5.0.1']",
+   "pattern_type": "stix",
+   "valid_from": "2026-11-21T09:49:25.000Z",
+   "valid_until": "2027-06-29T09:49:25.000Z",
+   "labels": [
+    "malicious-activity"
+   ],
+   "x_case": "neg-revoked-dead",
+   "revoked": true
+  },
+  {
+   "type": "indicator",
+   "spec_version": "2.1",
+   "id": "indicator--5c6d5aae-e275-45b3-9274-c2361f759a6a",
+   "created": "2026-11-21T09:49:25.000Z",
+   "modified": "2026-11-21T09:49:25.000Z",
+   "created_by_ref": "identity--b3a50a08-1330-4028-a1c6-e3364953009b",
+   "object_marking_refs": [
+    "marking-definition--34098fce-860f-48ae-8e50-ebd3cc5e41da"
+   ],
+   "name": "neg-versions",
+   "pattern": "[ipv4-addr:value = '45.5.0.2']",
+   "pattern_type": "stix",
+   "valid_from": "2026-11-21T09:49:25.000Z",
+   "valid_until": "2027-06-29T09:49:25.000Z",
+   "labels": [
+    "malicious-activity"
+   ],
+   "x_case": "neg-versions"
+  },
+  {
+   "type": "indicator",
+   "spec_version": "2.1",
+   "id": "indicator--5c6d5aae-e275-45b3-9274-c2361f759a6a",
+   "created": "2026-11-21T09:49:25.000Z",
+   "modified": "2026-12-01T09:49:25.000Z",
+   "created_by_ref": "identity--b3a50a08-1330-4028-a1c6-e3364953009b",
+   "object_marking_refs": [
+    "marking-definition--34098fce-860f-48ae-8e50-ebd3cc5e41da"
+   ],
+   "name": "neg-versions",
+   "pattern": "[ipv4-addr:value = '45.5.0.2']",
+   "pattern_type": "stix",
+   "valid_from": "2026-11-21T09:49:25.000Z",
+   "valid_until": "2027-06-29T09:49:25.000Z",
+   "labels": [
+    "malicious-activity"
+   ],
+   "x_case": "neg-versions",
+   "description": "Updated version of the same indicator"
+  }
+ ]
+}

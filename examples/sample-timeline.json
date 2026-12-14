@@ -1,0 +1,396 @@
+{
+ "type": "bundle",
+ "id": "bundle--4dbbe780-60e2-4245-afbb-0f1b6505740c",
+ "objects": [
+  {
+   "type": "identity",
+   "spec_version": "2.1",
+   "id": "identity--7a48d027-a507-474e-b1a5-81ca5bb7b471",
+   "created": "2026-10-12T10:23:51.000Z",
+   "modified": "2026-10-12T10:23:51.000Z",
+   "name": "LH Networks B.V.",
+   "identity_class": "organization",
+   "sectors": [
+    "technology"
+   ],
+   "contact_information": "https://lhnetworks.nl"
+  },
+  {
+   "type": "malware",
+   "spec_version": "2.1",
+   "id": "malware--96cf78a6-7173-48a9-ae8f-96c89f4cf885",
+   "created": "2026-11-11T10:23:51.000Z",
+   "modified": "2026-11-11T10:23:51.000Z",
+   "created_by_ref": "identity--7a48d027-a507-474e-b1a5-81ca5bb7b471",
+   "object_marking_refs": [
+    "marking-definition--34098fce-860f-48ae-8e50-ebd3cc5e41da"
+   ],
+   "x_case": "malware-ok",
+   "name": "m",
+   "is_family": true
+  },
+  {
+   "type": "tool",
+   "spec_version": "2.1",
+   "id": "tool--53197f9b-2385-4e75-b73c-fe0eebdabc1c",
+   "created": "2026-11-11T10:23:51.000Z",
+   "modified": "2026-11-11T10:23:51.000Z",
+   "created_by_ref": "identity--7a48d027-a507-474e-b1a5-81ca5bb7b471",
+   "object_marking_refs": [
+    "marking-definition--34098fce-860f-48ae-8e50-ebd3cc5e41da"
+   ],
+   "x_case": "tool-ok",
+   "name": "t"
+  },
+  {
+   "type": "ipv4-addr",
+   "spec_version": "2.1",
+   "id": "ipv4-addr--e33d9002-583a-5da6-b514-bba53c7f964c",
+   "value": "45.9.0.1",
+   "object_marking_refs": [
+    "marking-definition--34098fce-860f-48ae-8e50-ebd3cc5e41da"
+   ]
+  },
+  {
+   "type": "indicator",
+   "spec_version": "2.1",
+   "id": "indicator--2bdc1bd8-6413-4af1-9e4c-8370214928df",
+   "created": "2026-11-11T10:23:51.000Z",
+   "modified": "2026-11-11T10:23:51.000Z",
+   "created_by_ref": "identity--7a48d027-a507-474e-b1a5-81ca5bb7b471",
+   "object_marking_refs": [
+    "marking-definition--34098fce-860f-48ae-8e50-ebd3cc5e41da"
+   ],
+   "x_case": "indicator-ok",
+   "pattern": "[ipv4-addr:value = '45.9.0.1']",
+   "pattern_type": "stix",
+   "valid_from": "2026-11-21T10:23:51.000Z"
+  },
+  {
+   "type": "location",
+   "spec_version": "2.1",
+   "id": "location--adf3bdae-7505-4396-b890-07e95f74c7bc",
+   "created": "2026-11-11T10:23:51.000Z",
+   "modified": "2026-11-11T10:23:51.000Z",
+   "created_by_ref": "identity--7a48d027-a507-474e-b1a5-81ca5bb7b471",
+   "object_marking_refs": [
+    "marking-definition--34098fce-860f-48ae-8e50-ebd3cc5e41da"
+   ],
+   "x_case": "loc-asia-city",
+   "city": "Asia"
+  },
+  {
+   "type": "relationship",
+   "spec_version": "2.1",
+   "id": "relationship--0bbafcfa-8516-4a1f-a06a-427f8209e483",
+   "created": "2026-11-11T10:23:51.000Z",
+   "modified": "2026-11-11T10:23:51.000Z",
+   "created_by_ref": "identity--7a48d027-a507-474e-b1a5-81ca5bb7b471",
+   "object_marking_refs": [
+    "marking-definition--34098fce-860f-48ae-8e50-ebd3cc5e41da"
+   ],
+   "x_case": "rel-stop-equals-start",
+   "relationship_type": "uses",
+   "source_ref": "malware--96cf78a6-7173-48a9-ae8f-96c89f4cf885",
+   "target_ref": "tool--53197f9b-2385-4e75-b73c-fe0eebdabc1c",
+   "start_time": "2026-11-21T10:23:51.000Z",
+   "stop_time": "2026-11-21T10:23:51.000Z"
+  },
+  {
+   "type": "relationship",
+   "spec_version": "2.1",
+   "id": "relationship--7f63933f-73ce-4062-a34b-99b18e2df78b",
+   "created": "2026-11-11T10:23:51.000Z",
+   "modified": "2026-11-11T10:23:51.000Z",
+   "created_by_ref": "identity--7a48d027-a507-474e-b1a5-81ca5bb7b471",
+   "object_marking_refs": [
+    "marking-definition--34098fce-860f-48ae-8e50-ebd3cc5e41da"
+   ],
+   "x_case": "rel-stop-before-start",
+   "relationship_type": "uses",
+   "source_ref": "malware--96cf78a6-7173-48a9-ae8f-96c89f4cf885",
+   "target_ref": "tool--53197f9b-2385-4e75-b73c-fe0eebdabc1c",
+   "start_time": "2026-12-01T10:23:51.000Z",
+   "stop_time": "2026-11-21T10:23:51.000Z"
+  },
+  {
+   "type": "sighting",
+   "spec_version": "2.1",
+   "id": "sighting--f4f5814d-ada5-4212-9e56-c617843af90d",
+   "created": "2026-11-11T10:23:51.000Z",
+   "modified": "2026-11-11T10:23:51.000Z",
+   "created_by_ref": "identity--7a48d027-a507-474e-b1a5-81ca5bb7b471",
+   "object_marking_refs": [
+    "marking-definition--34098fce-860f-48ae-8e50-ebd3cc5e41da"
+   ],
+   "x_case": "sighting-last-before-first",
+   "sighting_of_ref": "indicator--2bdc1bd8-6413-4af1-9e4c-8370214928df",
+   "first_seen": "2026-12-01T10:23:51.000Z",
+   "last_seen": "2026-11-21T10:23:51.000Z"
+  },
+  {
+   "type": "campaign",
+   "spec_version": "2.1",
+   "id": "campaign--17a6b8f8-bbf5-4d51-874d-43ccc6643ec4",
+   "created": "2026-11-11T10:23:51.000Z",
+   "modified": "2026-11-11T10:23:51.000Z",
+   "created_by_ref": "identity--7a48d027-a507-474e-b1a5-81ca5bb7b471",
+   "object_marking_refs": [
+    "marking-definition--34098fce-860f-48ae-8e50-ebd3cc5e41da"
+   ],
+   "x_case": "campaign-last-before-first",
+   "name": "c",
+   "first_seen": "2026-12-01T10:23:51.000Z",
+   "last_seen": "2026-11-21T10:23:51.000Z"
+  },
+  {
+   "type": "infrastructure",
+   "spec_version": "2.1",
+   "id": "infrastructure--9d6ffbb0-f300-4672-b85e-99788cbdce65",
+   "created": "2026-11-11T10:23:51.000Z",
+   "modified": "2026-11-11T10:23:51.000Z",
+   "created_by_ref": "identity--7a48d027-a507-474e-b1a5-81ca5bb7b471",
+   "object_marking_refs": [
+    "marking-definition--34098fce-860f-48ae-8e50-ebd3cc5e41da"
+   ],
+   "x_case": "infra-last-before-first",
+   "name": "i",
+   "first_seen": "2026-12-01T10:23:51.000Z",
+   "last_seen": "2026-11-21T10:23:51.000Z"
+  },
+  {
+   "type": "intrusion-set",
+   "spec_version": "2.1",
+   "id": "intrusion-set--397ce7f5-2b3d-40c2-a5ff-9d9798db66cb",
+   "created": "2026-11-11T10:23:51.000Z",
+   "modified": "2026-11-11T10:23:51.000Z",
+   "created_by_ref": "identity--7a48d027-a507-474e-b1a5-81ca5bb7b471",
+   "object_marking_refs": [
+    "marking-definition--34098fce-860f-48ae-8e50-ebd3cc5e41da"
+   ],
+   "x_case": "intrusion-set-last-before-first",
+   "name": "is",
+   "first_seen": "2026-12-01T10:23:51.000Z",
+   "last_seen": "2026-11-21T10:23:51.000Z"
+  },
+  {
+   "type": "malware",
+   "spec_version": "2.1",
+   "id": "malware--933d31c0-4cf4-45c7-b814-13988cc9d6bd",
+   "created": "2026-11-11T10:23:51.000Z",
+   "modified": "2026-11-11T10:23:51.000Z",
+   "created_by_ref": "identity--7a48d027-a507-474e-b1a5-81ca5bb7b471",
+   "object_marking_refs": [
+    "marking-definition--34098fce-860f-48ae-8e50-ebd3cc5e41da"
+   ],
+   "x_case": "malware-last-before-first",
+   "name": "m2",
+   "is_family": false,
+   "first_seen": "2026-12-01T10:23:51.000Z",
+   "last_seen": "2026-11-21T10:23:51.000Z"
+  },
+  {
+   "type": "threat-actor",
+   "spec_version": "2.1",
+   "id": "threat-actor--c4335793-d0b8-43d5-99b2-64a7d7984095",
+   "created": "2026-11-11T10:23:51.000Z",
+   "modified": "2026-11-11T10:23:51.000Z",
+   "created_by_ref": "identity--7a48d027-a507-474e-b1a5-81ca5bb7b471",
+   "object_marking_refs": [
+    "marking-definition--34098fce-860f-48ae-8e50-ebd3cc5e41da"
+   ],
+   "x_case": "actor-last-before-first",
+   "name": "a",
+   "first_seen": "2026-12-01T10:23:51.000Z",
+   "last_seen": "2026-11-21T10:23:51.000Z"
+  },
+  {
+   "type": "indicator",
+   "spec_version": "2.1",
+   "id": "indicator--2c5c7153-9698-404a-a8ff-6ccf722e8f8e",
+   "created": "2026-11-11T10:23:51.000Z",
+   "modified": "2026-11-11T10:23:51.000Z",
+   "created_by_ref": "identity--7a48d027-a507-474e-b1a5-81ca5bb7b471",
+   "object_marking_refs": [
+    "marking-definition--34098fce-860f-48ae-8e50-ebd3cc5e41da"
+   ],
+   "x_case": "indicator-until-equals-from",
+   "pattern": "[ipv4-addr:value = '45.9.0.2']",
+   "pattern_type": "stix",
+   "valid_from": "2026-11-21T10:23:51.000Z",
+   "valid_until": "2026-11-21T10:23:51.000Z"
+  },
+  {
+   "type": "observed-data",
+   "spec_version": "2.1",
+   "id": "observed-data--087e5f93-5e2c-4250-8ff5-d53c6db5afaa",
+   "created": "2026-11-11T10:23:51.000Z",
+   "modified": "2026-11-11T10:23:51.000Z",
+   "created_by_ref": "identity--7a48d027-a507-474e-b1a5-81ca5bb7b471",
+   "object_marking_refs": [
+    "marking-definition--34098fce-860f-48ae-8e50-ebd3cc5e41da"
+   ],
+   "x_case": "observed-last-before-first",
+   "first_observed": "2026-12-01T10:23:51.000Z",
+   "last_observed": "2026-11-21T10:23:51.000Z",
+   "number_observed": 1,
+   "object_refs": [
+    "ipv4-addr--e33d9002-583a-5da6-b514-bba53c7f964c"
+   ]
+  },
+  {
+   "type": "network-traffic",
+   "spec_version": "2.1",
+   "id": "network-traffic--4dcedde0-0fa2-5652-b763-79392ee7fc76",
+   "x_case": "nt-end-before-start",
+   "object_marking_refs": [
+    "marking-definition--34098fce-860f-48ae-8e50-ebd3cc5e41da"
+   ],
+   "protocols": [
+    "tcp"
+   ],
+   "src_ref": "ipv4-addr--e33d9002-583a-5da6-b514-bba53c7f964c",
+   "start": "2026-12-01T10:23:51.000Z",
+   "end": "2026-11-21T10:23:51.000Z",
+   "is_active": false
+  },
+  {
+   "type": "network-traffic",
+   "spec_version": "2.1",
+   "id": "network-traffic--e34a3d12-9e39-5e7c-b253-21042636c094",
+   "x_case": "nt-active-with-end",
+   "object_marking_refs": [
+    "marking-definition--34098fce-860f-48ae-8e50-ebd3cc5e41da"
+   ],
+   "protocols": [
+    "tcp"
+   ],
+   "src_ref": "ipv4-addr--e33d9002-583a-5da6-b514-bba53c7f964c",
+   "start": "2026-11-21T10:23:51.000Z",
+   "end": "2026-12-01T10:23:51.000Z",
+   "is_active": true
+  },
+  {
+   "type": "location",
+   "spec_version": "2.1",
+   "id": "location--bb83e227-6925-4c06-ae96-4ca66094cac6",
+   "created": "2026-11-11T10:23:51.000Z",
+   "modified": "2026-11-11T10:23:51.000Z",
+   "created_by_ref": "identity--7a48d027-a507-474e-b1a5-81ca5bb7b471",
+   "object_marking_refs": [
+    "marking-definition--34098fce-860f-48ae-8e50-ebd3cc5e41da"
+   ],
+   "x_case": "loc-asia-name",
+   "name": "Asia",
+   "x_opencti_location_type": "Region"
+  },
+  {
+   "type": "note",
+   "spec_version": "2.1",
+   "id": "note--e9de231e-8a9f-4de1-bf81-1414a0015ed6",
+   "created": "2026-11-11T10:23:51.000Z",
+   "modified": "2026-11-11T10:23:51.000Z",
+   "created_by_ref": "identity--7a48d027-a507-474e-b1a5-81ca5bb7b471",
+   "object_marking_refs": [
+    "marking-definition--34098fce-860f-48ae-8e50-ebd3cc5e41da"
+   ],
+   "x_case": "note-on-invalid-location",
+   "content": "Seen in Asia",
+   "object_refs": [
+    "location--adf3bdae-7505-4396-b890-07e95f74c7bc"
+   ]
+  },
+  {
+   "type": "relationship",
+   "spec_version": "2.1",
+   "id": "relationship--b08a798e-3256-4b9d-aab8-f6880a012b64",
+   "created": "2026-11-11T10:23:51.000Z",
+   "modified": "2026-11-11T10:23:51.000Z",
+   "created_by_ref": "identity--7a48d027-a507-474e-b1a5-81ca5bb7b471",
+   "object_marking_refs": [
+    "marking-definition--34098fce-860f-48ae-8e50-ebd3cc5e41da"
+   ],
+   "x_case": "neg-rel-ok",
+   "relationship_type": "uses",
+   "source_ref": "malware--96cf78a6-7173-48a9-ae8f-96c89f4cf885",
+   "target_ref": "tool--53197f9b-2385-4e75-b73c-fe0eebdabc1c",
+   "start_time": "2026-11-21T10:23:51.000Z",
+   "stop_time": "2026-12-01T10:23:51.000Z"
+  },
+  {
+   "type": "sighting",
+   "spec_version": "2.1",
+   "id": "sighting--8c68ac35-2415-4df8-b1c5-a63182ea8aa6",
+   "created": "2026-11-11T10:23:51.000Z",
+   "modified": "2026-11-11T10:23:51.000Z",
+   "created_by_ref": "identity--7a48d027-a507-474e-b1a5-81ca5bb7b471",
+   "object_marking_refs": [
+    "marking-definition--34098fce-860f-48ae-8e50-ebd3cc5e41da"
+   ],
+   "x_case": "neg-sighting-equal",
+   "sighting_of_ref": "indicator--2bdc1bd8-6413-4af1-9e4c-8370214928df",
+   "first_seen": "2026-11-21T10:23:51.000Z",
+   "last_seen": "2026-11-21T10:23:51.000Z"
+  },
+  {
+   "type": "campaign",
+   "spec_version": "2.1",
+   "id": "campaign--cd5ef26c-0a8e-4a50-bd76-592663991b23",
+   "created": "2026-11-11T10:23:51.000Z",
+   "modified": "2026-11-11T10:23:51.000Z",
+   "created_by_ref": "identity--7a48d027-a507-474e-b1a5-81ca5bb7b471",
+   "object_marking_refs": [
+    "marking-definition--34098fce-860f-48ae-8e50-ebd3cc5e41da"
+   ],
+   "x_case": "neg-campaign-equal",
+   "name": "c2",
+   "first_seen": "2026-11-21T10:23:51.000Z",
+   "last_seen": "2026-11-21T10:23:51.000Z"
+  },
+  {
+   "type": "network-traffic",
+   "spec_version": "2.1",
+   "id": "network-traffic--b25f84d6-e84c-524f-8925-5182f43e4acf",
+   "x_case": "neg-nt-ok",
+   "object_marking_refs": [
+    "marking-definition--34098fce-860f-48ae-8e50-ebd3cc5e41da"
+   ],
+   "protocols": [
+    "tcp"
+   ],
+   "src_ref": "ipv4-addr--e33d9002-583a-5da6-b514-bba53c7f964c",
+   "start": "2026-11-21T10:23:51.000Z",
+   "end": "2026-11-21T10:23:51.000Z",
+   "is_active": false
+  },
+  {
+   "type": "location",
+   "spec_version": "2.1",
+   "id": "location--81b7b3b4-b53f-47b1-b171-0871863d020c",
+   "created": "2026-11-11T10:23:51.000Z",
+   "modified": "2026-11-11T10:23:51.000Z",
+   "created_by_ref": "identity--7a48d027-a507-474e-b1a5-81ca5bb7b471",
+   "object_marking_refs": [
+    "marking-definition--34098fce-860f-48ae-8e50-ebd3cc5e41da"
+   ],
+   "x_case": "neg-loc-region-ok",
+   "name": "Asia",
+   "region": "asia"
+  },
+  {
+   "type": "location",
+   "spec_version": "2.1",
+   "id": "location--9b08b50b-2a93-400b-9fa3-0575c9ec7c82",
+   "created": "2026-11-11T10:23:51.000Z",
+   "modified": "2026-11-11T10:23:51.000Z",
+   "created_by_ref": "identity--7a48d027-a507-474e-b1a5-81ca5bb7b471",
+   "object_marking_refs": [
+    "marking-definition--34098fce-860f-48ae-8e50-ebd3cc5e41da"
+   ],
+   "x_case": "neg-loc-city-ok",
+   "name": "Amsterdam",
+   "city": "Amsterdam",
+   "country": "NL"
+  }
+ ]
+}
