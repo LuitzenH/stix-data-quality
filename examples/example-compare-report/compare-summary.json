@@ -1,0 +1,315 @@
+{
+  "tool": "stix-data-quality 3.2.0",
+  "report": "compare",
+  "generated": "2026-12-15T07:44:56+00:00",
+  "names": {
+    "a": "Source 1 (synthetic)",
+    "b": "Platform (synthetic)"
+  },
+  "inputs": {
+    "a": {
+      "files": [
+        "ea.json"
+      ],
+      "objects_read": 21,
+      "unique_objects": 20,
+      "skipped_objects": 0,
+      "input_errors": []
+    },
+    "b": {
+      "files": [
+        "eb.json"
+      ],
+      "objects_read": 20,
+      "unique_objects": 20,
+      "skipped_objects": 0,
+      "input_errors": []
+    }
+  },
+  "runtime_seconds": 0.0,
+  "totals": {
+    "objects_a": 20,
+    "objects_b": 20,
+    "in_both": 15,
+    "identical": 5,
+    "different": 4,
+    "matched_on_content": 5,
+    "ambiguous": 1,
+    "only_in_a": 5,
+    "only_in_b": 4,
+    "coverage_of_a_in_b_pct": 75.0,
+    "identical_pct_of_a": 25.0,
+    "only_in_a_expired_indicators": 1,
+    "only_in_a_revoked": 1
+  },
+  "same_id_different_content": {
+    "total": 4,
+    "b_newer": 1,
+    "a_newer": 2,
+    "same_modified": 1,
+    "properties": [
+      {
+        "property": "description",
+        "objects": 2
+      },
+      {
+        "property": "confidence",
+        "objects": 1
+      },
+      {
+        "property": "labels",
+        "objects": 1
+      }
+    ]
+  },
+  "content_key_matches": {
+    "sco_value": 3,
+    "pattern": 1,
+    "type_name": 1
+  },
+  "per_type": [
+    {
+      "type": "indicator",
+      "identical": 1,
+      "different": 1,
+      "matched_on_content": 1,
+      "ambiguous": 0,
+      "only_in_a": 1,
+      "only_in_b": 0,
+      "total": 4,
+      "in_a": 4,
+      "coverage_pct": 75.0
+    },
+    {
+      "type": "malware",
+      "identical": 1,
+      "different": 2,
+      "matched_on_content": 0,
+      "ambiguous": 0,
+      "only_in_a": 1,
+      "only_in_b": 0,
+      "total": 4,
+      "in_a": 4,
+      "coverage_pct": 75.0
+    },
+    {
+      "type": "ipv4-addr",
+      "identical": 0,
+      "different": 0,
+      "matched_on_content": 1,
+      "ambiguous": 0,
+      "only_in_a": 1,
+      "only_in_b": 1,
+      "total": 3,
+      "in_a": 2,
+      "coverage_pct": 50.0
+    },
+    {
+      "type": "relationship",
+      "identical": 1,
+      "different": 0,
+      "matched_on_content": 0,
+      "ambiguous": 0,
+      "only_in_a": 1,
+      "only_in_b": 1,
+      "total": 3,
+      "in_a": 2,
+      "coverage_pct": 50.0
+    },
+    {
+      "type": "domain-name",
+      "identical": 0,
+      "different": 0,
+      "matched_on_content": 1,
+      "ambiguous": 1,
+      "only_in_a": 0,
+      "only_in_b": 0,
+      "total": 2,
+      "in_a": 2,
+      "coverage_pct": 100.0
+    },
+    {
+      "type": "tool",
+      "identical": 0,
+      "different": 1,
+      "matched_on_content": 0,
+      "ambiguous": 0,
+      "only_in_a": 0,
+      "only_in_b": 1,
+      "total": 2,
+      "in_a": 1,
+      "coverage_pct": 100.0
+    },
+    {
+      "type": "campaign",
+      "identical": 0,
+      "different": 0,
+      "matched_on_content": 0,
+      "ambiguous": 0,
+      "only_in_a": 1,
+      "only_in_b": 0,
+      "total": 1,
+      "in_a": 1,
+      "coverage_pct": 0.0
+    },
+    {
+      "type": "file",
+      "identical": 0,
+      "different": 0,
+      "matched_on_content": 1,
+      "ambiguous": 0,
+      "only_in_a": 0,
+      "only_in_b": 0,
+      "total": 1,
+      "in_a": 1,
+      "coverage_pct": 100.0
+    },
+    {
+      "type": "identity",
+      "identical": 1,
+      "different": 0,
+      "matched_on_content": 0,
+      "ambiguous": 0,
+      "only_in_a": 0,
+      "only_in_b": 0,
+      "total": 1,
+      "in_a": 1,
+      "coverage_pct": 100.0
+    },
+    {
+      "type": "intrusion-set",
+      "identical": 0,
+      "different": 0,
+      "matched_on_content": 1,
+      "ambiguous": 0,
+      "only_in_a": 0,
+      "only_in_b": 0,
+      "total": 1,
+      "in_a": 1,
+      "coverage_pct": 100.0
+    },
+    {
+      "type": "threat-actor",
+      "identical": 1,
+      "different": 0,
+      "matched_on_content": 0,
+      "ambiguous": 0,
+      "only_in_a": 0,
+      "only_in_b": 0,
+      "total": 1,
+      "in_a": 1,
+      "coverage_pct": 100.0
+    },
+    {
+      "type": "url",
+      "identical": 0,
+      "different": 0,
+      "matched_on_content": 0,
+      "ambiguous": 0,
+      "only_in_a": 0,
+      "only_in_b": 1,
+      "total": 1,
+      "in_a": 0,
+      "coverage_pct": null
+    }
+  ],
+  "quality": {
+    "a": null,
+    "b": null
+  },
+  "quality_settings_differ": [],
+  "details_file": "compare-details.csv",
+  "examples": {
+    "only_in_a": {
+      "id_a": "campaign--a6bfdfa5-d713-4baf-89a0-cfa793e83f10",
+      "id_b": null,
+      "type": "campaign",
+      "differs": null,
+      "candidates_in_b": null,
+      "match_value": null,
+      "modified_a": "2026-11-05T07:44:55.000000Z",
+      "modified_b": null
+    },
+    "same_modified": {
+      "id_a": "malware--90aceaa3-ee00-4b52-b16e-152f2c979681",
+      "id_b": "malware--90aceaa3-ee00-4b52-b16e-152f2c979681",
+      "type": "malware",
+      "differs": "description",
+      "candidates_in_b": null,
+      "match_value": null,
+      "modified_a": "2026-11-05T07:44:55.000000Z",
+      "modified_b": "2026-11-05T07:44:55.000000Z"
+    },
+    "a_newer": {
+      "id_a": "malware--789c05b9-99c9-4596-bde9-c1545c610718",
+      "id_b": "malware--789c05b9-99c9-4596-bde9-c1545c610718",
+      "type": "malware",
+      "differs": "labels",
+      "candidates_in_b": null,
+      "match_value": null,
+      "modified_a": "2026-12-10T07:44:55.000000Z",
+      "modified_b": "2026-11-05T07:44:55.000000Z"
+    },
+    "b_newer": {
+      "id_a": "indicator--36c786c9-f6be-4dd0-8e5a-48fae13d42e6",
+      "id_b": "indicator--36c786c9-f6be-4dd0-8e5a-48fae13d42e6",
+      "type": "indicator",
+      "differs": "confidence",
+      "candidates_in_b": null,
+      "match_value": null,
+      "modified_a": "2026-11-05T07:44:55.000000Z",
+      "modified_b": "2026-12-10T07:44:55.000000Z"
+    },
+    "content_sco_value": {
+      "id_a": "domain-name--2a8b0591-c4e6-4690-a0d5-80115359839a",
+      "id_b": "domain-name--a969f219-ed87-4826-8f5f-860f13f33d27",
+      "type": "domain-name",
+      "differs": null,
+      "candidates_in_b": 1,
+      "match_value": "update-check.example",
+      "modified_a": null,
+      "modified_b": null
+    },
+    "content_pattern": {
+      "id_a": "indicator--ff46ac24-4a27-459a-8bb0-ce01e0c3707a",
+      "id_b": "indicator--cca6d2b6-2ccf-4c1e-821e-4dbacf7ee58e",
+      "type": "indicator",
+      "differs": null,
+      "candidates_in_b": 1,
+      "match_value": "url:value = http://bad.example/x",
+      "modified_a": "2026-11-05T07:44:55.000000Z",
+      "modified_b": "2026-11-05T07:44:55.000000Z"
+    },
+    "content_type_name": {
+      "id_a": "intrusion-set--f55b83bd-48e6-4aca-b9f8-0a69ff5ca486",
+      "id_b": "intrusion-set--1429e644-7d38-4a37-befa-4973c2bae31e",
+      "type": "intrusion-set",
+      "differs": null,
+      "candidates_in_b": 1,
+      "match_value": "Example  Group",
+      "modified_a": "2026-11-05T07:44:55.000000Z",
+      "modified_b": "2026-11-05T07:44:55.000000Z"
+    },
+    "ambiguous": {
+      "id_a": "domain-name--0c95b356-dfdd-46a5-983b-63d106d12469",
+      "id_b": "domain-name--2899d206-625c-4fca-b43d-b02f58dc5d63",
+      "type": "domain-name",
+      "differs": null,
+      "candidates_in_b": 2,
+      "match_value": "dup.example",
+      "modified_a": null,
+      "modified_b": null
+    },
+    "only_in_b": {
+      "id_a": null,
+      "id_b": "ipv4-addr--c29b089c-392e-44a2-be60-8058a1be393c",
+      "type": "ipv4-addr",
+      "differs": null,
+      "candidates_in_b": null,
+      "match_value": null,
+      "modified_a": null,
+      "modified_b": null
+    }
+  },
+  "details_written": 24
+}

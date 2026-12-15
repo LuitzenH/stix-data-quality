@@ -186,8 +186,14 @@ def run(args):
     return 1 if t["errors"] else 0
 
 
-def main():
-    p = argparse.ArgumentParser(prog="stix-dq", description="Data quality audit for a complete STIX 2.1 dataset")
+def main(argv=None):
+    argv = sys.argv[1:] if argv is None else argv
+    if argv and argv[0] == "compare":
+        from .compare import main as compare_main
+        return compare_main(argv[1:])
+    p = argparse.ArgumentParser(
+        prog="stix-dq", description="Data quality audit for a complete STIX 2.1 dataset",
+        epilog="Compare two datasets: stix-dq compare A B (see stix-dq compare --help)")
     p.add_argument("--input", "-i", nargs="+", required=True,
                    help="Bundles/envelopes (.json or .json.gz) or directories")
     p.add_argument("--out-dir", "-o", default="stix-quality-report",
@@ -244,7 +250,7 @@ def main():
                         "only, so output does not reveal user, host or directory names)")
     p.add_argument("--debug", action="store_true",
                    help="Show a full Python traceback on errors (contains full paths)")
-    args = p.parse_args()
+    args = p.parse_args(argv)
     if args.workers < 1 or args.batch_size < 1 or args.max_issues_per_code < 0:
         p.error("--workers and --batch-size must be >= 1, --max-issues-per-code >= 0")
     if len(args.csv_delimiter) != 1:

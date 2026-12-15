@@ -1,0 +1,127 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>STIX data quality – dataset comparison</title>
+<style>
+body{font:14px/1.5 system-ui,-apple-system,Segoe UI,sans-serif;color:#1d232b;max-width:1100px;margin:32px auto;padding:0 24px}
+h1{font-size:24px;margin:0} h2{font-size:17px;margin:32px 0 8px;border-bottom:1px solid #dde2e8;padding-bottom:4px}
+h3{font-size:14px;margin:18px 0 4px}
+.meta{color:#5b6672;font-size:13px} .sub{color:#6b7682;font-size:12px}
+.warn{background:#fff6e0;border:1px solid #f2c46b;color:#6b4a00;border-radius:6px;padding:6px 12px;font-size:12px;margin:10px 0}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:20px 0}
+.kpi{border:1px solid #dde2e8;border-radius:8px;padding:12px 14px} .kpi b{display:block;font-size:22px}
+.kpi.green,.kpi.amber,.kpi.red{background:none}
+.kpi.green b,.t-green{color:#1f7a3f} .kpi.amber b,.t-amber{color:#a86400} .kpi.red b,.t-red{color:#b3261e}
+.verdict{border-left:4px solid #e39b1b;background:#fdf8ee;padding:10px 14px;border-radius:0 6px 6px 0;margin:8px 0 4px}
+.verdict.green{border-color:#2e9e57;background:#f1f8f3} .verdict.red{border-color:#d0453b;background:#fcf1f0}
+.verdict ul{margin:6px 0 0;padding-left:20px}
+table{border-collapse:collapse;width:100%;margin:6px 0} th,td{text-align:left;padding:5px 8px;border-bottom:1px solid #eef1f4;vertical-align:top}
+th{font-size:12px;color:#5b6672;font-weight:600} td.num,th.num{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums;width:80px}
+tr.tot td{font-weight:600;border-top:1px solid #c4cbd3}
+.barcell{width:40%} .barcell.half{width:22%} .bar{background:#eef1f4;border-radius:4px;height:10px;overflow:hidden}
+.bar span{display:block;height:100%} .blue{background:#257de0} .green{background:#2e9e57} .amber{background:#e39b1b} .red{background:#d0453b} .na{background:#c4cbd3}
+.stackcell{width:60%;vertical-align:middle} .stack{display:flex;height:14px;border-radius:4px;overflow:hidden;background:#eef1f4}
+.stack span{display:block;height:100%}
+.lg{display:inline-block;margin:2px 16px 2px 0;font-size:12px}
+.sw{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:24px}
+.vennwrap{display:flex;gap:28px;align-items:center;flex-wrap:wrap}
+.delta{font-weight:600} .delta.neg{color:#b3261e} .delta.pos{color:#1f7a3f}
+.layers{counter-reset:l;list-style:none;padding:0;margin:6px 0}
+.layers li{border:1px solid #dde2e8;border-radius:8px;padding:10px 14px 10px 52px;margin:8px 0;position:relative}
+.layers li:before{counter-increment:l;content:counter(l);position:absolute;left:14px;top:10px;width:26px;height:26px;border-radius:50%;background:#1d232b;color:#fff;font-weight:600;text-align:center;line-height:26px}
+.layers li b.n{float:right;font-variant-numeric:tabular-nums}
+code{font-size:12px} code.id{font-size:11px;word-break:break-all}
+.small td,.small th{font-size:12px}
+.printbtn{float:right;font:13px system-ui,sans-serif;padding:6px 12px;border:1px solid #c4cbd3;border-radius:6px;background:#fff;color:#1d232b;cursor:pointer}
+.printbtn:hover{background:#eef1f4}
+@page{size:A4;margin:14mm 12mm 16mm 12mm;@bottom-left{content:"STIX data quality – dataset comparison";font:8pt system-ui,sans-serif;color:#6b7682}@bottom-right{content:"Page " counter(page) " of " counter(pages);font:8pt system-ui,sans-serif;color:#6b7682}}
+@media print{
+  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  body{max-width:none;margin:0;padding:0;font-size:9.5pt}
+  .noprint{display:none!important}
+  h1{font-size:18pt} h2{font-size:12.5pt;margin:18px 0 6px;break-after:avoid;page-break-after:avoid}
+  tr,.kpi,.vennwrap,svg,li,.verdict{break-inside:avoid;page-break-inside:avoid}
+  thead{display:table-header-group}
+  .kpis{grid-template-columns:repeat(4,1fr)}
+  .pb{break-before:page;page-break-before:always}
+}
+</style></head><body>
+<button class="printbtn noprint" onclick="window.print()" title="Print or save as PDF (A4)">Save as PDF / print</button>
+<h1>STIX data quality – dataset comparison</h1>
+<div class="meta">2026-12-15T07:44:56+00:00 · A: <b>Source 1 (synthetic)</b> (ea.json) · B: <b>Platform (synthetic)</b>
+(eb.json) · compared on the latest version of each object · processed in 0.0 s</div>
+
+
+<h2>Executive summary</h2>
+<div class="verdict red"><b>Question: does B contain all of A?</b> Partly.<ul><li>75.0% of the objects in A are present in B; 25.0% are present unchanged.</li><li><b>5</b> objects of A are missing in B, mostly indicator (1), malware (1); of these, 1 are expired indicators and 1 are revoked, which B may filter on import.</li><li><b>4</b> objects exist in both under the same ID but with different content: B is newer for 1, A is newer for 2. <b>1</b> differ while having the same <code>modified</code>, which should not happen: a changed object needs a new <code>modified</code>.</li><li><b>6</b> objects were only found by content under another ID (1 ambiguous): B re-creates them instead of keeping A's ID, which breaks references and deduplication.</li><li>B has <b>4</b> objects that are not in A.</li></ul></div>
+<div class="kpis">
+<div class="kpi"><span class="sub">Objects in A</span><b>20</b><span class="sub">Source 1 (synthetic)</span></div>
+<div class="kpi"><span class="sub">Objects in B</span><b>20</b><span class="sub">Platform (synthetic)</span></div>
+<div class="kpi red"><span class="sub">Coverage of A in B</span><b>75.0%</b><span class="sub">15 of 20 found</span></div>
+<div class="kpi red"><span class="sub">Identical in B</span><b>25.0%</b><span class="sub">5 objects</span></div>
+<div class="kpi red"><span class="sub">Only in A (missing in B)</span><b>5</b></div>
+<div class="kpi amber"><span class="sub">Same ID, different content</span><b>4</b><span class="sub">1 with same modified</span></div>
+<div class="kpi amber"><span class="sub">Matched on content, other ID</span><b>6</b><span class="sub">1 ambiguous</span></div>
+<div class="kpi"><span class="sub">Only in B</span><b>4</b></div>
+</div>
+
+<h2>Overall overlap</h2>
+<div class="vennwrap"><svg viewBox="0 0 600 290" width="600" height="290" role="img" aria-label="Overlap between dataset A and dataset B"><circle cx="323.7" cy="145.0" r="120.0" fill="#f47230" fill-opacity=".22" stroke="#f47230" stroke-width="2"><title>B: 20 objects</title></circle><circle cx="276.3" cy="145.0" r="120.0" fill="#257de0" fill-opacity=".22" stroke="#257de0" stroke-width="2"><title>A: 20 objects</title></circle><text x="189.9" y="52.6" text-anchor="end" font-size="12" font-weight="600" fill="#257de0">A · 20</text><text x="410.1" y="52.6" font-size="12" font-weight="600" fill="#b35418">B · 20</text><text x="300.0" y="139.0" text-anchor="middle" font-size="20" font-weight="600" fill="#1d232b">15</text><text x="300.0" y="154.0" text-anchor="middle" font-size="10.5" fill="#5b6672">in both</text><line x1="44.0" y1="177.0" x2="180.0" y2="145.0" stroke="#5b6672" stroke-width="1"/><circle cx="180.0" cy="145.0" r="2.5" fill="#1d232b"/><text x="44.0" y="195.0" text-anchor="middle" font-size="15" font-weight="600" fill="#1d232b">5</text><text x="44.0" y="210.0" text-anchor="middle" font-size="10.5" fill="#5b6672">only A</text><line x1="556.0" y1="177.0" x2="420.0" y2="145.0" stroke="#5b6672" stroke-width="1"/><circle cx="420.0" cy="145.0" r="2.5" fill="#1d232b"/><text x="556.0" y="195.0" text-anchor="middle" font-size="15" font-weight="600" fill="#1d232b">4</text><text x="556.0" y="210.0" text-anchor="middle" font-size="10.5" fill="#5b6672">only B</text></svg>
+<table style="width:auto;min-width:380px"><thead><tr><th>Category</th><th class="num">Objects</th><th class="num">% of A</th></tr></thead><tbody>
+<tr><td><span class="sw" style="background:#2e9e57"></span>In both, identical</td><td class="num">5</td><td class="num">25.0%</td></tr>
+<tr><td><span class="sw" style="background:#e39b1b"></span>In both, same ID, different content</td><td class="num">4</td><td class="num">20.0%</td></tr>
+<tr><td><span class="sw" style="background:#6a4ce2"></span>In both, matched on content (other ID)</td><td class="num">6</td><td class="num">30.0%</td></tr>
+<tr><td><span class="sw" style="background:#257de0"></span>Only in A</td><td class="num">5</td><td class="num">25.0%</td></tr>
+<tr class="tot"><td>Total A</td><td class="num">20</td><td class="num">100.0%</td></tr>
+<tr><td><span class="sw" style="background:#f47230"></span>Only in B</td><td class="num">4</td><td class="num">—</td></tr>
+</tbody></table></div>
+<div class="sub">Circle areas are proportional to the number of unique objects. Each object of A is counted once.</div>
+
+<h2>Overlap per object type</h2>
+<div><span class="lg"><span class="sw" style="background:#2e9e57"></span>In both, identical</span><span class="lg"><span class="sw" style="background:#e39b1b"></span>In both, same ID, different content</span><span class="lg"><span class="sw" style="background:#6a4ce2"></span>In both, matched on content (other ID)</span><span class="lg"><span class="sw" style="background:#257de0"></span>Only in A</span><span class="lg"><span class="sw" style="background:#f47230"></span>Only in B</span></div>
+<table><thead><tr><th>Type</th><th class="num">A ∪ B</th><th>Distribution</th><th class="num">A in B</th></tr></thead>
+<tbody><tr><td>indicator</td><td class="num">4</td><td class="stackcell"><div class="stack"><span style="width:25.00%;background:#2e9e57" title="In both, identical: 1 (25.0%)"></span><span style="width:25.00%;background:#e39b1b" title="In both, same ID, different content: 1 (25.0%)"></span><span style="width:25.00%;background:#6a4ce2" title="In both, matched on content (other ID): 1 (25.0%)"></span><span style="width:25.00%;background:#257de0" title="Only in A: 1 (25.0%)"></span></div></td><td class="num"><b class="t-red">75.0%</b></td></tr><tr><td>malware</td><td class="num">4</td><td class="stackcell"><div class="stack"><span style="width:25.00%;background:#2e9e57" title="In both, identical: 1 (25.0%)"></span><span style="width:50.00%;background:#e39b1b" title="In both, same ID, different content: 2 (50.0%)"></span><span style="width:25.00%;background:#257de0" title="Only in A: 1 (25.0%)"></span></div></td><td class="num"><b class="t-red">75.0%</b></td></tr><tr><td>ipv4-addr</td><td class="num">3</td><td class="stackcell"><div class="stack"><span style="width:33.33%;background:#6a4ce2" title="In both, matched on content (other ID): 1 (33.3%)"></span><span style="width:33.33%;background:#257de0" title="Only in A: 1 (33.3%)"></span><span style="width:33.33%;background:#f47230" title="Only in B: 1 (33.3%)"></span></div></td><td class="num"><b class="t-red">50.0%</b></td></tr><tr><td>relationship</td><td class="num">3</td><td class="stackcell"><div class="stack"><span style="width:33.33%;background:#2e9e57" title="In both, identical: 1 (33.3%)"></span><span style="width:33.33%;background:#257de0" title="Only in A: 1 (33.3%)"></span><span style="width:33.33%;background:#f47230" title="Only in B: 1 (33.3%)"></span></div></td><td class="num"><b class="t-red">50.0%</b></td></tr><tr><td>domain-name</td><td class="num">2</td><td class="stackcell"><div class="stack"><span style="width:100.00%;background:#6a4ce2" title="In both, matched on content (other ID): 2 (100.0%)"></span></div></td><td class="num"><b class="t-green">100.0%</b></td></tr><tr><td>tool</td><td class="num">2</td><td class="stackcell"><div class="stack"><span style="width:50.00%;background:#e39b1b" title="In both, same ID, different content: 1 (50.0%)"></span><span style="width:50.00%;background:#f47230" title="Only in B: 1 (50.0%)"></span></div></td><td class="num"><b class="t-green">100.0%</b></td></tr><tr><td>campaign</td><td class="num">1</td><td class="stackcell"><div class="stack"><span style="width:100.00%;background:#257de0" title="Only in A: 1 (100.0%)"></span></div></td><td class="num"><b class="t-red">0.0%</b></td></tr><tr><td>file</td><td class="num">1</td><td class="stackcell"><div class="stack"><span style="width:100.00%;background:#6a4ce2" title="In both, matched on content (other ID): 1 (100.0%)"></span></div></td><td class="num"><b class="t-green">100.0%</b></td></tr><tr><td>identity</td><td class="num">1</td><td class="stackcell"><div class="stack"><span style="width:100.00%;background:#2e9e57" title="In both, identical: 1 (100.0%)"></span></div></td><td class="num"><b class="t-green">100.0%</b></td></tr><tr><td>intrusion-set</td><td class="num">1</td><td class="stackcell"><div class="stack"><span style="width:100.00%;background:#6a4ce2" title="In both, matched on content (other ID): 1 (100.0%)"></span></div></td><td class="num"><b class="t-green">100.0%</b></td></tr><tr><td>threat-actor</td><td class="num">1</td><td class="stackcell"><div class="stack"><span style="width:100.00%;background:#2e9e57" title="In both, identical: 1 (100.0%)"></span></div></td><td class="num"><b class="t-green">100.0%</b></td></tr><tr><td>url</td><td class="num">1</td><td class="stackcell"><div class="stack"><span style="width:100.00%;background:#f47230" title="Only in B: 1 (100.0%)"></span></div></td><td class="num"><b class="t-na">—</b></td></tr></tbody></table>
+<div class="sub">“A in B” = share of A's objects of that type that were found in B (any match layer). Hover a bar segment for its count.</div>
+<h3>Counts per type</h3>
+<table class="small"><thead><tr><th>Type</th><th class="num">Only in A</th><th class="num">Only in B</th>
+<th class="num">Both, identical</th><th class="num">Both, differing</th><th class="num">Both, other ID</th></tr></thead>
+<tbody><tr><td>indicator</td><td class='num'>1</td><td class='num'>0</td><td class='num'>1</td><td class='num'>1</td><td class='num'>1</td></tr><tr><td>malware</td><td class='num'>1</td><td class='num'>0</td><td class='num'>1</td><td class='num'>2</td><td class='num'>0</td></tr><tr><td>ipv4-addr</td><td class='num'>1</td><td class='num'>1</td><td class='num'>0</td><td class='num'>0</td><td class='num'>1</td></tr><tr><td>relationship</td><td class='num'>1</td><td class='num'>1</td><td class='num'>1</td><td class='num'>0</td><td class='num'>0</td></tr><tr><td>domain-name</td><td class='num'>0</td><td class='num'>0</td><td class='num'>0</td><td class='num'>0</td><td class='num'>2</td></tr><tr><td>tool</td><td class='num'>0</td><td class='num'>1</td><td class='num'>0</td><td class='num'>1</td><td class='num'>0</td></tr><tr><td>campaign</td><td class='num'>1</td><td class='num'>0</td><td class='num'>0</td><td class='num'>0</td><td class='num'>0</td></tr><tr><td>file</td><td class='num'>0</td><td class='num'>0</td><td class='num'>0</td><td class='num'>0</td><td class='num'>1</td></tr><tr><td>identity</td><td class='num'>0</td><td class='num'>0</td><td class='num'>1</td><td class='num'>0</td><td class='num'>0</td></tr><tr><td>intrusion-set</td><td class='num'>0</td><td class='num'>0</td><td class='num'>0</td><td class='num'>0</td><td class='num'>1</td></tr><tr><td>threat-actor</td><td class='num'>0</td><td class='num'>0</td><td class='num'>1</td><td class='num'>0</td><td class='num'>0</td></tr><tr><td>url</td><td class='num'>0</td><td class='num'>1</td><td class='num'>0</td><td class='num'>0</td><td class='num'>0</td></tr><tr class='tot'><td>Total</td><td class='num'>5</td><td class='num'>4</td><td class='num'>5</td><td class='num'>4</td><td class='num'>6</td></tr></tbody></table>
+
+<h2 class="pb">What differs between matched objects</h2>
+<div class="cols"><div>
+<h3>Same ID, different content (4)</h3>
+<table><thead><tr><th>Which side is newer</th><th class="num">Objects</th><th class="num">%</th><th></th></tr></thead>
+<tbody><tr><td>B newer (<code>modified</code> later in B)</td><td class='num'>1</td><td class='num'>25.0%</td><td class='barcell'><div class="bar"><span class="blue" style="width:25.0%"></span></div></td></tr><tr><td>A newer (B is behind)</td><td class='num'>2</td><td class='num'>50.0%</td><td class='barcell'><div class="bar"><span class="amber" style="width:50.0%"></span></div></td></tr><tr><td>Same <code>modified</code>, different content</td><td class='num'>1</td><td class='num'>25.0%</td><td class='barcell'><div class="bar"><span class="red" style="width:25.0%"></span></div></td></tr></tbody></table>
+<div class="sub">STIX 2.1 identifies an object version by <code>id</code> + <code>modified</code>. Two different contents for the same version mean one side changed the object without creating a new version.</div>
+</div><div>
+<h3>Properties that differ</h3>
+<table><thead><tr><th>Property</th><th class="num">Objects</th><th class="num">%</th><th></th></tr></thead><tbody><tr><td><code>description</code></td><td class='num'>2</td><td class='num'>50.0%</td><td class='barcell'><div class="bar"><span class="amber" style="width:50.0%"></span></div></td></tr><tr><td><code>confidence</code></td><td class='num'>1</td><td class='num'>25.0%</td><td class='barcell'><div class="bar"><span class="amber" style="width:25.0%"></span></div></td></tr><tr><td><code>labels</code></td><td class='num'>1</td><td class='num'>25.0%</td><td class='barcell'><div class="bar"><span class="amber" style="width:25.0%"></span></div></td></tr></tbody></table>
+<div class="sub">An object can differ in several properties. <code>modified</code> itself is not listed. Percentages are of the 4 differing objects.</div>
+</div></div>
+
+<h2>How objects were matched</h2>
+<div class="sub">Each object in A is matched to B in three layers; an object leaves at the first layer that finds a match.
+Only the latest version of each object is compared. Property order and the order of <code>labels</code> are ignored.</div>
+<ol class="layers">
+<li><b class="n">5</b><b>Same STIX ID, identical content.</b> The object is in B exactly as in A.</li>
+<li><b class="n">4</b><b>Same STIX ID, different content.</b> Same object, but a property differs: another version, enrichment, or a local edit.</li>
+<li><b class="n">6</b><b>Different ID, same content key (fallback).</b> For objects without an ID match the tool looks for the same thing under another ID:
+<table class="small" style="margin-top:6px"><thead><tr><th>Content key</th><th class="num">Matches</th><th>Meaning</th></tr></thead><tbody><tr><td>SCO value (observable value, file hash, ID-contributing properties)</td><td class='num'>3</td><td>Same observable under a different ID: at least one side does not use the deterministic UUIDv5 ID.</td></tr><tr><td>Indicator pattern (normalised)</td><td class='num'>1</td><td>Same detection logic under a new ID, e.g. a connector that re-imports instead of syncing.</td></tr><tr><td>type + name</td><td class='num'>1</td><td>Same named object under another ID; check aliases before merging.</td></tr><tr><td>Ambiguous (several candidates)</td><td class='num'>1</td><td>Counted as matched; check these by hand before merging.</td></tr></tbody></table>
+<div class="sub">1 objects in A matched more than one object in B (or shared their match with another object of A); they are counted as matched with status <code>ambiguous</code>. Relationships and sightings are matched by ID only.</div></li>
+</ol>
+<div class="sub">Not matched in any layer: <b>5</b> objects only in A, <b>4</b> only in B.</div>
+
+<h2>Quality side by side</h2>
+<div class="sub">Not available: run <code>stix-dq</code> on both datasets and pass their <code>summary.json</code> with <code>--summary-a</code> and <code>--summary-b</code>.</div>
+
+<h2>Examples per finding</h2>
+<div class="sub">One example per finding, so the report stays short however large the datasets are. Every object with its
+match status is in <code>compare-details.csv</code> (filter on <code>status</code>); all numbers are also in <code>compare-summary.json</code>.</div>
+<table class="small"><thead><tr><th>Finding</th><th class="num">Objects</th><th>Example</th><th class="num">In details file</th></tr></thead>
+<tbody><tr><td><span class='sw red'></span>Only in A (missing in B)</td><td class='num'>5</td><td><code class='id'>campaign--a6bfdfa5-d713-4baf-89a0-cfa793e83f10</code><div class='sub'>campaign; modified A 2026-11-05 07:44, B —</div></td><td class='num sub'>+ 4 more</td></tr><tr><td><span class='sw red'></span>Same ID, same modified, different content</td><td class='num'>1</td><td><code class='id'>malware--90aceaa3-ee00-4b52-b16e-152f2c979681</code><div class='sub'>malware; modified A 2026-11-05 07:44, B 2026-11-05 07:44; differs: description</div></td><td class='num sub'></td></tr><tr><td><span class='sw amber'></span>Same ID, A newer (B is behind)</td><td class='num'>2</td><td><code class='id'>malware--789c05b9-99c9-4596-bde9-c1545c610718</code><div class='sub'>malware; modified A 2026-12-10 07:44, B 2026-11-05 07:44; differs: labels</div></td><td class='num sub'>+ 1 more</td></tr><tr><td><span class='sw blue'></span>Same ID, B newer</td><td class='num'>1</td><td><code class='id'>indicator--36c786c9-f6be-4dd0-8e5a-48fae13d42e6</code><div class='sub'>indicator; modified A 2026-11-05 07:44, B 2026-12-10 07:44; differs: confidence</div></td><td class='num sub'></td></tr><tr><td><span class='sw amber'></span>Other ID, same SCO value</td><td class='num'>3</td><td><code class='id'>domain-name--2a8b0591-c4e6-4690-a0d5-80115359839a</code> <span class='sub'>→</span> <code class='id'>domain-name--a969f219-ed87-4826-8f5f-860f13f33d27</code><div class='sub'>domain-name; key: <code>update-check.example</code></div></td><td class='num sub'>+ 2 more</td></tr><tr><td><span class='sw amber'></span>Other ID, same indicator pattern</td><td class='num'>1</td><td><code class='id'>indicator--ff46ac24-4a27-459a-8bb0-ce01e0c3707a</code> <span class='sub'>→</span> <code class='id'>indicator--cca6d2b6-2ccf-4c1e-821e-4dbacf7ee58e</code><div class='sub'>indicator; modified A 2026-11-05 07:44, B 2026-11-05 07:44; key: <code>url:value = http://bad.example/x</code></div></td><td class='num sub'></td></tr><tr><td><span class='sw amber'></span>Other ID, same type + name</td><td class='num'>1</td><td><code class='id'>intrusion-set--f55b83bd-48e6-4aca-b9f8-0a69ff5ca486</code> <span class='sub'>→</span> <code class='id'>intrusion-set--1429e644-7d38-4a37-befa-4973c2bae31e</code><div class='sub'>intrusion-set; modified A 2026-11-05 07:44, B 2026-11-05 07:44; key: <code>Example  Group</code></div></td><td class='num sub'></td></tr><tr><td><span class='sw amber'></span>Ambiguous content match</td><td class='num'>1</td><td><code class='id'>domain-name--0c95b356-dfdd-46a5-983b-63d106d12469</code> <span class='sub'>→</span> <code class='id'>domain-name--2899d206-625c-4fca-b43d-b02f58dc5d63</code><div class='sub'>domain-name; key: <code>dup.example</code>; 2 candidates in B</div></td><td class='num sub'></td></tr><tr><td><span class='sw blue'></span>Only in B</td><td class='num'>4</td><td><code class='id'>ipv4-addr--c29b089c-392e-44a2-be60-8058a1be393c</code><div class='sub'>ipv4-addr</div></td><td class='num sub'>+ 3 more</td></tr></tbody></table>
+
+<h2>Sources</h2>
+<div class="sub">A (Source 1 (synthetic)): ea.json – 20 unique objects<br>
+B (Platform (synthetic)): eb.json – 20 unique objects<br>
+stix-data-quality 3.2.0</div>
+</body></html>

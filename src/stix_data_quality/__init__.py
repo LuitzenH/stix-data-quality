@@ -55,6 +55,9 @@ Output (in --out-dir):
                  urgent fixes and recommendations
   summary.json   the same figures, machine-readable
   issues.csv     all errors and warnings, one row per finding (or .jsonl)
+
+``stix-dq compare A B`` compares two datasets (see compare.py): compare.html,
+compare-summary.json and a details file with the match status of every object.
 """
 
 # The offline guard must run before any dependency is imported: importing the
@@ -62,4 +65,4 @@ Output (in --out-dir):
 # disables internet sockets and DNS first.
 from . import offline  # noqa: F401,E402  (side effect: network disabled)
 
-__version__ = "3.1.0"
+__version__ = "3.2.0"

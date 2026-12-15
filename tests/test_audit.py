@@ -483,3 +483,160 @@ def test_validator_interplay(tmp_path):
               and r["code"] == "STIX_SCHEMA"]
     assert any("country" in m for m in schema)
 
+
+
+# --------------------------------------------------------------------------
+# stix-dq compare
+# --------------------------------------------------------------------------
+
+def run_compare(tmp_path, a, b, extra=(), out_name="cmp"):
+    out = tmp_path / out_name
+    cmd = [*CLI, "compare", str(a), str(b), "-o", str(out), "-q", *extra]
+    proc = subprocess.run(cmd, capture_output=True, text=True, env=ENV)
+    assert proc.returncode in (0, 1), proc.stderr
+    summary = json.loads((out / "compare-summary.json").read_text(encoding="utf-8"))
+    return proc, summary, out
+
+
+def details(out, name="compare-details.csv"):
+    path = out / name
+    if name.endswith(".jsonl"):
+        return [json.loads(x) for x in path.read_text(encoding="utf-8").splitlines()]
+    with open(path, encoding="utf-8-sig", newline="") as f:
+        return list(csv.DictReader(f, delimiter=";"))
+
+
+@pytest.fixture(scope="module")
+def compare_pair(tmp_path_factory):
+    tmp = tmp_path_factory.mktemp("compare")
+    objs_a, objs_b, expected = gen.compare_cases()
+    a, b = tmp / "a.json", tmp / "b.json"
+    json.dump(gen.bundle(objs_a), open(a, "w"))
+    json.dump(gen.bundle(objs_b), open(b, "w"))
+    return tmp, a, b, expected
+
+
+def test_compare_status_of_every_object(compare_pair):
+    tmp, a, b, expected = compare_pair
+    proc, summary, out = run_compare(tmp, a, b)
+    assert proc.returncode == 0
+    rows = details(out)
+    by_id = {(r["id_a"] or r["id_b"]): r for r in rows}
+    for oid, (status, extra) in expected.items():
+        r = by_id[oid]
+        assert r["status"] == status, (oid, r["status"], status)
+        if status == "different":
+            newer, prop = extra
+            assert r["newer"] == newer and r["differing_properties"] == prop, r
+        if status in ("matched_on_content", "ambiguous"):
+            assert r["key_kind"] == extra and r["layer"] == "3" and r["id_b"] != oid, r
+    amb = next(r for r in rows if r["status"] == "ambiguous")
+    assert amb["candidates_in_b"] == "2" and amb["other_candidate_ids_b"].startswith("domain-name--")
+    # every unique object of A appears exactly once; B objects not matched appear as only_in_b
+    t = summary["totals"]
+    assert sum(1 for r in rows if r["id_a"]) == t["objects_a"] == 20
+    assert t["objects_b"] == 20
+    assert (t["identical"], t["different"], t["matched_on_content"], t["ambiguous"],
+            t["only_in_a"], t["only_in_b"]) == (5, 4, 5, 1, 5, 4)
+    assert t["in_both"] == 15 and t["coverage_of_a_in_b_pct"] == 75.0
+    assert t["only_in_a_expired_indicators"] == 1 and t["only_in_a_revoked"] == 1
+    d = summary["same_id_different_content"]
+    assert (d["b_newer"], d["a_newer"], d["same_modified"]) == (1, 2, 1)
+    assert summary["content_key_matches"] == {"sco_value": 3, "pattern": 1, "type_name": 1}
+    per_type = {x["type"]: x for x in summary["per_type"]}
+    assert per_type["relationship"]["identical"] == 1 and per_type["relationship"]["only_in_a"] == 1
+    assert sum(x["total"] for x in summary["per_type"]) == len(rows)
+
+
+def test_compare_html_is_offline_and_has_all_sections(compare_pair):
+    tmp, a, b, _ = compare_pair
+    _, summary, out = run_compare(tmp, a, b, extra=("--name-a", "Source <1>"))
+    page = (out / "compare.html").read_text(encoding="utf-8")
+    for part in ("Executive summary", "<svg", "Overlap per object type", "How objects were matched",
+                 "Quality side by side", "Examples per finding", "compare-details.csv"):
+        assert part in page, part
+    assert "Source &lt;1&gt;" in page and "Source <1>" not in page  # escaped
+    assert "<script" not in page and "http://" not in page.replace("http://bad.example/x", "") \
+        .replace("http://only-b.example/", "")
+    assert "https://" not in page
+    # one example per finding, not one row per object
+    assert page.count("<code class='id'>") <= 2 * len(summary["examples"])
+    assert "Not available: run" in page  # no summaries given
+
+
+def test_compare_identical_datasets_and_exit_codes(compare_pair):
+    tmp, a, b, _ = compare_pair
+    proc, summary, out = run_compare(tmp, a, a, extra=("--fail-if-missing",), out_name="same")
+    t = summary["totals"]
+    assert proc.returncode == 0
+    assert t["identical"] == t["objects_a"] == t["objects_b"] and t["coverage_of_a_in_b_pct"] == 100.0
+    assert t["only_in_a"] == t["only_in_b"] == t["different"] == t["matched_on_content"] == 0
+    proc, *_ = run_compare(tmp, a, b, extra=("--fail-if-missing",), out_name="fail")
+    assert proc.returncode == 1
+
+
+def test_compare_with_quality_summaries_and_jsonl(compare_pair):
+    tmp, a, b, _ = compare_pair
+    sa, *_ = run_audit(tmp / "ra", a, extra=("--skip-schema",))
+    sb, *_ = run_audit(tmp / "rb", b)
+    _, summary, out = run_compare(tmp, a, b, out_name="q", extra=(
+        "--summary-a", str(tmp / "ra" / "report" / "summary.json"),
+        "--summary-b", str(tmp / "rb" / "report" / "summary.json"),
+        "--details", "details.jsonl"))
+    q = summary["quality"]
+    assert q["a"]["overall_quality_pct"] == sa["overall_quality_pct"]
+    assert q["b"]["key_figures"]["errors"] == sb["totals"]["errors"]
+    # the runs differ in schema validation: that must be flagged
+    assert {"setting": "schema_validation", "a": False, "b": True} in summary["quality_settings_differ"]
+    page = (out / "compare.html").read_text(encoding="utf-8")
+    assert "not fully comparable" in page and "Overall quality score" in page
+    rows = details(out, "details.jsonl")
+    assert len(rows) == summary["details_written"] and rows[0]["status"] == "identical"
+
+
+def test_compare_output_does_not_reveal_paths(compare_pair):
+    tmp, a, b, _ = compare_pair
+    proc, summary, out = run_compare(tmp, a, b, out_name="opsec")
+    for text in (proc.stdout, proc.stderr, (out / "compare.html").read_text(encoding="utf-8"),
+                 json.dumps(summary)):
+        assert str(tmp) not in text
+    proc = subprocess.run([*CLI, "compare", str(tmp / "missing.json"), str(b), "-o",
+                           str(tmp / "x"), "-q"], capture_output=True, text=True, env=ENV)
+    assert proc.returncode != 0 and "missing.json" in proc.stderr and str(tmp) not in proc.stderr
+
+
+def test_compare_content_keys():
+    from stix_data_quality.compare import canonical, content_keys
+
+    def keys(obj):
+        return [k for _, k, _ in content_keys(obj)]
+
+    assert keys({"type": "ipv4-addr", "value": "198.51.100.7/32"}) == \
+        keys({"type": "ipv4-addr", "value": "198.51.100.7"})
+    assert keys({"type": "domain-name", "value": "A.Example."}) == \
+        keys({"type": "domain-name", "value": "a.example"})
+    assert keys({"type": "ipv4-addr", "value": "198.51.100.7"}) != \
+        keys({"type": "ipv4-addr", "value": "198.51.100.8"})
+    # one key per cryptographic file hash, so MD5-only matches MD5+SHA-256
+    f1 = keys({"type": "file", "hashes": {"MD5": "AA" * 16}})
+    f2 = keys({"type": "file", "hashes": {"MD5": "aa" * 16, "SHA-256": "bb" * 32}})
+    assert set(f1) < set(f2)
+    assert keys({"type": "file", "hashes": {"SSDEEP": "3:a:b"}, "name": "x"})  # det-ID fallback
+    ind = {"type": "indicator", "pattern_type": "stix"}
+    assert keys({**ind, "pattern": "[domain-name:value = 'X.example']"}) == \
+        keys({**ind, "pattern": "[domain-name:value='x.example']"})
+    assert keys({"type": "malware", "name": "Example  RAT"}) == keys({"type": "malware", "name": "example rat"})
+    assert keys({"type": "malware", "name": "X"}) != keys({"type": "tool", "name": "X"})
+    assert keys({"type": "relationship", "source_ref": "a", "target_ref": "b"}) == []
+    assert keys({"type": "sighting", "sighting_of_ref": "a"}) == []
+    assert keys({"type": "note", "content": "no name"}) == []
+    # label order and property order do not change the fingerprint
+    assert canonical({"id": "x", "labels": ["b", "a"]}) == canonical({"labels": ["a", "b"], "id": "x"})
+    assert canonical({"id": "x", "labels": ["a"]}) != canonical({"id": "x", "labels": ["a", "b"]})
+
+
+def test_audit_cli_unchanged_by_compare_dispatch(tmp_path):
+    proc = subprocess.run([*CLI, "--help"], capture_output=True, text=True, env=ENV)
+    assert proc.returncode == 0 and "stix-dq compare" in proc.stdout and "--input" in proc.stdout
+    proc = subprocess.run([*CLI, "compare", "--help"], capture_output=True, text=True, env=ENV)
+    assert proc.returncode == 0 and "--summary-a" in proc.stdout

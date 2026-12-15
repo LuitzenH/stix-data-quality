@@ -1,5 +1,19 @@
 # Changelog
 
+## 3.2.0 - 2026-12-15
+
+- New command `stix-dq compare A B`: does dataset B contain the objects of dataset A?
+  Matching on the latest version in three layers (same ID identical, same ID different
+  content, other ID with the same content key: SCO value / file hash / deterministic-ID
+  properties, normalised indicator pattern, type + name), with ambiguous matches counted
+  separately. Writes `compare.html` (printable, offline, one example per finding),
+  `compare-summary.json` and a details file with one row per object (CSV or JSONL).
+  `--summary-a`/`--summary-b` add the quality of both audit runs side by side and warn
+  when their settings or tool versions differ; `--fail-if-missing` for pipelines.
+- `stix-dq` without `compare` works exactly as before (verified with
+  `tools/compare_summaries.py` and identical summary.html/issues.csv on the test datasets).
+- Dimension labels of the report moved to `report.DIM_LABELS`/`DIM_EXPLAIN` (no output change).
+
 ## 3.1.0 - 2026-12-14
 
 - All OASIS validator checks run again: passing any `disabled` option to stix2-validator

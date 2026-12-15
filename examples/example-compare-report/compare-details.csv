@@ -1,0 +1,25 @@
+﻿status;layer;key_kind;type;id_a;id_b;modified_a;modified_b;newer;differing_properties;candidates_in_b;match_value;other_candidate_ids_b
+identical;1;;identity;identity--21f14930-0aa2-4bd9-89eb-a81f64a5497a;identity--21f14930-0aa2-4bd9-89eb-a81f64a5497a;2026-10-16T07:44:55.000000Z;2026-10-16T07:44:55.000000Z;;;;;
+identical;1;;indicator;indicator--f806acda-471d-490c-be27-48dca434384b;indicator--f806acda-471d-490c-be27-48dca434384b;2026-11-05T07:44:55.000000Z;2026-11-05T07:44:55.000000Z;;;;;
+identical;1;;malware;malware--c6cc5641-0c53-44bb-acb4-5e24ec063a6f;malware--c6cc5641-0c53-44bb-acb4-5e24ec063a6f;2026-11-05T07:44:55.000000Z;2026-11-05T07:44:55.000000Z;;;;;
+identical;1;;relationship;relationship--0bf3a2fc-9c03-4fbd-815d-555a4820842f;relationship--0bf3a2fc-9c03-4fbd-815d-555a4820842f;2026-11-05T07:44:55.000000Z;2026-11-05T07:44:55.000000Z;;;;;
+identical;1;;threat-actor;threat-actor--332cc21d-4664-4e57-baa2-9988ea66156b;threat-actor--332cc21d-4664-4e57-baa2-9988ea66156b;2026-11-25T07:44:55.000000Z;2026-11-25T07:44:55.000000Z;;;;;
+different;2;;indicator;indicator--36c786c9-f6be-4dd0-8e5a-48fae13d42e6;indicator--36c786c9-f6be-4dd0-8e5a-48fae13d42e6;2026-11-05T07:44:55.000000Z;2026-12-10T07:44:55.000000Z;b;confidence;;;
+different;2;;malware;malware--789c05b9-99c9-4596-bde9-c1545c610718;malware--789c05b9-99c9-4596-bde9-c1545c610718;2026-12-10T07:44:55.000000Z;2026-11-05T07:44:55.000000Z;a;labels;;;
+different;2;;malware;malware--90aceaa3-ee00-4b52-b16e-152f2c979681;malware--90aceaa3-ee00-4b52-b16e-152f2c979681;2026-11-05T07:44:55.000000Z;2026-11-05T07:44:55.000000Z;same;description;;;
+different;2;;tool;tool--21b04839-190f-4ae9-b37e-6812d39650fd;tool--21b04839-190f-4ae9-b37e-6812d39650fd;2026-11-25T07:44:55.000000Z;2026-11-05T07:44:55.000000Z;a;description;;;
+matched_on_content;3;sco_value;domain-name;domain-name--2a8b0591-c4e6-4690-a0d5-80115359839a;domain-name--a969f219-ed87-4826-8f5f-860f13f33d27;;;;;1;update-check.example;
+matched_on_content;3;sco_value;file;file--c23f9e7c-5e11-4480-a72c-7ab195332c88;file--a9c96378-49fa-4f32-bc65-593d302ac8e7;;;;;1;MD5 d41d8cd98f00b204e9800998ecf8427f;
+matched_on_content;3;pattern;indicator;indicator--ff46ac24-4a27-459a-8bb0-ce01e0c3707a;indicator--cca6d2b6-2ccf-4c1e-821e-4dbacf7ee58e;2026-11-05T07:44:55.000000Z;2026-11-05T07:44:55.000000Z;;;1;url:value = http://bad.example/x;
+matched_on_content;3;type_name;intrusion-set;intrusion-set--f55b83bd-48e6-4aca-b9f8-0a69ff5ca486;intrusion-set--1429e644-7d38-4a37-befa-4973c2bae31e;2026-11-05T07:44:55.000000Z;2026-11-05T07:44:55.000000Z;;;1;Example  Group;
+matched_on_content;3;sco_value;ipv4-addr;ipv4-addr--892fd59f-67fe-42a7-a70c-ed3f1c5e900f;ipv4-addr--80d7086c-d101-4d4d-bd39-c15ce328f481;;;;;1;198.51.100.7;
+ambiguous;3;sco_value;domain-name;domain-name--0c95b356-dfdd-46a5-983b-63d106d12469;domain-name--2899d206-625c-4fca-b43d-b02f58dc5d63;;;;;2;dup.example;domain-name--74c77184-16a4-41ae-828c-8c3069ccc411
+only_in_a;;;campaign;campaign--a6bfdfa5-d713-4baf-89a0-cfa793e83f10;;2026-11-05T07:44:55.000000Z;;;;;;
+only_in_a;;;indicator;indicator--bc2be6b1-e61c-49bb-a89c-62ef78783baa;;2026-11-05T07:44:55.000000Z;;;;;;
+only_in_a;;;ipv4-addr;ipv4-addr--7fc638da-2def-46b5-be44-439e7bf7871e;;;;;;;;
+only_in_a;;;malware;malware--ebf1f54d-e9ea-4aad-adcb-0c907b357e15;;2026-11-05T07:44:55.000000Z;;;;;;
+only_in_a;;;relationship;relationship--ccefb648-713a-465f-8e58-512601659470;;2026-11-05T07:44:55.000000Z;;;;;;
+only_in_b;;;ipv4-addr;;ipv4-addr--c29b089c-392e-44a2-be60-8058a1be393c;;;;;;;
+only_in_b;;;relationship;;relationship--2b0747d3-5987-40fe-8742-a3aeb46c71c8;;2026-11-05T07:44:55.000000Z;;;;;
+only_in_b;;;tool;;tool--fa46709a-af97-4237-9716-f14f0dadd3f9;;2026-11-05T07:44:55.000000Z;;;;;
+only_in_b;;;url;;url--0933b426-6605-4fab-a161-5a51bce7c1d3;;;;;;;

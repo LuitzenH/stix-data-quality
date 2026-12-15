@@ -15,6 +15,7 @@ It answers questions like:
 - How is the dataset split across TLP levels?
 - Are countries, regions and administrative areas valid ISO 3166 values, and is the same country written in five different ways? Are CVE and ATT&CK IDs, URLs, domains and kill chain phases well-formed? Do objects have the fields analysts expect?
 - Which values occur several times under different IDs: duplicates from one source, or confirmation by several sources? Which hashes are already covered by a multihash object, and which hash pairs conflict?
+- Does dataset B (for example a central platform) really contain dataset A (a source that feeds it)? Which objects are missing, changed or re-created under another ID? See [Comparing two datasets](#comparing-two-datasets).
 
 ![Report overview](docs/report-overview.png)
 
@@ -212,6 +213,39 @@ Deterministic SCO IDs follow STIX 2.1 section 2.9: UUIDv5 in namespace `00abedb4
 
 Indicators are compared with indicators and File SCOs with File SCOs: an indicator next to the File observable it is based on is the normal structure, not redundancy. Conflict checks use cryptographic hashes only (MD5, SHA-1, SHA-2, SHA-3), not SSDEEP or TLSH.
 
+## Comparing two datasets
+
+`stix-dq compare A B` checks whether the objects of dataset A are present in dataset B, for example whether a central platform holds everything a source delivered. A and B are bundles, envelopes or directories, like `--input`.
+
+```bash
+# optional: audit both datasets first, so the report can compare their quality
+stix-dq -i source1-export.json -o report-a/
+stix-dq -i platform-export.json -o report-b/
+
+stix-dq compare source1-export.json platform-export.json -o compare-report/ \
+    --name-a "Source 1" --name-b "Central platform" \
+    --summary-a report-a/summary.json --summary-b report-b/summary.json
+```
+
+Objects are compared on the latest version of each object, in three layers. An object of A leaves at the first layer that finds a match:
+
+| Layer | Match | Status |
+|---|---|---|
+| 1 | Same STIX ID, identical content (property order and the order of `labels` are ignored) | `identical` |
+| 2 | Same STIX ID, different content: which side is newer (`modified`), which properties differ. The same `modified` with different content is flagged, because a changed object needs a new version | `different` |
+| 3 | Other ID, same content key: SCOs on their normalised value (domain, IP, URL, e-mail, MAC), any cryptographic file hash, or the ID-contributing properties of the deterministic ID; indicators on their normalised pattern (the same rules as the overlap check); other objects on type + name (case and whitespace ignored). Relationships and sightings match by ID only | `matched_on_content`, or `ambiguous` when there is more than one candidate |
+| – | No match | `only_in_a`, `only_in_b` |
+
+| File | Content |
+|---|---|
+| `compare.html` | Report (A4 print-ready, offline): executive summary with a verdict, KPI tiles, Venn diagram with areas proportional to the counts, overlap per object type, what differs, the match layers, the quality of both runs side by side (with `--summary-a`/`--summary-b`; a warning when the runs used different settings or tool versions), and **one example per finding** so the report stays short for any dataset size. |
+| `compare-summary.json` | The same figures, machine-readable. |
+| `compare-details.csv` | One row per object with its status, layer, both IDs and `modified` values, newer side, differing properties and match key (`--details compare-details.jsonl` for JSONL). |
+
+An example made from the synthetic test pair is in `examples/example-compare-report/`.
+
+`--fail-if-missing` exits with code 1 when objects of A are missing in B (for use in a pipeline). On a 2-core machine two datasets of 100,000 objects take about 12 s when the IDs match and about 55 s when no ID matches, because then every indicator pattern has to be parsed for layer 3. Memory use stays constant: everything is kept in a temporary SQLite database (`--workdir`).
+
 ## Checks
 
 ### Structure (standard)
@@ -404,10 +438,11 @@ python3 -m pip install -e ".[test]"
 python3 -m pytest -q
 ```
 
-`tests/generate_datasets.py` creates three synthetic datasets: a basic one with structural and core quality defects, one with exactly one trigger per urgent/recommendation check, and a large one for performance testing:
+`tests/generate_datasets.py` creates synthetic datasets: a basic one with structural and core quality defects, one with exactly one trigger per urgent/recommendation check, a pair A/B with one case per `stix-dq compare` outcome, and a large one for performance testing:
 
 ```bash
 python3 tests/generate_datasets.py large /tmp/large.json.gz 200000
+python3 tests/generate_datasets.py compare /tmp/a.json /tmp/b.json
 ```
 
 The test data uses *LH Networks B.V.* as its author identity.
@@ -446,7 +481,9 @@ src/stix_data_quality/
   dataset.py       dataset-wide checks: context, markings, references, urgent fixes
   summary.py       statistics and quality dimensions (summary.json)
   report.py        HTML report and findings file
-  cli.py           command line interface (stix-dq)
+  compare.py       stix-dq compare: matching two datasets, compare-summary.json, details file
+  compare_report.py HTML report of stix-dq compare
+  cli.py           command line interface (stix-dq, stix-dq compare)
 tests/             end-to-end tests and the synthetic dataset generator
 tools/             helper scripts, e.g. compare_summaries.py
 examples/          sample datasets and an example report

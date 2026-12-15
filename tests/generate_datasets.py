@@ -3,6 +3,7 @@
 
   basic   small bundle with structural and core quality defects
   checks  bundle with exactly one trigger per urgent/recommendation check
+  compare two bundles A and B for `stix-dq compare`, one case per match outcome
   large   N mostly-valid objects for performance testing (gzip)
 
 All dates are relative to "now", so the expected results stay stable over time.
@@ -10,6 +11,7 @@ All dates are relative to "now", so the expected results stay stable over time.
 Usage:
   python3 tests/generate_datasets.py basic  out/basic.json
   python3 tests/generate_datasets.py checks out/checks.json out/warninglist.txt
+  python3 tests/generate_datasets.py compare out/a.json out/b.json
   python3 tests/generate_datasets.py large  out/large.json.gz 200000
 """
 from datetime import datetime, timedelta, timezone
@@ -600,6 +602,119 @@ def timeline_cases():
 
 
 # --------------------------------------------------------------------------
+def compare_cases():
+    """Two datasets A and B for `stix-dq compare` with one case per match outcome.
+
+    Returns (objects_a, objects_b, expected) where expected maps the id of an
+    object in A (or in B for only_in_b) to (status, extra) and holds totals.
+    """
+    import copy
+    ident = author()
+    old, mid, new = ts(-40), ts(-20), ts(-5)
+
+    def base(kind, modified=old, **kw):
+        return {"type": kind, "spec_version": "2.1", "id": sid(kind), "created": old,
+                "modified": modified, "created_by_ref": ident["id"],
+                "object_marking_refs": [TLP1_GREEN], **kw}
+
+    def sco(kind, **kw):
+        return {"type": kind, "spec_version": "2.1", "id": sid(kind), **kw}
+
+    def ind(pattern, **kw):
+        return base("indicator", pattern=pattern, pattern_type="stix", valid_from=old, **kw)
+
+    a, b, exp = [], [], {}
+
+    def both(obj_a, obj_b, status, extra=None):
+        a.append(obj_a)
+        b.append(obj_b)
+        exp[obj_a["id"]] = (status, extra)
+
+    # layer 1: identical (also with other property order and label order)
+    both(ident, copy.deepcopy(ident), "identical")
+    mal = base("malware", name="ExampleRAT", is_family=True)
+    both(mal, copy.deepcopy(mal), "identical")
+    i1 = ind("[ipv4-addr:value = '198.51.100.1']", labels=["c2", "botnet"])
+    i1_b = dict(reversed(list(copy.deepcopy(i1).items())))
+    i1_b["labels"] = ["botnet", "c2"]
+    both(i1, i1_b, "identical")
+    rel = base("relationship", relationship_type="indicates", source_ref=i1["id"],
+               target_ref=mal["id"])
+    both(rel, copy.deepcopy(rel), "identical")
+    # A holds two versions; the latest one equals B -> identical
+    v_old = base("threat-actor", name="Example Actor", threat_actor_types=["crime-syndicate"])
+    v_new = {**copy.deepcopy(v_old), "modified": mid, "aliases": ["EA"]}
+    a.append(v_old)
+    both(v_new, copy.deepcopy(v_new), "identical")
+
+    # layer 2: same id, different content
+    i2 = ind("[domain-name:value = 'c2.example']", confidence=60)
+    both(i2, {**copy.deepcopy(i2), "modified": new, "confidence": 85}, "different",
+         ("b", "confidence"))
+    m2 = base("malware", modified=new, name="ExampleLoader", is_family=True, labels=["x"])
+    both(m2, {**copy.deepcopy(m2), "modified": old, "labels": ["y"]}, "different",
+         ("a", "labels"))
+    m3 = base("malware", name="ExampleWiper", is_family=True, description="first text")
+    both(m3, {**copy.deepcopy(m3), "description": "edited text"}, "different",
+         ("same", "description"))
+    # B only has an older version of an object of A -> A newer
+    tool_old = base("tool", name="ExampleTool")
+    tool_new = {**copy.deepcopy(tool_old), "modified": mid, "description": "now described"}
+    a.append(tool_new)
+    b.append(tool_old)
+    exp[tool_new["id"]] = ("different", ("a", "description"))
+
+    # layer 3: other id, same content key
+    both(sco("ipv4-addr", value="198.51.100.7"), sco("ipv4-addr", value="198.51.100.7/32"),
+         "matched_on_content", "sco_value")
+    both(sco("domain-name", value="Update-Check.Example."),
+         sco("domain-name", value="update-check.example"), "matched_on_content", "sco_value")
+    both(sco("file", hashes={"MD5": "d41d8cd98f00b204e9800998ecf8427f"}),
+         sco("file", hashes={"MD5": "D41D8CD98F00B204E9800998ECF8427F",
+                             "SHA-256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"}),
+         "matched_on_content", "sco_value")
+    both(ind("[url:value = 'http://bad.example/x']"),
+         ind("[url:value='http://BAD.example/x']"), "matched_on_content", "pattern")
+    both(base("intrusion-set", name="Example  Group"), base("intrusion-set", name="example group"),
+         "matched_on_content", "type_name")
+    # ambiguous: two objects in B with the same value
+    amb = sco("domain-name", value="dup.example")
+    a.append(amb)
+    b.extend([sco("domain-name", value="dup.example"), sco("domain-name", value="dup.example")])
+    exp[amb["id"]] = ("ambiguous", "sco_value")
+
+    # not matched (negative cases)
+    gone = ind("[ipv4-addr:value = '198.51.100.20']", valid_until=ts(-1))
+    a.append(gone)
+    exp[gone["id"]] = ("only_in_a", "expired")
+    revoked = base("campaign", name="Old Campaign", revoked=True)
+    a.append(revoked)
+    exp[revoked["id"]] = ("only_in_a", "revoked")
+    # same source/target under another id: relationships match by id only
+    rel_b = {**copy.deepcopy(rel), "id": sid("relationship")}
+    rel_a = {**copy.deepcopy(rel), "id": sid("relationship")}
+    a.append(rel_a)
+    b.append(rel_b)
+    exp[rel_a["id"]] = ("only_in_a", None)
+    exp[rel_b["id"]] = ("only_in_b", None)
+    # same name, other type: no match
+    n_a, n_b = base("malware", name="SharedName", is_family=False), base("tool", name="SharedName")
+    a.append(n_a)
+    b.append(n_b)
+    exp[n_a["id"]] = ("only_in_a", None)
+    exp[n_b["id"]] = ("only_in_b", None)
+    # other value: no match
+    v_a, v_b = sco("ipv4-addr", value="198.51.100.8"), sco("ipv4-addr", value="198.51.100.9")
+    a.append(v_a)
+    b.append(v_b)
+    exp[v_a["id"]] = ("only_in_a", None)
+    exp[v_b["id"]] = ("only_in_b", None)
+    only_b = sco("url", value="http://only-b.example/")
+    b.append(only_b)
+    exp[only_b["id"]] = ("only_in_b", None)
+    return a, b, exp
+
+
 def large(n):
     random.seed(1)
     ids = [sid("identity") for _ in range(20)]
@@ -654,6 +769,10 @@ if __name__ == "__main__":
         json.dump(bundle(timeline_cases()[0]), open(out, "w"), indent=1)
     elif kind == "validator":
         json.dump(bundle(validator_cases()[0]), open(out, "w"), indent=1)
+    elif kind == "compare":
+        objs_a, objs_b, _ = compare_cases()
+        json.dump(bundle(objs_a), open(out, "w"), indent=1)
+        json.dump(bundle(objs_b), open(sys.argv[3], "w"), indent=1)
     elif kind == "large":
         with gzip.open(out, "wt") as f:
             json.dump(bundle(large(int(sys.argv[3]) if len(sys.argv) > 3 else 200000)), f)

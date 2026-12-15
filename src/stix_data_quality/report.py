@@ -186,23 +186,26 @@ def recommendations(s):
     return out or [("No findings that require immediate action.", 0, 0)]
 
 
-def write_html(s, path, issues_file):
-    d = s["quality_scores_pct"]
-    labels = {"structure": "Structural validity", "marking": "Marking coverage",
+DIM_LABELS = {"structure": "Structural validity", "marking": "Marking coverage",
               "author": "Known author", "references": "Referential integrity",
               "indicator_context": "Indicators with threat context",
               "uniqueness": "Uniqueness and hash consistency",
               "consistency": "Consistency", "completeness": "Completeness"}
-    explain = {
-        "structure": "Objects without schema, pattern, hash, IP or ID errors",
-        "marking": "Objects with object_marking_refs or granular_markings",
-        "author": "SDOs/SROs with created_by_ref to an identity in the dataset",
-        "references": "References (_ref/_refs) that point to an object in the dataset",
-        "indicator_context": "Active indicators linked to a threat object (directly or via their observable) or sighted",
-        "uniqueness": "Indicators and SCOs that are not a same-author duplicate and have no conflicting hash pairing",
-        "consistency": "Objects without consistency warnings (ISO codes, IDs, URLs, observable values, indicator vs observable)",
-        "completeness": "Threat objects that have the fields analysts expect (description, types, aliases, ...)",
-    }
+DIM_EXPLAIN = {
+    "structure": "Objects without schema, pattern, hash, IP or ID errors",
+    "marking": "Objects with object_marking_refs or granular_markings",
+    "author": "SDOs/SROs with created_by_ref to an identity in the dataset",
+    "references": "References (_ref/_refs) that point to an object in the dataset",
+    "indicator_context": "Active indicators linked to a threat object (directly or via their observable) or sighted",
+    "uniqueness": "Indicators and SCOs that are not a same-author duplicate and have no conflicting hash pairing",
+    "consistency": "Objects without consistency warnings (ISO codes, IDs, URLs, observable values, indicator vs observable)",
+    "completeness": "Threat objects that have the fields analysts expect (description, types, aliases, ...)",
+}
+
+
+def write_html(s, path, issues_file):
+    d = s["quality_scores_pct"]
+    labels, explain = DIM_LABELS, DIM_EXPLAIN
     t, m, a, r, i = s["totals"], s["markings"], s["authors"], s["references"], s["indicators"]
     o = s["overlap"]
 
