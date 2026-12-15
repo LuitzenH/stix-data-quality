@@ -745,3 +745,36 @@ def test_compare_checks_both_inputs_first(tmp_path):
     proc, summary, _ = run_compare(tmp_path, good, tmp_path / "emptybundle.json")
     assert "B: Warning: emptybundle.json" in proc.stderr
     assert summary["totals"]["objects_b"] == 0 and summary["totals"]["only_in_a"] == summary["totals"]["objects_a"]
+
+
+def test_missing_option_paths_give_a_clean_error(tmp_path):
+    data = tmp_path / "basic.json"
+    json.dump(gen.bundle(gen.basic()), open(data, "w"))
+
+    def run(*opts, cwd=None):
+        return subprocess.run([*CLI, "-i", str(data), "-o", str(tmp_path / "o"), "-q",
+                               "--workers", "1", *opts], capture_output=True, text=True,
+                              env=ENV, cwd=cwd)
+
+    # relative path that does not exist in the current directory
+    proc = run("--misp-warninglists", "./misp-warninglists", cwd=tmp_path)
+    assert proc.returncode == 2 and "Traceback" not in proc.stderr
+    assert "--misp-warninglists: directory not found: misp-warninglists" in proc.stderr
+    assert "relative path" in proc.stderr and str(tmp_path) not in proc.stderr
+    assert not (tmp_path / "o" / "summary.json").exists()
+    # a directory that is not a misp-warninglists checkout
+    (tmp_path / "empty-dir").mkdir()
+    proc = run("--misp-warninglists", str(tmp_path / "empty-dir"))
+    assert proc.returncode == 2 and "not a misp-warninglists checkout" in proc.stderr
+    # several problems are listed together
+    proc = run("--warninglist", "nope.txt", "--tld-list", "nope2.txt", "--workdir", "nodir",
+               cwd=tmp_path)
+    assert proc.returncode == 2 and all(x in proc.stderr for x in (
+        "--warninglist: not found: nope.txt", "--tld-list: file not found: nope2.txt",
+        "--workdir: directory not found: nodir"))
+    # the same relative path works when it exists (positive case)
+    make_misp_repo(tmp_path / "misp-warninglists")
+    proc = run("--misp-warninglists", "./misp-warninglists", cwd=tmp_path)
+    assert proc.returncode in (0, 1), proc.stderr
+    summary = json.loads((tmp_path / "o" / "summary.json").read_text(encoding="utf-8"))
+    assert summary["settings"]["warninglists"]

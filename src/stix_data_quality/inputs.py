@@ -68,7 +68,11 @@ def find_inputs(paths):
     return files
 
 
-class InputFormatError(ValueError):
+class UsageError(ValueError):
+    """A problem with the command line (input or option path): clean message, exit code 2."""
+
+
+class InputFormatError(UsageError):
     """One or more input files cannot be processed as STIX (bundle or TAXII envelope)."""
 
 

@@ -343,7 +343,7 @@ Each finding in the report comes with concrete advice on how to fix it.
 | `--show-paths` | off | Show full file paths in logs, reports and errors (default: file names only) |
 | `--debug` | off | Show a full Python traceback on errors (contains full paths) |
 
-Exit codes: `0` no errors, `1` errors found (or warnings with `--fail-on-warning`), `2` the input cannot be processed (see [Input check](#input-check)).
+Exit codes: `0` no errors, `1` errors found (or warnings with `--fail-on-warning`), `2` the input cannot be processed (see [Input check](#input-check)) or a path given with `--misp-warninglists`, `--warninglist`, `--tld-list` or `--workdir` does not exist (relative paths are taken from the directory you run `stix-dq` in).
 
 ### Input check
 

@@ -14,7 +14,7 @@ from pathlib import Path
 from .consistency import pycountry
 from .dataset import dataset_checks
 from .deps import ijson
-from .inputs import (InputFormatError, check_inputs, find_inputs, iter_batches, scrub,
+from .inputs import (InputFormatError, UsageError, check_inputs, find_inputs, iter_batches, scrub,
                      set_show_paths, show_paths, shown)
 from .report import export_issues, write_html
 from .store import Store
@@ -27,8 +27,39 @@ from .worker import _init_worker, process_batch
 # Main
 # --------------------------------------------------------------------------
 
+RELATIVE_HINT = "a relative path is taken from the directory you run stix-dq in"
+
+
+def check_option_paths(args):
+    """Fail fast, before any input is read, when a list given on the command line is missing."""
+    problems = []
+    if args.misp_warninglists:
+        repo = Path(args.misp_warninglists)
+        if not repo.is_dir():
+            problems.append(
+                f"--misp-warninglists: directory not found: {shown(repo)} ({RELATIVE_HINT}; "
+                "get it once with: git clone https://github.com/MISP/misp-warninglists)")
+        else:
+            found, _ = Warninglist.recommended_files(repo)
+            if not found:
+                problems.append(
+                    f"--misp-warninglists: {shown(repo)} is not a misp-warninglists checkout "
+                    "(no lists/<name>/list.json of the curated selection found)")
+    for path in args.warninglist:
+        if not Path(path).exists():
+            problems.append(f"--warninglist: not found: {shown(path)} ({RELATIVE_HINT})")
+    if args.tld_list and not Path(args.tld_list).is_file():
+        problems.append(f"--tld-list: file not found: {shown(args.tld_list)} ({RELATIVE_HINT})")
+    if args.workdir and not Path(args.workdir).is_dir():
+        problems.append(f"--workdir: directory not found: {shown(args.workdir)} ({RELATIVE_HINT})")
+    if problems:
+        raise UsageError("\n  ".join(["invalid option:"] + problems)
+                         if len(problems) > 1 else "invalid option: " + problems[0])
+
+
 def run(args):
     t0 = time.time()
+    check_option_paths(args)
 
     def log(msg):
         if not args.quiet:
@@ -263,7 +294,7 @@ def main(argv=None):
         return run(args)
     except KeyboardInterrupt:
         sys.exit("Interrupted")
-    except InputFormatError as exc:
+    except UsageError as exc:
         print(f"Error: {exc}", file=sys.stderr)
         return 2
     except Exception as exc:  # noqa: BLE001 - clean message instead of a traceback

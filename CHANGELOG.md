@@ -1,5 +1,14 @@
 # Changelog
 
+## 3.3.1 - 2026-12-15
+
+- A missing `--misp-warninglists` directory (or `--warninglist`, `--tld-list`, `--workdir`)
+  is now reported before any input is read, as a clean "invalid option" error with exit
+  code 2, a hint that relative paths are taken from the current directory and, for MISP,
+  the `git clone` command. A directory that is not a misp-warninglists checkout (none of
+  the curated lists found) is an error too, instead of a run without warninglists.
+  The behaviour of an existing path is unchanged (same as 3.1.0).
+
 ## 3.3.0 - 2026-12-15
 
 - Input check before processing: an input that is not a STIX 2.1 bundle or TAXII 2.1

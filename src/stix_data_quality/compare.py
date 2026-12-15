@@ -35,7 +35,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 from . import __version__
-from .inputs import (InputFormatError, check_inputs, find_inputs, iter_batches, scrub,
+from .inputs import (InputFormatError, UsageError, check_inputs, find_inputs, iter_batches, scrub,
                      set_show_paths, show_paths, shown)
 from .objects import norm_ts
 from .overlap import (CRYPTO_HASHES, SCO_ID_PROPERTIES, expected_sco_id, file_hashes,
@@ -415,6 +415,8 @@ def run(args):
     from .compare_report import write_compare_html
 
     t0 = time.time()
+    if args.workdir and not Path(args.workdir).is_dir():
+        raise UsageError(f"invalid option: --workdir: directory not found: {shown(args.workdir)}")
 
     def log(msg):
         if not args.quiet:
@@ -489,7 +491,7 @@ def main(argv=None):
         return run(args)
     except KeyboardInterrupt:
         sys.exit("Interrupted")
-    except InputFormatError as exc:
+    except UsageError as exc:
         print(f"Error: {exc}", file=sys.stderr)
         return 2
     except Exception as exc:  # noqa: BLE001 - clean message instead of a traceback

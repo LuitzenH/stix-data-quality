@@ -65,4 +65,4 @@ compare-summary.json and a details file with the match status of every object.
 # disables internet sockets and DNS first.
 from . import offline  # noqa: F401,E402  (side effect: network disabled)
 
-__version__ = "3.3.0"
+__version__ = "3.3.1"
