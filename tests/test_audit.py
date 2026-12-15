@@ -244,8 +244,10 @@ def test_output_does_not_reveal_paths(tmp_path):
     (secret / "data" / "broken.json").write_text('{"objects": [ {"type":')
     out = secret / "report"
     proc = subprocess.run([*CLI, "-i", str(secret / "data"),
-                           "-o", str(out), "--workers", "1", "--skip-schema", "--keep-db"],
+                           "-o", str(out), "--workers", "1", "--skip-schema", "--keep-db",
+                           "--allow-partial"],  # broken.json is damaged part-way
                           capture_output=True, text=True, cwd=secret, env=ENV)
+    assert proc.returncode == 2 and "broken.json" in proc.stderr
     texts = [proc.stdout, proc.stderr] + [(out / f).read_text(encoding="utf-8-sig")
                                          for f in ("summary.html", "summary.json", "issues.csv")]
     for text in texts:
@@ -778,3 +780,90 @@ def test_missing_option_paths_give_a_clean_error(tmp_path):
     assert proc.returncode in (0, 1), proc.stderr
     summary = json.loads((tmp_path / "o" / "summary.json").read_text(encoding="utf-8"))
     assert summary["settings"]["warninglists"]
+
+
+# --------------------------------------------------------------------------
+# Damage part-way through a file, concatenated bundles
+# --------------------------------------------------------------------------
+
+def split_bundles(tmp_path):
+    objs = gen.basic()
+    first = [o for o in objs if o["type"] in ("identity", "marking-definition")]
+    rest = [o for o in objs if o not in first]
+    b1, b2 = json.dumps(gen.bundle(first), indent=1), json.dumps(gen.bundle(rest), indent=1)
+    single = tmp_path / "single.json"
+    single.write_text(json.dumps(gen.bundle(objs), indent=1))
+    comma = tmp_path / "merged.json"
+    comma.write_text(b1 + "\n,\n" + b2)
+    concat = tmp_path / "concat.json"
+    concat.write_text(b1 + "\n" + b2 + "\n")
+    return single, comma, concat, b1.count("\n") + 2, len(first)
+
+
+def run_cli(*args, cwd=None):
+    return subprocess.run([*CLI, *map(str, args)], capture_output=True, text=True, env=ENV, cwd=cwd)
+
+
+def test_comma_separated_bundles_stop_with_position_and_hint(tmp_path):
+    import gzip as gz
+    _, comma, _, comma_line, _ = split_bundles(tmp_path)
+    (tmp_path / "merged.json.gz").write_bytes(gz.compress(comma.read_bytes()))
+    for name in ("merged.json", "merged.json.gz"):
+        out = tmp_path / f"o-{name}"
+        proc = run_cli("-i", tmp_path / name, "-o", out, "-q", "--workers", "1")
+        assert proc.returncode == 2, proc.stderr
+        assert f"{name}: not valid JSON: unexpected ',' at line {comma_line}, column 1" in proc.stderr
+        assert "separated by a comma" in proc.stderr and "--allow-partial" in proc.stderr
+        # OPSEC: no file content (yajl puts a snippet of the file in its message) and no paths
+        for leak in ("PAP:AMBER", "bundle--", "right here", str(tmp_path)):
+            assert leak not in proc.stderr, leak
+        assert not (out / "summary.json").exists()
+
+
+def test_whitespace_separated_bundles_are_read_completely(tmp_path):
+    single, _, concat, _, _ = split_bundles(tmp_path)
+    s1, rows1, _ = run_audit(tmp_path / "a", single)
+    s2, rows2, _ = run_audit(tmp_path / "b", concat)
+    assert s2["totals"]["unique_objects"] == s1["totals"]["unique_objects"] > 5
+    assert not [r for r in rows2 if r["code"] == "INPUT_ERROR"]
+
+
+def test_truncated_file_and_allow_partial(tmp_path):
+    single, _, _, _, _ = split_bundles(tmp_path)
+    text = single.read_text()
+    trunc = tmp_path / "download.json"
+    trunc.write_text(text[: len(text) * 2 // 3])
+    proc = run_cli("-i", trunc, "-o", tmp_path / "o", "-q", "--workers", "1")
+    assert proc.returncode == 2 and "download.json: the file ends in the middle" in proc.stderr
+    assert not (tmp_path / "o" / "summary.json").exists()
+    # --allow-partial: report with the objects read before the damage, marked incomplete
+    proc = run_cli("-i", trunc, "-o", tmp_path / "p", "-q", "--workers", "1", "--allow-partial")
+    assert proc.returncode == 2 and "INCOMPLETE" in proc.stderr
+    summary = json.loads((tmp_path / "p" / "summary.json").read_text(encoding="utf-8"))
+    assert summary["incomplete_inputs"] and summary["totals"]["unique_objects"] > 0
+    assert "INCOMPLETE:" in (tmp_path / "p" / "summary.html").read_text(encoding="utf-8")
+
+
+def test_damaged_value_is_located_exactly(tmp_path):
+    from stix_data_quality.inputs import iter_batches
+    bad = tmp_path / "bad.json"
+    bad.write_text('{"type": "bundle", "objects": [\n {"type": "x-a", "id": "x-a--1"},\n'
+                   ' {"type": "x-b", "id": "x-b--2" "name": "secret value"}\n]}')
+    issues = []
+    objects = sum(len(b) for _, b in iter_batches([bad], ["bad.json"], 500, issues))
+    msg = next(i[7] for i in issues if i[1] == "INPUT_ERROR")
+    assert objects == 1  # the object before the damage is kept
+    assert "unexpected value at line 3, column 33" in msg and "secret" not in msg
+
+
+def test_compare_stops_on_damaged_input(tmp_path):
+    single, comma, concat, _, _ = split_bundles(tmp_path)
+    proc = run_cli("compare", single, comma, "-o", tmp_path / "c", "-q")
+    assert proc.returncode == 2 and "B: Cannot (fully) process merged.json" in proc.stderr
+    assert not (tmp_path / "c" / "compare-summary.json").exists()
+    proc = run_cli("compare", single, comma, "-o", tmp_path / "c2", "-q", "--allow-partial")
+    assert proc.returncode == 2
+    assert "INCOMPLETE:" in (tmp_path / "c2" / "compare.html").read_text(encoding="utf-8")
+    # whitespace-separated bundles compare as identical to the single bundle
+    _, summary, _ = run_compare(tmp_path, single, concat, out_name="c3")
+    assert summary["totals"]["identical"] == summary["totals"]["objects_a"] == summary["totals"]["objects_b"]

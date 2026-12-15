@@ -1,5 +1,18 @@
 # Changelog
 
+## 3.4.0 - 2026-12-15
+
+- A file that is damaged part-way (truncated, a missing comma, bundles glued together with
+  a comma) no longer gives a quiet, partial result: the run stops with exit code 2 and no
+  report, naming the file and the exact line and column (and a hint for comma-separated
+  bundles). Before, the objects of the last unfinished batch were lost as well (often the
+  report showed 0 objects) and the INPUT_ERROR message contained a snippet of the file
+  content; the message now never contains file content.
+- `--allow-partial` (audit and compare) writes the report anyway with the objects read
+  before the damage; report and console are marked INCOMPLETE, exit code 2.
+- Several bundles in one file separated by whitespace or newlines (concatenated JSON) are
+  now read completely; before, only the first bundle was read.
+
 ## 3.3.1 - 2026-12-15
 
 - A missing `--misp-warninglists` directory (or `--warninglist`, `--tld-list`, `--workdir`)

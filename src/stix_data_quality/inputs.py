@@ -210,14 +210,110 @@ def inspect_header(path, file_no):
     return issues
 
 
+class CountingReader:
+    """File wrapper that counts the bytes read (for error messages)."""
+
+    def __init__(self, f):
+        self.f, self.offset = f, 0
+
+    def read(self, n=-1):
+        data = self.f.read(n)
+        self.offset += len(data)
+        return data
+
+
+RESCAN_LIMIT = 2 << 30  # locate a parse error exactly only in the first 2 GiB
+
+
+def locate_parse_error(path):
+    """Exact position of the first JSON error: (line, column, symbol, depth) or None.
+
+    The fast C parser does not report positions, so the file is read again with
+    ijson's pure-Python parser (about 15 MB/s), only when an error was found.
+    """
+    from ijson.backends import python as slow
+    depth = 0
+    try:
+        with open_input(path) as f:
+            for event, _ in slow.basic_parse(f, multiple_values=True):
+                if event in ("start_map", "start_array"):
+                    depth += 1
+                elif event in ("end_map", "end_array"):
+                    depth -= 1
+    except slow.UnexpectedSymbol as exc:
+        import ast
+        import re
+        m = re.fullmatch(r"Unexpected symbol (.*) at (\d+)", str(exc), re.S)
+        if not m:
+            return None
+        pos = int(m.group(2))
+        try:
+            symbol = str(ast.literal_eval(m.group(1)))
+        except (ValueError, SyntaxError):
+            symbol = ""
+    except Exception:  # noqa: BLE001 - incomplete content etc.: no position
+        return None
+    else:
+        return None
+    if not isinstance(pos, int):
+        return None
+    # character offset -> line and column
+    line, last_nl, seen = 1, -1, 0
+    with open_input(path) as raw:
+        import io
+        text = io.TextIOWrapper(raw, encoding="utf-8", errors="replace", newline="")
+        while seen < pos:
+            chunk = text.read(min(1 << 20, pos - seen))
+            if not chunk:
+                break
+            nl = chunk.count("\n")
+            if nl:
+                line += nl
+                last_nl = seen + chunk.rfind("\n")
+            seen += len(chunk)
+    return line, pos - last_nl, symbol, depth
+
+
+def describe_input_error(exc, path=None, reader=None):
+    """Short reason for a read/parse failure, with position but never file content."""
+    read = f" (after {reader.offset:,} bytes)" if reader else ""
+    if isinstance(exc, ijson.JSONError):
+        first = str(exc).splitlines()[0] if str(exc) else ""
+        if "premature EOF" in first or "Incomplete" in first:
+            return "the file ends in the middle of the JSON document (truncated download?)" + read
+        where = None
+        if path is not None and (reader is None or reader.offset <= RESCAN_LIMIT):
+            where = locate_parse_error(path)
+        if not where:
+            return "not valid JSON" + read
+        line, col, symbol, depth = where
+        shown_symbol = f" {symbol!r}" if symbol in tuple(",:{}[]") else ""
+        text = f"not valid JSON: unexpected{shown_symbol or ' value'} at line {line:,}, column {col:,}"
+        if symbol == "," and depth == 0:
+            text += (": several JSON documents (bundles) separated by a comma, which is not "
+                     "valid JSON; remove the comma(s) between the bundles (bundles separated "
+                     "by only whitespace or newlines are read one after the other) or give "
+                     "them as separate files")
+        return text
+    if isinstance(exc, (EOFError, OSError)):
+        return f"cannot be read: {type(exc).__name__}" + (
+            f": {scrub(exc)}" if not getattr(exc, "filename", None) else "") + read
+    return f"{type(exc).__name__}: {scrub(exc)}"
+
+
 def iter_batches(files, labels, batch_size, file_issues):
+    """Yield (file_no, [(pos, obj)]). Several whitespace-separated bundles in one file
+    (concatenated JSON) are read one after the other. A file that is damaged part-way
+    keeps the objects read before the damage and gets an INPUT_ERROR."""
     for file_no, path in enumerate(files):
+        batch = []
+        reader = None
         try:
             file_issues.extend(inspect_header(path, file_no))
-            batch = []
             with open_input(path) as f:
-                for pos, obj in enumerate(ijson.items(f, "objects.item", use_float=True),
-                                          start=1):
+                reader = CountingReader(f)
+                items = ijson.items(reader, "objects.item", use_float=True, multiple_values=True)
+                for pos, obj in enumerate(items, start=1):
                     batch.append((pos, obj))
                     if len(batch) >= batch_size:
                         yield file_no, batch
@@ -225,6 +321,8 @@ def iter_batches(files, labels, batch_size, file_issues):
             if batch:
                 yield file_no, batch
         except Exception as exc:  # noqa: BLE001 - keep going with the other files
+            if batch:
+                yield file_no, batch
             file_issues.append(("error", "INPUT_ERROR", None, None, file_no, 0, "input",
                                 f"Cannot (fully) process {labels[file_no]}: "
-                                f"{type(exc).__name__}: {scrub(exc)}"))
+                                f"{describe_input_error(exc, path, reader)}"))

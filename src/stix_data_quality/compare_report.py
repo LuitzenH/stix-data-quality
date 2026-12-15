@@ -386,7 +386,8 @@ def write_compare_html(s, path):
                       for k, v in ck.items())
     l3_rows += (f"<tr><td>Ambiguous (several candidates)</td><td class='num'>{n(t['ambiguous'])}</td>"
                 "<td>Counted as matched; check these by hand before merging.</td></tr>")
-    errors = [f"{side.upper()}: {esc(m)}" for side in ("a", "b") for m in inputs[side]["input_errors"]]
+    errors = [f"<b>INCOMPLETE:</b> {side.upper()}: {esc(m)}" for side in ("a", "b")
+              for m in inputs[side]["input_errors"]]
     skipped = [f"{side.upper()}: {inputs[side]['skipped_objects']:,} objects without id/type skipped"
                for side in ("a", "b") if inputs[side]["skipped_objects"]]
     warn = ("".join(f'<div class="warn">{x}</div>' for x in errors + skipped))

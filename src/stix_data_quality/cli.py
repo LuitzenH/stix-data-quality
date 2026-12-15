@@ -173,10 +173,18 @@ def run(args):
                 while pending:
                     st.store(pending.popleft().result())
         st.add_issues(file_issues)
+        damaged = [x[7] for x in file_issues if x[1] == "INPUT_ERROR"]
+        if damaged and not args.allow_partial:
+            raise InputFormatError(
+                "damaged input, the results would be incomplete, so no report was written:\n  "
+                + "\n  ".join(damaged)
+                + "\nFix the file(s), or use --allow-partial to write the report anyway.")
         log(f"Streaming done: {st.stats['objects']:,} objects. Dataset checks...")
 
         dataset_checks(st, args, log)
         summary = build_summary(st, args, labels, time.time() - t0)
+        if damaged:
+            summary["incomplete_inputs"] = damaged
         log("Writing reports...")
         written = export_issues(st, issues_path, labels, args.max_issues_per_code,
                                 args.csv_delimiter)
@@ -215,6 +223,11 @@ def run(args):
     if args.keep_db:
         print(f"SQLite:   {where / db_path.name}")
 
+    if summary.get("incomplete_inputs"):
+        print("\nWARNING: the results are INCOMPLETE, these inputs are damaged:", file=sys.stderr)
+        for msg in summary["incomplete_inputs"]:
+            print(f"  {msg}", file=sys.stderr)
+        return 2
     if args.fail_on_warning and t["warnings"]:
         return 1
     return 1 if t["errors"] else 0
@@ -274,6 +287,9 @@ def main(argv=None):
                    help="Directory for the temporary SQLite database (pick a disk with space)")
     p.add_argument("--keep-db", action="store_true",
                    help="Keep audit.sqlite in --out-dir for your own SQL queries")
+    p.add_argument("--allow-partial", action="store_true",
+                   help="Write the report even when an input is damaged part-way (the objects "
+                        "before the damage are used; the report is marked incomplete, exit code 2)")
     p.add_argument("--fail-on-warning", action="store_true",
                    help="Exit code 1 on warnings")
     p.add_argument("--progress-every", type=int, default=50000,

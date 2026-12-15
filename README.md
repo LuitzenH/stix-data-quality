@@ -337,6 +337,7 @@ Each finding in the report comes with concrete advice on how to fix it.
 | `--max-issues-per-code` | `0` (all) | Limit rows per code in the findings file; totals stay complete |
 | `--workdir` | system temp | Location of the temporary SQLite database |
 | `--keep-db` | off | Keep `audit.sqlite` in the output directory |
+| `--allow-partial` | off | Write the report even when an input is damaged part-way (marked incomplete, exit code 2) |
 | `--fail-on-warning` | off | Exit code 1 when there are warnings |
 | `--progress-every` | `50000` | Progress log interval (0 = off) |
 | `-q`, `--quiet` | off | No progress messages |
@@ -359,7 +360,15 @@ Recognised problems: empty file, not valid JSON (also inside `.json.gz`), damage
 
 - A bundle or envelope **without objects** is valid STIX, so it is a warning and the run goes on with the other files. When every input is empty there is nothing to audit, which is an error (exit code `2`). `stix-dq compare` accepts an empty dataset (warning), so that everything of the other side shows as missing.
 - Files found while **searching a directory** that are not STIX (a manifest, an earlier `summary.json`) are skipped with a warning; the run stops only when no usable file is left.
-- Damage further into a file (for example a truncated download) is not seen by this quick check; the full run reports it as `INPUT_ERROR`.
+- **Damage further into a file** (a truncated download, a missing comma, two bundles glued together with a comma) is found while the file is read. The run then stops with exit code `2` and **writes no report**, because the figures would silently miss everything after the damage. The message gives the file name and the exact line and column (the file is read once more with a slower parser to find it, only in that case and only for the first 2 GiB), never file content:
+
+  ```
+  Error: damaged input, the results would be incomplete, so no report was written:
+    Cannot (fully) process merged.json: not valid JSON: unexpected ',' at line 58,964, column 4: several JSON documents (bundles) separated by a comma, ...
+  ```
+
+  `--allow-partial` writes the report anyway, using the objects before the damage; the report and the console say **INCOMPLETE** and the exit code is still `2`.
+- **Several bundles in one file:** bundles separated only by whitespace or newlines (concatenated JSON, one bundle per line) are read one after the other. Bundles separated by commas are not valid JSON (`jq` stops there too); remove the commas, or give the bundles as separate files (`-i a.json b.json`).
 
 ## Working with the OASIS validator
 

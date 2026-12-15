@@ -314,6 +314,9 @@ def write_html(s, path, issues_file):
         "none": "Contextless – nothing",
     }
 
+    incomplete = "".join(
+        '<div class="incomplete"><b>INCOMPLETE:</b> ' + html.escape(x) + "</div>"
+        for x in s.get("incomplete_inputs", []))
     doc = f"""<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
 <title>STIX data quality – summary</title>
 <style>
@@ -334,6 +337,7 @@ code{{font-size:12px}} code.id{{font-size:11px;word-break:break-all}}
 .donutwrap{{display:flex;gap:32px;align-items:center;flex-wrap:wrap;margin:8px 0}} .donutwrap svg path:hover,.donutwrap svg circle:hover{{opacity:.8}}
 .printbtn{{float:right;font:13px system-ui,sans-serif;padding:6px 12px;border:1px solid #c4cbd3;border-radius:6px;background:#fff;color:#1d232b;cursor:pointer}}
 .printbtn:hover{{background:#eef1f4}}
+.incomplete{{background:#fcf1f0;border:1px solid #d0453b;color:#b3261e;border-radius:6px;padding:8px 12px;margin:12px 0}}
 @page{{size:A4;margin:14mm 12mm 16mm 12mm;@bottom-left{{content:"STIX data quality – management summary";font:8pt system-ui,sans-serif;color:#6b7682}}@bottom-right{{content:"Page " counter(page) " of " counter(pages);font:8pt system-ui,sans-serif;color:#6b7682}}}}
 @media print{{
   *{{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
@@ -355,7 +359,7 @@ table.legend{{width:auto;min-width:360px}} .sw{{display:inline-block;width:12px;
 processed in {s['runtime_seconds']} s ({_n(s['objects_per_second'] or 0)} objects/s) ·
 schema validation {'on' if s['settings']['schema_validation'] else 'off'}</div>
 
-<div class="kpis">
+{incomplete}<div class="kpis">
 <div class="kpi {_rag(overall)}"><span class="sub">Overall quality score</span><b>{'—' if overall is None else f'{overall:.1f}%'}</b></div>
 <div class="kpi"><span class="sub">Unique objects</span><b>{_n(t['unique_objects'])}</b><span class="sub">{_n(t['objects_incl_versions'])} incl. versions</span></div>
 <div class="kpi"><span class="sub">Errors</span><b>{_n(t['errors'])}</b></div>

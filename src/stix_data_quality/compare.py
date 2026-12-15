@@ -433,6 +433,12 @@ def run(args):
         side_info = {}
         for side, inputs in checked.items():
             side_info[side] = load_side(db, side, inputs, args.batch_size, log)
+        damaged = [f"{side.upper()}: {m}" for side in SIDES for m in side_info[side]["input_errors"]]
+        if damaged and not args.allow_partial:
+            raise InputFormatError(
+                "damaged input, the comparison would be incomplete, so no report was written:\n  "
+                + "\n  ".join(damaged)
+                + "\nFix the file(s), or use --allow-partial to write the report anyway.")
         match(db, log)
         summary = build_summary(db, args, side_info, time.time() - t0)
         details = out_dir / args.details
@@ -453,6 +459,11 @@ def run(args):
     print(f"\nReport:   {where / 'compare.html'}")
     print(f"Figures:  {where / 'compare-summary.json'}")
     print(f"Details:  {where / details.name} ({summary['details_written']:,} rows)")
+    if damaged:
+        print("\nWARNING: the comparison is INCOMPLETE, these inputs are damaged:", file=sys.stderr)
+        for msg in damaged:
+            print(f"  {msg}", file=sys.stderr)
+        return 2
     return 1 if args.fail_if_missing and t["only_in_a"] else 0
 
 
@@ -475,6 +486,9 @@ def main(argv=None):
     p.add_argument("--csv-delimiter", default=";", help="CSV delimiter (default ';')")
     p.add_argument("--batch-size", type=int, default=2000, help="Objects per database batch")
     p.add_argument("--workdir", default=None, help="Directory for the temporary SQLite database")
+    p.add_argument("--allow-partial", action="store_true",
+                   help="Write the report even when an input is damaged part-way (marked "
+                        "incomplete, exit code 2)")
     p.add_argument("--fail-if-missing", action="store_true",
                    help="Exit code 1 when objects of A are missing in B")
     p.add_argument("--quiet", "-q", action="store_true", help="No progress messages")
