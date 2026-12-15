@@ -12,6 +12,9 @@
   when their settings or tool versions differ; `--fail-if-missing` for pipelines.
 - `stix-dq` without `compare` works exactly as before (verified with
   `tools/compare_summaries.py` and identical summary.html/issues.csv on the test datasets).
+- Packaging: `license` is now the SPDX expression `BSD-3-Clause` (with `license-files`)
+  and the deprecated license classifier is removed, so `pip install .` no longer shows
+  setuptools deprecation warnings; requires setuptools >= 77 to build.
 - Dimension labels of the report moved to `report.DIM_LABELS`/`DIM_EXPLAIN` (no output change).
 
 ## 3.1.0 - 2026-12-14

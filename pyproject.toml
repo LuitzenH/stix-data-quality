@@ -1,5 +1,5 @@
 [build-system]
-requires = ["setuptools>=64"]
+requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 
 [project]
@@ -7,7 +7,8 @@ name = "stix-data-quality"
 dynamic = ["version"]
 description = "Data quality audit for complete STIX 2.1 datasets: structure, markings, context, references, duplicates and consistency, with an HTML report."
 readme = "README.md"
-license = { file = "LICENSE" }
+license = "BSD-3-Clause"
+license-files = ["LICENSE"]
 authors = [{ name = "LH Networks B.V." }]
 requires-python = ">=3.10"
 keywords = ["stix", "stix2", "cti", "threat-intelligence", "data-quality", "taxii", "opencti", "misp"]
@@ -15,7 +16,6 @@ classifiers = [
     "Development Status :: 4 - Beta",
     "Environment :: Console",
     "Intended Audience :: Information Technology",
-    "License :: OSI Approved :: BSD License",
     "Operating System :: OS Independent",
     "Programming Language :: Python :: 3",
     "Topic :: Security",
