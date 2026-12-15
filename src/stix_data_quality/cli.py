@@ -14,7 +14,8 @@ from pathlib import Path
 from .consistency import pycountry
 from .dataset import dataset_checks
 from .deps import ijson
-from .inputs import find_inputs, iter_batches, scrub, set_show_paths, show_paths, shown
+from .inputs import (InputFormatError, check_inputs, find_inputs, iter_batches, scrub,
+                     set_show_paths, show_paths, shown)
 from .report import export_issues, write_html
 from .store import Store
 from .summary import build_summary
@@ -35,7 +36,9 @@ def run(args):
 
     inputs = find_inputs(args.input)
     if not inputs:
-        sys.exit("No .json/.json.gz files found")
+        raise InputFormatError("no .json/.json.gz files found in the input")
+    inputs = check_inputs(inputs, args.input,
+                          warn=lambda msg: print(msg, file=sys.stderr, flush=True))
     files = [f for f, _ in inputs]
     labels = [label for _, label in inputs]
     out_dir = Path(args.out_dir)
@@ -260,6 +263,9 @@ def main(argv=None):
         return run(args)
     except KeyboardInterrupt:
         sys.exit("Interrupted")
+    except InputFormatError as exc:
+        print(f"Error: {exc}", file=sys.stderr)
+        return 2
     except Exception as exc:  # noqa: BLE001 - clean message instead of a traceback
         if args.debug:
             raise

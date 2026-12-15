@@ -244,7 +244,7 @@ Objects are compared on the latest version of each object, in three layers. An o
 
 An example made from the synthetic test pair is in `examples/example-compare-report/`.
 
-`--fail-if-missing` exits with code 1 when objects of A are missing in B (for use in a pipeline). On a 2-core machine two datasets of 100,000 objects take about 12 s when the IDs match and about 55 s when no ID matches, because then every indicator pattern has to be parsed for layer 3. Memory use stays constant: everything is kept in a temporary SQLite database (`--workdir`).
+`--fail-if-missing` exits with code 1 when objects of A are missing in B (for use in a pipeline). Both datasets get the [input check](#input-check) before either is read; a bad file exits with code `2`. On a 2-core machine two datasets of 100,000 objects take about 12 s when the IDs match and about 55 s when no ID matches, because then every indicator pattern has to be parsed for layer 3. Memory use stays constant: everything is kept in a temporary SQLite database (`--workdir`).
 
 ## Checks
 
@@ -343,7 +343,23 @@ Each finding in the report comes with concrete advice on how to fix it.
 | `--show-paths` | off | Show full file paths in logs, reports and errors (default: file names only) |
 | `--debug` | off | Show a full Python traceback on errors (contains full paths) |
 
-Exit codes: `0` no errors, `1` errors found (or warnings with `--fail-on-warning`).
+Exit codes: `0` no errors, `1` errors found (or warnings with `--fail-on-warning`), `2` the input cannot be processed (see [Input check](#input-check)).
+
+### Input check
+
+Before anything is processed, every input file gets a quick format check that reads only up to its first object, so it costs the same for a small file and a 10 GB export. A file named on the command line that is not a STIX 2.1 bundle or TAXII 2.1 envelope stops the run with exit code `2` and one line per file, for example:
+
+```
+Error: incorrect file format, expected a STIX 2.1 bundle or TAXII 2.1 envelope (.json or .json.gz):
+  export.json: not valid JSON
+  objects.json: a JSON array, not a STIX bundle or TAXII envelope (expected an object with an 'objects' array)
+```
+
+Recognised problems: empty file, not valid JSON (also inside `.json.gz`), damaged gzip, a JSON array or single value, a single STIX object instead of a bundle, JSON without an `objects` list, and an `objects` list without STIX objects. Only file names are shown, never paths or file content.
+
+- A bundle or envelope **without objects** is valid STIX, so it is a warning and the run goes on with the other files. When every input is empty there is nothing to audit, which is an error (exit code `2`). `stix-dq compare` accepts an empty dataset (warning), so that everything of the other side shows as missing.
+- Files found while **searching a directory** that are not STIX (a manifest, an earlier `summary.json`) are skipped with a warning; the run stops only when no usable file is left.
+- Damage further into a file (for example a truncated download) is not seen by this quick check; the full run reports it as `INPUT_ERROR`.
 
 ## Working with the OASIS validator
 

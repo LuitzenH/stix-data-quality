@@ -35,7 +35,8 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 from . import __version__
-from .inputs import find_inputs, iter_batches, scrub, set_show_paths, show_paths, shown
+from .inputs import (InputFormatError, check_inputs, find_inputs, iter_batches, scrub,
+                     set_show_paths, show_paths, shown)
 from .objects import norm_ts
 from .overlap import (CRYPTO_HASHES, SCO_ID_PROPERTIES, expected_sco_id, file_hashes,
                       indicator_value_key, normalise_value)
@@ -118,11 +119,22 @@ CREATE TABLE status (id_a TEXT, id_b TEXT, status TEXT, layer INTEGER, key_kind 
 """
 
 
-def load_side(db, side, path, batch_size, log):
-    """Stream one dataset into SQLite, keeping the latest version of each object."""
+def checked_inputs(side, path):
+    """Inputs of one side that pass the format pre-check (InputFormatError otherwise)."""
     inputs = find_inputs([path])
     if not inputs:
-        raise FileNotFoundError(f"No .json/.json.gz files found: {shown(path)}")
+        raise InputFormatError(f"{side.upper()}: no .json/.json.gz files found in {shown(path)}")
+    try:
+        inputs = check_inputs(inputs, [path], allow_empty=True,
+                              warn=lambda msg: print(f"{side.upper()}: {msg}", file=sys.stderr,
+                                                     flush=True))
+    except InputFormatError as exc:
+        raise InputFormatError(f"dataset {side.upper()}: {exc}") from None
+    return inputs
+
+
+def load_side(db, side, inputs, batch_size, log):
+    """Stream one dataset into SQLite, keeping the latest version of each object."""
     files = [f for f, _ in inputs]
     labels = [label for _, label in inputs]
     file_issues, stats = [], {"objects": 0, "skipped": 0}
@@ -408,14 +420,17 @@ def run(args):
         if not args.quiet:
             print(f"[{time.time() - t0:7.1f}s] {msg}", file=sys.stderr, flush=True)
 
+    # check both inputs before reading either, so a bad B does not waste a long load of A
+    checked = {side: checked_inputs(side, path)
+               for side, path in zip(SIDES, (args.dataset_a, args.dataset_b))}
     out_dir = Path(args.out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(prefix="stix-compare-", dir=args.workdir) as tmp:
         db = sqlite3.connect(Path(tmp) / "compare.sqlite")
         db.executescript("PRAGMA journal_mode=OFF; PRAGMA synchronous=OFF;" + SCHEMA)
         side_info = {}
-        for side, path in zip(SIDES, (args.dataset_a, args.dataset_b)):
-            side_info[side] = load_side(db, side, path, args.batch_size, log)
+        for side, inputs in checked.items():
+            side_info[side] = load_side(db, side, inputs, args.batch_size, log)
         match(db, log)
         summary = build_summary(db, args, side_info, time.time() - t0)
         details = out_dir / args.details
@@ -474,6 +489,9 @@ def main(argv=None):
         return run(args)
     except KeyboardInterrupt:
         sys.exit("Interrupted")
+    except InputFormatError as exc:
+        print(f"Error: {exc}", file=sys.stderr)
+        return 2
     except Exception as exc:  # noqa: BLE001 - clean message instead of a traceback
         if args.debug:
             raise

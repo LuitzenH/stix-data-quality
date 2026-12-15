@@ -1,5 +1,16 @@
 # Changelog
 
+## 3.3.0 - 2026-12-15
+
+- Input check before processing: an input that is not a STIX 2.1 bundle or TAXII 2.1
+  envelope (empty file, not JSON, damaged gzip, JSON array, single STIX object, no
+  `objects` list, no STIX objects in it) now stops `stix-dq` and `stix-dq compare` with
+  "incorrect file format", the reason per file and exit code 2, instead of a report with
+  0 objects. The check is streaming (reads up to the first object) and shows file names
+  only. An empty bundle/envelope is a warning; only empty inputs is an error for the audit
+  (compare accepts an empty side). Non-STIX JSON files found in a directory are skipped
+  with a warning.
+
 ## 3.2.0 - 2026-12-15
 
 - New command `stix-dq compare A B`: does dataset B contain the objects of dataset A?

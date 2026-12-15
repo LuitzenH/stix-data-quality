@@ -68,6 +68,116 @@ def find_inputs(paths):
     return files
 
 
+class InputFormatError(ValueError):
+    """One or more input files cannot be processed as STIX (bundle or TAXII envelope)."""
+
+
+def check_input_format(path):
+    """Quick, streaming pre-check of one input file.
+
+    Reads only up to the first object, so it costs the same for 1 KB and 10 GB.
+    Returns (error, warning): error is a short reason when the file cannot be
+    processed as a STIX 2.1 bundle or TAXII 2.1 envelope, warning is set for a
+    valid container without objects. Messages never contain file content or paths.
+    """
+    try:
+        with open(path, "rb") as f:
+            magic = f.read(2)
+        if not magic:
+            return "the file is empty", None
+        is_gz = magic == b"\x1f\x8b"
+        with open_input(path) as f:
+            try:
+                first = f.read(1)
+            except (OSError, EOFError):
+                return "not a valid gzip file", None
+            if not first:
+                return "the file is empty" + (" (after gunzip)" if is_gz else ""), None
+        with open_input(path) as f:
+            keys, top = {}, None
+            events = ijson.parse(f)
+            for prefix, event, value in events:
+                if top is None:
+                    top = event
+                    if event == "start_array":
+                        return ("a JSON array, not a STIX bundle or TAXII envelope (expected an "
+                                "object with an 'objects' array)"), None
+                    if event != "start_map":
+                        return "a single JSON value, not a STIX bundle or TAXII envelope", None
+                    continue
+                if prefix == "" and event == "map_key":
+                    keys[value] = True
+                elif prefix in ("type", "id") and event in ("string", "null", "number"):
+                    keys[prefix] = value
+                elif prefix == "objects":
+                    if event != "start_array":
+                        return "'objects' is not a list", None
+                    prefix2, event2, _ = next(events, ("", None, None))
+                    if event2 == "end_array":
+                        return None, "the file contains no objects (empty 'objects' list)"
+                    if event2 != "start_map":
+                        return "'objects' does not contain JSON objects", None
+                    has_type = False
+                    for prefix2, event2, value2 in events:
+                        if prefix2 == "objects.item" and event2 == "map_key" and value2 == "type":
+                            has_type = True
+                            break
+                        if prefix2 == "objects.item" and event2 == "end_map":
+                            break
+                    if not has_type:
+                        return "the first entry of 'objects' has no 'type': not STIX objects", None
+                    return None, None
+                elif prefix == "" and event == "end_map":
+                    break
+            if keys.get("type") == "bundle" or "more" in keys or "next" in keys:
+                return None, "the file contains no objects (no 'objects' list)"
+            if isinstance(keys.get("type"), str) and "objects" not in keys:
+                return ("a single STIX object, not a bundle (wrap it in a bundle: "
+                        "{\"type\": \"bundle\", \"id\": ..., \"objects\": [...]})"), None
+            return ("JSON, but not a STIX bundle or TAXII envelope (no 'objects' list)"), None
+    except ijson.JSONError:
+        return "not valid JSON", None
+    except (OSError, EOFError, UnicodeDecodeError):
+        return "not valid JSON (or a damaged gzip file)", None
+
+
+def check_inputs(inputs, given, warn=None, allow_empty=False):
+    """Pre-check all inputs and return the usable ones.
+
+    inputs: [(path, label)] from find_inputs; given: the paths as given on the
+    command line. A file named explicitly that cannot be processed is an error
+    (InputFormatError, listing every such file). A file found while searching a
+    directory is skipped with a warning, so a stray JSON file (a manifest, an
+    earlier summary.json) does not stop the run. An empty bundle/envelope is a
+    warning. No usable file, or only empty ones, is an error unless allow_empty
+    (compare accepts an empty side).
+    """
+    explicit = {Path(p).resolve() for p in given if Path(p).is_file()}
+    errors, usable, empty = [], [], 0
+    for path, label in inputs:
+        error, warning = check_input_format(path)
+        if error and Path(path).resolve() in explicit:
+            errors.append(f"{label}: {error}")
+        elif error:
+            if warn:
+                warn(f"Warning: skipped {label}: {error}")
+        else:
+            usable.append((path, label))
+            if warning:
+                empty += 1
+                if warn:
+                    warn(f"Warning: {label}: {warning}")
+    if errors:
+        raise InputFormatError(
+            "incorrect file format, expected a STIX 2.1 bundle or TAXII 2.1 envelope "
+            "(.json or .json.gz):\n  " + "\n  ".join(errors))
+    if not usable:
+        raise InputFormatError("no STIX bundle or TAXII envelope found in the input")
+    if empty == len(usable) and not allow_empty:
+        raise InputFormatError("no STIX objects found: every input file is empty")
+    return usable
+
+
 def inspect_header(path, file_no):
     """Read only the start of the file (before the objects array)."""
     issues = []

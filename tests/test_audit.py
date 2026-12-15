@@ -640,3 +640,108 @@ def test_audit_cli_unchanged_by_compare_dispatch(tmp_path):
     assert proc.returncode == 0 and "stix-dq compare" in proc.stdout and "--input" in proc.stdout
     proc = subprocess.run([*CLI, "compare", "--help"], capture_output=True, text=True, env=ENV)
     assert proc.returncode == 0 and "--summary-a" in proc.stdout
+
+
+# --------------------------------------------------------------------------
+# Input format pre-check
+# --------------------------------------------------------------------------
+
+GOOD_BUNDLE = {"type": "bundle", "id": "bundle--6c6a1f5e-2d3b-4f5a-9b7c-1d2e3f4a5b6c"}
+BAD_INPUTS = {
+    "empty.json": (b"", "the file is empty"),
+    "text.json": (b"hello, not json\n", "not valid JSON"),
+    "broken.json": (b'{"type": "bundle", "objects": [', "not valid JSON"),
+    "array.json": (b'[{"type": "indicator"}]', "a JSON array"),
+    "number.json": (b"42", "a single JSON value"),
+    "single.json": (b'{"type": "indicator", "id": "indicator--1"}', "a single STIX object"),
+    "other.json": (b'{"name": "a config file"}', "no 'objects' list"),
+    "notlist.json": (b'{"objects": {"type": "x"}}', "'objects' is not a list"),
+    "ints.json": (b'{"objects": [1, 2]}', "does not contain JSON objects"),
+    "notype.json": (b'{"objects": [{"id": "x--1"}]}', "has no 'type'"),
+    "badgz.json.gz": (b"\x1f\x8bnot really gzip", "gzip"),
+}
+
+
+def write_inputs(tmp_path):
+    import gzip as gz
+    for name, (data, _) in BAD_INPUTS.items():
+        (tmp_path / name).write_bytes(data)
+    (tmp_path / "textgz.json.gz").write_bytes(gz.compress(b"no json here"))
+    good = gen.bundle(gen.basic())
+    (tmp_path / "good.json").write_text(json.dumps(good))
+    (tmp_path / "good.json.gz").write_bytes(gz.compress(json.dumps(good).encode()))
+    (tmp_path / "emptybundle.json").write_text(json.dumps({**GOOD_BUNDLE, "objects": []}))
+    (tmp_path / "emptyenvelope.json").write_text(json.dumps({"more": False}))
+
+
+@pytest.mark.parametrize("name", [*BAD_INPUTS, "textgz.json.gz"])
+def test_input_format_errors_stop_with_a_clear_message(tmp_path, name):
+    write_inputs(tmp_path)
+    reason = BAD_INPUTS.get(name, (None, "not valid JSON"))[1]
+    out = tmp_path / "out"
+    proc = subprocess.run([*CLI, "-i", str(tmp_path / name), "-o", str(out), "-q", "--workers", "1"],
+                          capture_output=True, text=True, env=ENV)
+    assert proc.returncode == 2, proc.stderr
+    assert "incorrect file format" in proc.stderr and f"{name}: " in proc.stderr
+    assert reason in proc.stderr, proc.stderr
+    assert str(tmp_path) not in proc.stderr and "Traceback" not in proc.stderr
+    assert not (out / "summary.json").exists()
+
+
+def test_input_format_valid_inputs_and_empty_bundles(tmp_path):
+    from stix_data_quality.inputs import check_input_format
+    write_inputs(tmp_path)
+    for name in ("good.json", "good.json.gz"):
+        assert check_input_format(tmp_path / name) == (None, None), name
+    for name in ("emptybundle.json", "emptyenvelope.json"):
+        error, warning = check_input_format(tmp_path / name)
+        assert error is None and "contains no objects" in warning
+    # streaming: only the start is read, so damage after the first object is not seen here
+    # (the full run still reports it as INPUT_ERROR)
+    start = json.dumps({**GOOD_BUNDLE, "objects": [{"type": "indicator", "id": "indicator--1"}]})
+    (tmp_path / "tail.json").write_text(start[:-2] + ", {broken")
+    assert check_input_format(tmp_path / "tail.json") == (None, None)
+
+    def run(*inputs):
+        return subprocess.run([*CLI, "-i", *map(str, inputs), "-o", str(tmp_path / "o"), "-q",
+                               "--workers", "1"], capture_output=True, text=True, env=ENV)
+
+    # an empty bundle next to a good one: warning, the run goes on
+    proc = run(tmp_path / "good.json", tmp_path / "emptybundle.json")
+    assert proc.returncode in (0, 1) and "Warning: emptybundle.json" in proc.stderr
+    # only empty bundles: error, nothing to audit
+    proc = run(tmp_path / "emptybundle.json", tmp_path / "emptyenvelope.json")
+    assert proc.returncode == 2 and "no STIX objects found" in proc.stderr
+    # one bad file among good ones: every bad file is listed, nothing runs
+    proc = run(tmp_path / "good.json", tmp_path / "text.json", tmp_path / "array.json")
+    assert proc.returncode == 2 and "text.json: not valid JSON" in proc.stderr \
+        and "array.json: a JSON array" in proc.stderr and "good.json" not in proc.stderr
+
+
+def test_input_format_directories_skip_stray_json(tmp_path):
+    d = tmp_path / "downloads"
+    d.mkdir()
+    json.dump(gen.bundle(gen.basic()), open(d / "export.json", "w"))
+    (d / "manifest.json").write_text('{"name": "not stix"}')
+    proc = subprocess.run([*CLI, "-i", str(d), "-o", str(tmp_path / "o"), "-q", "--workers", "1"],
+                          capture_output=True, text=True, env=ENV)
+    assert proc.returncode in (0, 1) and "Warning: skipped manifest.json" in proc.stderr
+    summary = json.loads((tmp_path / "o" / "summary.json").read_text(encoding="utf-8"))
+    assert summary["inputs"] == ["export.json"]
+    (d / "export.json").unlink()
+    proc = subprocess.run([*CLI, "-i", str(d), "-o", str(tmp_path / "o2"), "-q"],
+                          capture_output=True, text=True, env=ENV)
+    assert proc.returncode == 2 and "no STIX bundle or TAXII envelope found" in proc.stderr
+
+
+def test_compare_checks_both_inputs_first(tmp_path):
+    write_inputs(tmp_path)
+    good, bad = tmp_path / "good.json", tmp_path / "array.json"
+    proc = subprocess.run([*CLI, "compare", str(good), str(bad), "-o", str(tmp_path / "c"), "-q"],
+                          capture_output=True, text=True, env=ENV)
+    assert proc.returncode == 2 and "dataset B" in proc.stderr and "array.json: a JSON array" in proc.stderr
+    assert not (tmp_path / "c" / "compare-summary.json").exists()
+    # an empty side is allowed (warning): everything of A is then missing in B
+    proc, summary, _ = run_compare(tmp_path, good, tmp_path / "emptybundle.json")
+    assert "B: Warning: emptybundle.json" in proc.stderr
+    assert summary["totals"]["objects_b"] == 0 and summary["totals"]["only_in_a"] == summary["totals"]["objects_a"]
