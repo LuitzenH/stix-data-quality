@@ -5,6 +5,7 @@ __pycache__/
 venv/
 # audit output and data - never commit real intelligence
 stix-quality-report/
+stix-compare-report/
 report/
 *.sqlite
 *.json.gz
