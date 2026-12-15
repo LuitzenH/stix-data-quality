@@ -867,3 +867,32 @@ def test_compare_stops_on_damaged_input(tmp_path):
     # whitespace-separated bundles compare as identical to the single bundle
     _, summary, _ = run_compare(tmp_path, single, concat, out_name="c3")
     assert summary["totals"]["identical"] == summary["totals"]["objects_a"] == summary["totals"]["objects_b"]
+
+
+def test_compare_summary_options_are_checked_first(compare_pair, tmp_path):
+    _, a, b, _ = compare_pair
+
+    def run(*opts, cwd=None):
+        return run_cli("compare", a, b, "-o", tmp_path / "c", "-q", *opts, cwd=cwd)
+
+    proc = run("--summary-a", "reports/summary-example.json", cwd=tmp_path)
+    assert proc.returncode == 2 and "Traceback" not in proc.stderr
+    assert "--summary-a: file not found: summary-example.json" in proc.stderr
+    assert "earlier audit run" in proc.stderr and str(tmp_path) not in proc.stderr
+    assert not (tmp_path / "c" / "compare-summary.json").exists()
+    (tmp_path / "notjson.json").write_text("nope")
+    proc = run("--summary-a", tmp_path / "notjson.json")
+    assert proc.returncode == 2 and "notjson.json is not valid JSON" in proc.stderr
+    (tmp_path / "other.json").write_text('{"name": "x"}')
+    proc = run("--summary-b", tmp_path / "other.json")
+    assert proc.returncode == 2 and "--summary-b: other.json is not a stix-dq summary.json" in proc.stderr
+    # a compare-summary.json is refused with its own message
+    _, _, out = run_compare(tmp_path, a, b, out_name="first")
+    proc = run("--summary-a", out / "compare-summary.json", "--summary-b", out / "compare-summary.json")
+    assert proc.returncode == 2 and "is the output of stix-dq compare" in proc.stderr
+    # only one summary: warning, the comparison still runs without the quality section
+    run_audit(tmp_path / "ra", a, extra=("--skip-schema",))
+    proc = run("--summary-a", tmp_path / "ra" / "report" / "summary.json")
+    assert proc.returncode == 0 and "only one of --summary-a/--summary-b" in proc.stderr
+    proc = run_cli("compare", "--help")
+    assert "earlier audit run" in proc.stdout and "does not create it" in proc.stdout

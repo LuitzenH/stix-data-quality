@@ -227,6 +227,8 @@ stix-dq compare source1-export.json platform-export.json -o compare-report/ \
     --summary-a report-a/summary.json --summary-b report-b/summary.json
 ```
 
+`--summary-a` and `--summary-b` are **inputs**, not outputs: the `summary.json` files of an earlier audit run on each dataset (the first two commands above). `stix-dq compare` does not run the audit itself; without them the report simply leaves out the quality comparison. A path that does not exist, or a file that is not an audit `summary.json` (for example a `compare-summary.json`), stops the command before the comparison starts, with exit code `2`.
+
 Objects are compared on the latest version of each object, in three layers. An object of A leaves at the first layer that finds a match:
 
 | Layer | Match | Status |

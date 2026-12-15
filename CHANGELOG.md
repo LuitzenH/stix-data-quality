@@ -1,5 +1,13 @@
 # Changelog
 
+## 3.4.1 - 2026-12-15
+
+- `stix-dq compare`: `--summary-a`/`--summary-b` are checked before the comparison starts.
+  A missing file, invalid JSON, a file that is not an audit `summary.json` or a
+  `compare-summary.json` give a clean "invalid option" error with exit code 2 (file name
+  only) instead of a traceback after the comparison. `--help` and the README say that
+  these are inputs from an earlier audit run; giving only one of them is a warning.
+
 ## 3.4.0 - 2026-12-15
 
 - A file that is damaged part-way (truncated, a missing comma, bundles glued together with

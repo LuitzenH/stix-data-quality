@@ -258,11 +258,37 @@ def pct(n, total):
     return round(100 * n / total, 1) if total else None
 
 
-def load_quality(path):
+SUMMARY_HINT = ("it must be the summary.json of an earlier audit run of that dataset, "
+                "e.g. stix-dq -i A.json -o report-a/ creates report-a/summary.json; "
+                "stix-dq compare does not create it")
+
+
+def read_summary(option, path):
+    """Parsed summary.json of an audit run, or UsageError with a clear reason."""
+    p = Path(path)
+    if not p.is_file():
+        raise UsageError(f"invalid option: {option}: file not found: {shown(path)} ({SUMMARY_HINT}; "
+                         "a relative path is taken from the directory you run stix-dq in)")
+    try:
+        s = json.loads(p.read_text(encoding="utf-8-sig"))
+    except (json.JSONDecodeError, UnicodeDecodeError):
+        raise UsageError(f"invalid option: {option}: {shown(path)} is not valid JSON "
+                         f"({SUMMARY_HINT})") from None
+    if isinstance(s, dict) and s.get("report") == "compare":
+        raise UsageError(f"invalid option: {option}: {shown(path)} is the output of stix-dq "
+                         f"compare, not of an audit run ({SUMMARY_HINT})")
+    if not (isinstance(s, dict) and str(s.get("tool", "")).startswith("stix-data-quality")
+            and isinstance(s.get("quality_scores_pct"), dict) and isinstance(s.get("totals"), dict)):
+        raise UsageError(f"invalid option: {option}: {shown(path)} is not a stix-dq "
+                         f"summary.json ({SUMMARY_HINT})")
+    return s
+
+
+def load_quality(path, option="--summary"):
     """The figures the comparison uses from a stix-dq summary.json (or None)."""
     if not path:
         return None
-    s = json.loads(Path(path).read_text(encoding="utf-8"))
+    s = read_summary(option, path)
     t, i = s.get("totals", {}), s.get("indicators", {})
     return {
         "file": shown(path),
@@ -312,7 +338,8 @@ def build_summary(db, args, side_info, elapsed):
                             AND o.id = s.id_a WHERE s.status = 'only_in_a' AND o.expired""")
     only_a_revoked = one("""SELECT COUNT(*) FROM status s JOIN obj o ON o.side = 'a'
                             AND o.id = s.id_a WHERE s.status = 'only_in_a' AND o.revoked""")
-    q = {"a": load_quality(args.summary_a), "b": load_quality(args.summary_b)}
+    q = {"a": load_quality(args.summary_a, "--summary-a"),
+         "b": load_quality(args.summary_b, "--summary-b")}
     settings_diff = []
     if q["a"] and q["b"]:
         sa, sb = q["a"]["settings"], q["b"]["settings"]
@@ -417,6 +444,13 @@ def run(args):
     t0 = time.time()
     if args.workdir and not Path(args.workdir).is_dir():
         raise UsageError(f"invalid option: --workdir: directory not found: {shown(args.workdir)}")
+    # check the summaries before the (possibly long) comparison starts
+    for option, path in (("--summary-a", args.summary_a), ("--summary-b", args.summary_b)):
+        if path:
+            read_summary(option, path)
+    if bool(args.summary_a) != bool(args.summary_b):
+        print("Warning: only one of --summary-a/--summary-b given: the quality comparison "
+              "needs both and is left out", file=sys.stderr)
 
     def log(msg):
         if not args.quiet:
@@ -478,9 +512,11 @@ def main(argv=None):
     p.add_argument("--name-a", default="A", help="Display name of dataset A (e.g. the source)")
     p.add_argument("--name-b", default="B", help="Display name of dataset B")
     p.add_argument("--summary-a", metavar="FILE", default=None,
-                   help="summary.json of a stix-dq run on A: adds the quality comparison")
+                   help="Input, optional: summary.json of an earlier audit run on A "
+                        "(stix-dq -i A -o report-a/ creates report-a/summary.json); with "
+                        "--summary-b it adds the quality comparison. compare does not create it")
     p.add_argument("--summary-b", metavar="FILE", default=None,
-                   help="summary.json of a stix-dq run on B")
+                   help="Input, optional: summary.json of an earlier audit run on B")
     p.add_argument("--details", default="compare-details.csv",
                    help="Details file name: one row per object; .csv (semicolon) or .jsonl")
     p.add_argument("--csv-delimiter", default=";", help="CSV delimiter (default ';')")
