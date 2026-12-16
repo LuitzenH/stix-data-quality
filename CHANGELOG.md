@@ -1,5 +1,21 @@
 # Changelog
 
+## 3.5.0 - 2026-12-16
+
+- Language check (low priority): descriptions, note content/abstract, opinion
+  explanations, external reference descriptions and similar prose that are not in the
+  preferred language (English, `--language` to change) are reported as
+  `LANGUAGE_NOT_PREFERRED`; `lang: en` on a text in another language as
+  `LANGUAGE_TAG_MISMATCH`. New priority `low`: severity info, no effect on the quality
+  score, shown in the last section of the report ("Language (low priority)") and in
+  `summary.json` under `language`/`low_priority`.
+- Detection is offline and deterministic: optional extra `pip install ".[lang]"`
+  (py3langid, model included in the package). URLs, hashes, IPs, IDs, paths and code are
+  removed first; short texts and names are skipped; only confident results are reported;
+  `lang: zxx` and language-content objects are skipped. Without py3langid the check is
+  skipped and the report says so; `--no-language-check` switches it off.
+- CI installs the `lang` extra so the language tests run on every Python version.
+
 ## 3.4.1 - 2026-12-15
 
 - `stix-dq compare`: `--summary-a`/`--summary-b` are checked before the comparison starts.

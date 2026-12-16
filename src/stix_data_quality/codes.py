@@ -113,6 +113,9 @@ CODE_INFO = {
     "OBSERVABLE_URL_INVALID": ("consistency", "URL is not valid"),
     "OBSERVABLE_ASN_INVALID": ("consistency", "AS number out of range"),
     "INCOMPLETE_OBJECT": ("completeness", "Object misses fields analysts expect"),
+    # low priority (end of the report)
+    "LANGUAGE_NOT_PREFERRED": ("language", "Text is not in the preferred language (English)"),
+    "LANGUAGE_TAG_MISMATCH": ("language", "lang says English but the text is another language"),
 }
 
 URGENT_CODES = {
@@ -136,7 +139,13 @@ RECOMMENDATION_CODES = {
 }
 
 
+# Low priority: shown at the end of the report, never part of the quality score.
+LOW_CODES = {"LANGUAGE_NOT_PREFERRED", "LANGUAGE_TAG_MISMATCH"}
+
+
 def code_priority(code):
+    if code in LOW_CODES:
+        return "low"
     if code in URGENT_CODES:
         return "urgent"
     if code in RECOMMENDATION_CODES:
@@ -160,6 +169,8 @@ def code_severity(code):
 
 
 CODE_ADVICE = {
+    "LANGUAGE_NOT_PREFERRED": "Translate the text to English, or add an English version (a language-content object can hold translations); set lang to the language of the text.",
+    "LANGUAGE_TAG_MISMATCH": "Correct the lang property, or translate the text.",
     "VALIDATOR_CHECK_FAILED": "Fix the STIX_SCHEMA errors of the object (usually a property of the wrong type); the best-practice checks then run again.",
     "FP_NON_PUBLIC_IP": "Revoke or remove; private, loopback, link-local, multicast, reserved and documentation ranges match internal traffic.",
     "FP_BROAD_CIDR": "Narrow the range or remove it; broad ranges block or alert on large parts of the internet.",

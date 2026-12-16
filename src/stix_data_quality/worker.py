@@ -40,6 +40,7 @@ from .overlap import (
     indicator_value_key,
     normalise_value,
 )
+from .language import language_checks
 from .warninglists import false_positive_checks
 
 
@@ -367,5 +368,7 @@ def process_batch(file_no, batch):
         if isinstance(labels, list):
             for lab in {x for x in labels if isinstance(x, str) and x.strip()}:
                 labels_out.append((oid, version, lab.strip()[:200]))
+        if _CFG.get("language"):
+            language_checks(obj, defer, stats, _CFG["language"])
 
     return issues, objects, refs, stats, deferred, names, labels_out, hash_rows, ext_rows

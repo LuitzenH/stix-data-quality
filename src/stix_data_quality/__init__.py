@@ -23,6 +23,8 @@ checks:
                    vs observable values, CVE/ATT&CK IDs, URLs, kill chains,
                    domain/e-mail/URL/AS syntax and unknown TLDs
   * completeness - fields analysts expect per object type
+  * language     - prose not in the preferred language (low priority, optional
+                   py3langid, offline)
 
 Urgent fixes (severity warning, priority "urgent"):
   * likely false positives in indicator patterns (non-public IPs, broad CIDRs,
@@ -65,4 +67,4 @@ compare-summary.json and a details file with the match status of every object.
 # disables internet sockets and DNS first.
 from . import offline  # noqa: F401,E402  (side effect: network disabled)
 
-__version__ = "3.4.1"
+__version__ = "3.5.0"

@@ -896,3 +896,103 @@ def test_compare_summary_options_are_checked_first(compare_pair, tmp_path):
     assert proc.returncode == 0 and "only one of --summary-a/--summary-b" in proc.stderr
     proc = run_cli("compare", "--help")
     assert "earlier audit run" in proc.stdout and "does not create it" in proc.stdout
+
+
+# --------------------------------------------------------------------------
+# Language check (optional py3langid, offline)
+# --------------------------------------------------------------------------
+
+needs_langid = pytest.mark.skipif(
+    __import__("importlib").util.find_spec("py3langid") is None,
+    reason="py3langid not installed (pip install '.[lang]')")
+
+
+@needs_langid
+@pytest.mark.parametrize("workers", ["1", "2"])
+def test_language_findings_hit_only_the_right_objects(tmp_path, workers):
+    objs, expected = gen.language_cases()
+    data = tmp_path / "lang.json"
+    data.write_text(json.dumps(gen.bundle(objs), ensure_ascii=False), encoding="utf-8")
+    summary, rows, out = run_audit(tmp_path, data, extra=("--skip-schema", "--workers", workers))
+    found = {}
+    for r in rows:
+        if r["code"].startswith("LANGUAGE_"):
+            assert r["severity"] == "info" and r["priority"] == "low" and r["category"] == "language"
+            found.setdefault(r["object_id"], set()).add((r["code"], r["path"]))
+    for oid, want in expected.items():
+        assert found.get(oid, set()) == want, (oid, found.get(oid), want)
+    assert set(found) <= set(expected)
+    lg = summary["language"]
+    assert lg["state"] == "on" and lg["texts"] == 6 and lg["objects"] == 6 and lg["tag_mismatch"] == 1
+    assert {x["language"] for x in lg["by_language"]} == {"nl", "fr", "de", "ru", "zh", "es"}
+    assert summary["settings"]["language_check"] == "en"
+    # messages describe the language, never quote the text
+    for r in rows:
+        if r["code"].startswith("LANGUAGE_"):
+            assert "phishing" not in r["message"].lower() and "groep" not in r["message"]
+    # low priority: last section of the report, after everything that matters more
+    page = (out / "summary.html").read_text(encoding="utf-8")
+    assert page.index("Language (low priority)") > page.index("<h2>Dataset</h2>")
+    assert page.index("Language (low priority)") < page.index("<h2>Sources</h2>")
+    # never part of the quality score or the urgent/recommendation tables
+    assert all(not x["code"].startswith("LANGUAGE_") for x in summary["urgent_fixes"]
+               + summary["recommendations"])
+
+
+@needs_langid
+def test_language_check_does_not_change_scores_and_can_be_switched_off(tmp_path):
+    objs, _ = gen.language_cases()
+    data = tmp_path / "lang.json"
+    data.write_text(json.dumps(gen.bundle(objs), ensure_ascii=False), encoding="utf-8")
+    on, rows_on, _ = run_audit(tmp_path / "on", data, extra=("--skip-schema",))
+    off, rows_off, out = run_audit(tmp_path / "off", data, extra=("--skip-schema", "--no-language-check"))
+    assert off["language"]["state"] == "off" and off["settings"]["language_check"] == "off"
+    assert not [r for r in rows_off if r["code"].startswith("LANGUAGE_")]
+    assert on["quality_scores_pct"] == off["quality_scores_pct"]
+    assert on["overall_quality_pct"] == off["overall_quality_pct"]
+    assert "Language (low priority)" not in (out / "summary.html").read_text(encoding="utf-8")
+    # another preferred language: the Dutch text is now fine, the English ones are not
+    nl, rows_nl, _ = run_audit(tmp_path / "nl", data, extra=("--skip-schema", "--language", "nl"))
+    langs = {x["language"] for x in nl["language"]["by_language"]}
+    assert "nl" not in langs and "en" in langs
+
+
+def test_language_check_without_py3langid(tmp_path):
+    data = tmp_path / "basic.json"
+    json.dump(gen.bundle(gen.basic()), open(data, "w"))
+    out = tmp_path / "o"
+    code = ("import sys; sys.modules['py3langid'] = None; "
+            "from stix_data_quality.cli import main; sys.exit(main())")
+    proc = subprocess.run([sys.executable, "-c", code, "-i", str(data), "-o", str(out),
+                           "--workers", "1", "--skip-schema"],
+                          capture_output=True, text=True, env=ENV)
+    assert proc.returncode in (0, 1), proc.stderr
+    assert "py3langid not installed" in proc.stderr
+    summary = json.loads((out / "summary.json").read_text(encoding="utf-8"))
+    assert summary["language"]["state"] == "unavailable"
+    assert "Language check not run" in (out / "summary.html").read_text(encoding="utf-8")
+
+
+@needs_langid
+def test_language_detection_runs_with_the_network_disabled():
+    code = ("import stix_data_quality, socket\n"
+            "from stix_data_quality.language import detect\n"
+            "try:\n    socket.create_connection(('192.0.2.1', 443), timeout=1)\n"
+            "    raise SystemExit('network reachable')\n"
+            "except stix_data_quality.offline.NetworkDisabledError:\n    pass\n"
+            "r = detect('De groep stuurt gerichte phishingmails met kwaadaardige bijlagen naar ministeries.')\n"
+            "assert r and r[0] == 'nl', r\nprint('ok')\n")
+    proc = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True, env=ENV)
+    assert proc.returncode == 0 and "ok" in proc.stdout, proc.stderr
+
+
+def test_language_text_cleaning():
+    from stix_data_quality.language import clean_text, long_enough
+    text = ("See https://example.org/a/b and hxxp://bad[.]example/x, 198.51.100.7, "
+            "d41d8cd98f00b204e9800998ecf8427f, indicator--6f1c2a7e-3b9d-4c51-8a0e-2d7f4b9c1e03, "
+            "CVE-2024-12345, T1566.001, C:\\Windows\\System32\\cmd.exe and `rm -rf /tmp/x`")
+    cleaned = clean_text(text)
+    for noise in ("example.org", "198.51", "d41d8", "indicator--", "CVE-", "T1566", "System32", "rm -rf"):
+        assert noise not in cleaned, (noise, cleaned)
+    assert not long_enough(cleaned)
+    assert clean_text("[the report](https://example.org/x) says") == "the report says"

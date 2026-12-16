@@ -28,6 +28,7 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
+lang = ["py3langid>=0.3"]
 test = ["pytest>=7"]
 
 [project.scripts]

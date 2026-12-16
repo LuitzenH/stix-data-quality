@@ -129,9 +129,19 @@ def run(args):
     if pycountry is None:
         log("pycountry not installed: ISO 3166 location checks skipped "
             "(python3 -m pip install pycountry)")
+    from . import language as langmod
+    if args.no_language_check:
+        args.language_state = "off"
+    elif langmod.available():
+        args.language_state = "on"
+    else:
+        args.language_state = "unavailable"
+        log("py3langid not installed: language check skipped "
+            "(python3 -m pip install '.[lang]' or py3langid; works offline)")
     future = datetime.fromtimestamp(time.time() + 86400, timezone.utc)
     cfg = {"warninglist": wl, "min_description": args.min_description, "tlds": tlds,
            "strict_relationships": args.strict_relationships,
+           "language": args.language if args.language_state == "on" else None,
            "future_limit": future.strftime("%Y-%m-%dT%H:%M:%S.%fZ")}
     log(f"{len(files)} file(s), {args.workers} worker(s), "
         f"schema validation {'off' if args.skip_schema else 'on'}")
@@ -216,6 +226,12 @@ def run(args):
           f"{ind['thin_context']:,} thin, {ind['contextless']:,} contextless, "
           f"{ind['expired']:,} expired")
     print(f"Missing references: {summary['references']['missing']:,}")
+    lg = summary["language"]
+    if lg["state"] == "on":
+        print(f"Language (low priority): {lg['texts']:,} texts in {lg['objects']:,} objects not in "
+              f"'{lg['preferred']}'" + (", " + ", ".join(f"{x['language']} {x['texts']:,}"
+                                                          for x in lg["by_language"][:5])
+                                        if lg["by_language"] else ""))
     where = out_dir if show_paths() else Path(out_dir.name)
     print(f"\nSummary:  {where / 'summary.html'}")
     print(f"Figures:  {where / 'summary.json'}")
@@ -283,6 +299,13 @@ def main(argv=None):
                    help="Descriptions shorter than N characters are reported as too short")
     p.add_argument("--boilerplate-min", type=int, default=25,
                    help="Report a description as boilerplate when it occurs on N+ objects")
+    p.add_argument("--language", default="en", metavar="CODE",
+                   help="Preferred language of descriptions, notes and other prose "
+                        "(ISO 639-1, default en); other languages are reported with low "
+                        "priority at the end of the report")
+    p.add_argument("--no-language-check", action="store_true",
+                   help="Skip the language check (it needs the optional py3langid package, "
+                        "which runs offline)")
     p.add_argument("--workdir", default=None,
                    help="Directory for the temporary SQLite database (pick a disk with space)")
     p.add_argument("--keep-db", action="store_true",
@@ -305,6 +328,9 @@ def main(argv=None):
         p.error("--workers and --batch-size must be >= 1, --max-issues-per-code >= 0")
     if len(args.csv_delimiter) != 1:
         p.error("--csv-delimiter must be a single character")
+    args.language = args.language.strip().lower()
+    if not (len(args.language) in (2, 3) and args.language.isalpha()):
+        p.error("--language must be an ISO 639 language code such as en")
     set_show_paths(args.show_paths)
     try:
         return run(args)

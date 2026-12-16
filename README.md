@@ -40,7 +40,7 @@ cd stix-data-quality
 python3 -m pip install .
 ```
 
-This installs the `stix-dq` command and its dependencies: `ijson`, `stix2-validator`, `stix2-patterns` and `pycountry` (offline ISO 3166 data; without it the ISO location checks are skipped). Without installing, run it from the source tree with `PYTHONPATH=src python3 -m stix_data_quality ...`.
+This installs the `stix-dq` command and its dependencies: `ijson`, `stix2-validator`, `stix2-patterns` and `pycountry` (offline ISO 3166 data; without it the ISO location checks are skipped). For the optional [language check](#language-low-priority) install the extra: `python3 -m pip install ".[lang]"` (adds `py3langid`, which includes its model and works offline). Without installing, run it from the source tree with `PYTHONPATH=src python3 -m stix_data_quality ...`.
 
 ## Quick start
 
@@ -178,6 +178,23 @@ The report shows the distribution over these levels and, per indicator, how many
 | Identities | `DUPLICATE_ENTITY_NAME` | info | Now also for identities with the same name. |
 
 The report shows completeness per object type with a bar, the consistency findings per kind, and how many locations and distinct countries the dataset contains.
+
+## Language (low priority)
+
+Descriptions, notes, opinions and other prose are expected in English (change with `--language nl`, any ISO 639-1 code). Texts in another language are reported with **low priority**: severity info, never part of the quality score, and shown in the last section of the report, below everything that matters more.
+
+| Code | Check |
+|---|---|
+| `LANGUAGE_NOT_PREFERRED` | `description`, `content`, `abstract`, `explanation`, `opinion`, `x_opencti_description`, `x_mitre_detection`/`x_mitre_detail` or an external reference `description` is in another language. The message names the language and the `lang` property, never the text itself. |
+| `LANGUAGE_TAG_MISMATCH` | `lang` says English, but the text is another language. |
+
+How it decides:
+
+- Detection uses [py3langid](https://pypi.org/project/py3langid/) (BSD-3-Clause), a deterministic n-gram classifier for about 100 languages whose model ships inside the package. It is an optional extra (`pip install ".[lang]"`); without it the check is skipped and the report says so. It runs with the network disabled like the rest of the tool: nothing is downloaded, ever.
+- Before detection, URLs (also defanged), e-mail addresses, IP addresses, hashes, STIX IDs, CVE and ATT&CK IDs, file paths and code are removed. A text needs at least 40 letters and 6 words (15 letters in a non-Latin script such as Chinese or Cyrillic), so names, aliases and short labels are never judged.
+- A text only counts as another language when the classifier is confident it is *not* English (probability of English below 10% and of the other language at least 50%). Mixed texts, for example English with a Dutch quote, are left alone. Non-Latin text where the exact language is unsure is reported as an unidentified language with the best guess.
+- Objects with `lang: "zxx"` (no linguistic content) and `language-content` objects (which hold translations on purpose) are skipped. Only the latest version of an object counts.
+- `--no-language-check` switches it off. On 50,000 objects with long descriptions it adds about 5 seconds with two workers; identical texts are classified once.
 
 ## Report charts
 
@@ -337,6 +354,8 @@ Each finding in the report comes with concrete advice on how to fix it.
 | `--min-description` | `20` | Minimum description length |
 | `--boilerplate-min` | `25` | Number of objects sharing one description before it counts as boilerplate |
 | `--max-issues-per-code` | `0` (all) | Limit rows per code in the findings file; totals stay complete |
+| `--language` | `en` | Preferred language of prose (see [Language](#language-low-priority)) |
+| `--no-language-check` | off | Skip the language check |
 | `--workdir` | system temp | Location of the temporary SQLite database |
 | `--keep-db` | off | Keep `audit.sqlite` in the output directory |
 | `--allow-partial` | off | Write the report even when an input is damaged part-way (marked incomplete, exit code 2) |
@@ -437,6 +456,7 @@ CTI datasets are often sensitive, so the tool is built to work without any netwo
 
 - the script uses no network functionality: no update checks, no telemetry, no downloads;
 - before any dependency is imported, the script disables internet sockets (IPv4/IPv6) and DNS resolution (`create_connection`, `getaddrinfo`, `gethostbyname`, ...) inside its own process and its worker processes. Any attempt raises `NetworkDisabledError` instead of sending traffic. Local pipes and Unix sockets used by the worker pool keep working;
+- the optional language check uses a model that is part of the installed package; it is never downloaded at run time;
 - the HTML report is self-contained: no CDNs, web fonts or external images (the chart is inline SVG).
 
 Output also avoids revealing where and by whom it was produced: logs, reports, the findings file and error messages show file names only (relative to the input directory), never full paths that contain user, host or directory names. Errors are reported as one line without a Python traceback. Use `--show-paths` or `--debug` when you need the full details locally.

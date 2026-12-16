@@ -7,6 +7,7 @@ from . import __version__
 from .codes import (
     CODE_ADVICE,
     CODE_INFO,
+    LOW_CODES,
     RECOMMENDATION_CODES,
     URGENT_CODES,
     WARNING_CODES,
@@ -19,6 +20,45 @@ from .constants import MARKING_SLICES, combo_label, pct
 # --------------------------------------------------------------------------
 # Statistics
 # --------------------------------------------------------------------------
+
+
+def language_summary(st, args):
+    """Texts in another language than the preferred one (low priority)."""
+    import re
+    state = getattr(args, "language_state", "off")
+    out = {"state": state, "preferred": getattr(args, "language", "en"),
+           "texts_checked": st.stats.get("language_texts_seen", 0),
+           "objects": 0, "texts": 0, "tag_mismatch": 0,
+           "by_language": [], "by_field": [], "by_type": [], "examples": []}
+    if state != "on":
+        return out
+    rows = st.q("SELECT object_id, object_type, path, message FROM issues "
+                "WHERE code = 'LANGUAGE_NOT_PREFERRED'")
+    langs, fields, types, objects = {}, {}, {}, set()
+    for oid, otype, path, msg in rows:
+        m = re.search(r"\[([a-z]{2,3})\]", msg or "")
+        lang = m.group(1) if m else "und"
+        langs[lang] = langs.get(lang, 0) + 1
+        field = re.sub(r"\[\d+\]", "[]", path or "")
+        fields[field] = fields.get(field, 0) + 1
+        if oid not in objects:
+            types[otype] = types.get(otype, 0) + 1
+        objects.add(oid)
+    from .language import language_name
+    out.update({
+        "objects": len(objects), "texts": len(rows),
+        "examples": [{"id": oid, "type": otype, "field": path, "message": msg}
+                     for oid, otype, path, msg in sorted(rows, key=lambda r: (str(r[1]), str(r[0])))[:10]],
+        "tag_mismatch": st.one("SELECT COUNT(*) FROM issues WHERE code = 'LANGUAGE_TAG_MISMATCH'"),
+        "by_language": [{"language": k, "name": "unidentified (non-Latin script)" if k == "und"
+                         else language_name(k), "texts": v}
+                        for k, v in sorted(langs.items(), key=lambda x: (-x[1], x[0]))],
+        "by_field": [{"field": k, "texts": v}
+                     for k, v in sorted(fields.items(), key=lambda x: (-x[1], x[0]))],
+        "by_type": [{"type": k, "objects": v}
+                    for k, v in sorted(types.items(), key=lambda x: (-x[1], str(x[0])))],
+    })
+    return out
 
 
 def build_summary(st, args, files, elapsed):
@@ -312,6 +352,8 @@ def build_summary(st, args, files, elapsed):
             "min_description": args.min_description,
             "boilerplate_min": args.boilerplate_min,
             "warninglists": getattr(args, "warninglist_sources", []),
+            "language_check": (args.language if getattr(args, "language_state", "off") == "on"
+                               else getattr(args, "language_state", "off")),
         },
         "runtime_seconds": round(elapsed, 1),
         "objects_per_second": round(versions_total / elapsed) if elapsed else None,
@@ -390,6 +432,8 @@ def build_summary(st, args, files, elapsed):
         "objects_by_type": dict(by_type),
         "sdo_without_relations": [{"type": t, "total": n, "without_relations": o}
                                   for t, n, o in sdo_orphans],
+        "language": language_summary(st, args),
+        "low_priority": priority_table(LOW_CODES),
         "issues_by_code": [{"code": c, "severity": s, "priority": code_priority(c),
                             "category": CODE_INFO.get(c, ("?",))[0],
                             "description": CODE_INFO.get(c, ("", ""))[1],

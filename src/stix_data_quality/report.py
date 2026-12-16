@@ -314,6 +314,34 @@ def write_html(s, path, issues_file):
         "none": "Contextless – nothing",
     }
 
+    lg = s.get("language") or {}
+    if lg.get("state") == "on":
+        lang_rows = [(x["name"] + (f" [{x['language']}]" if x["language"] != "und" else ""), x["texts"])
+                     for x in lg["by_language"]]
+        language_html = f"""<h2>Language (low priority)</h2>
+<div class="sub">Descriptions, notes, opinions and other prose in another language than the preferred
+language ({html.escape(lg['preferred'])}). Less important than everything above: these findings do not change the
+quality score. {_n(lg['texts_checked'])} texts checked; short texts, names and texts that are mostly URLs, hashes,
+IPs, IDs or code are skipped. Detection runs offline (py3langid, model included in the package).</div>
+<div class="kpis">
+<div class="kpi"><span class="sub">Texts in another language</span><b>{_n(lg['texts'])}</b></div>
+<div class="kpi"><span class="sub">Objects</span><b>{_n(lg['objects'])}</b></div>
+<div class="kpi"><span class="sub">lang says {html.escape(lg['preferred'])}, text does not</span><b>{_n(lg['tag_mismatch'])}</b></div>
+</div>
+<div class="cols"><div>
+{share_rows('Detected language', lang_rows, lg['texts']) if lang_rows else '<div class="sub">No texts in another language.</div>'}
+</div><div>
+{table(['Field', 'Texts'], [(x['field'], x['texts']) for x in lg['by_field']])}
+{table(['Object type', 'Objects'], [(x['type'], x['objects']) for x in lg['by_type']])}
+</div></div>
+{priority_section(s['low_priority'], 'No language findings.')}
+{('<h3>Examples</h3>' + table(['Object', 'Type', 'Finding'], [(x['id'], x['type'], x['message']) for x in lg['examples']])) if lg['examples'] else ''}"""
+    elif lg.get("state") == "unavailable":
+        language_html = ('<h2>Language (low priority)</h2><div class="sub">Language check not run: '
+                         'the optional package py3langid is not installed '
+                         '(<code>pip install ".[lang]"</code>; it works offline).</div>')
+    else:
+        language_html = ""
     incomplete = "".join(
         '<div class="incomplete"><b>INCOMPLETE:</b> ' + html.escape(x) + "</div>"
         for x in s.get("incomplete_inputs", []))
@@ -501,6 +529,8 @@ Unknown-TLD check: {html.escape(c['tld_list']) if c['tld_list'] else 'off (no TL
 <div class="sub">Checked: {_n(t['patterns_checked'])} STIX patterns, {_n(t['hashes_checked'])} hashes,
 {_n(t['ip_values_checked'])} IP values. Revoked objects: {_n(t['revoked'])}.</div>
 </div></div>
+
+{language_html}
 
 <h2>Sources</h2>
 <div class="sub">{'<br>'.join(html.escape(x) for x in s['inputs'])}<br><br>

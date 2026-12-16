@@ -602,6 +602,70 @@ def timeline_cases():
 
 
 # --------------------------------------------------------------------------
+def language_cases():
+    """Objects with prose in several languages; returns (objects, expected) where
+    expected maps object id -> set of (code, path) the language check must report."""
+    ident = author()
+    created = ts(-30)
+
+    def base(kind, **kw):
+        return {"type": kind, "spec_version": "2.1", "id": sid(kind), "created": created,
+                "modified": created, "created_by_ref": ident["id"],
+                "object_marking_refs": [TLP1_GREEN], **kw}
+
+    en = ("The group sends spear-phishing e-mails with malicious attachments to ministries "
+          "and research institutes in Europe.")
+    nl = ("De groep stuurt gerichte phishingmails met kwaadaardige bijlagen naar ministeries "
+          "en onderzoeksinstellingen in Europa.")
+    fr = ("Le groupe envoie des courriels d'hameçonnage ciblés avec des pièces jointes "
+          "malveillantes aux ministères européens.")
+    de = ("Die Gruppe verschickt gezielte Phishing-E-Mails mit schädlichen Anhängen an "
+          "Ministerien und Forschungsinstitute in Europa.")
+    ru = "Группа рассылает целевые фишинговые письма с вредоносными вложениями министерствам Европы."
+    zh = "该组织向欧洲各部委和研究机构发送带有恶意附件的鱼叉式网络钓鱼邮件。"
+    es = ("El grupo envía correos electrónicos de phishing dirigidos con archivos adjuntos "
+          "maliciosos a ministerios europeos.")
+    objs, exp = [ident], {}
+
+    def add(obj, *found):
+        objs.append(obj)
+        exp[obj["id"]] = set(found)
+        return obj
+
+    add(base("malware", name="ExampleRAT", is_family=True, description=en))
+    add(base("malware", name="ExampleLoader", is_family=True, description=nl),
+        ("LANGUAGE_NOT_PREFERRED", "description"))
+    add(base("intrusion-set", name="Example Group", description=fr, lang="fr"),
+        ("LANGUAGE_NOT_PREFERRED", "description"))
+    add(base("campaign", name="Example Campaign", description=de, lang="en"),
+        ("LANGUAGE_NOT_PREFERRED", "description"), ("LANGUAGE_TAG_MISMATCH", "lang"))
+    add(base("note", content=ru, object_refs=[ident["id"]]),
+        ("LANGUAGE_NOT_PREFERRED", "content"))
+    add(base("opinion", opinion="agree", explanation=zh, object_refs=[ident["id"]]),
+        ("LANGUAGE_NOT_PREFERRED", "explanation"))
+    add(base("attack-pattern", name="Spearphishing Attachment", description=en,
+             external_references=[{"source_name": "example", "description": es}]),
+        ("LANGUAGE_NOT_PREFERRED", "external_references[0].description"))
+    # negative cases
+    add(base("tool", name="ExampleTool", description=nl, lang="zxx"))  # no linguistic content
+    add(base("tool", name="ShortDutch", description="Kwaadaardige software"))  # too short
+    add(base("indicator", name="ioc-text", pattern_type="stix", valid_from=created,
+             pattern="[ipv4-addr:value = '198.51.100.7']",
+             description="C2 198.51.100.7 hxxp://bad[.]example/x d41d8cd98f00b204e9800998ecf8427f "
+                         "indicator--6f1c2a7e-3b9d-4c51-8a0e-2d7f4b9c1e03 CVE-2024-12345 T1566.001"))
+    add(base("report", name="Example report", published=created, object_refs=[ident["id"]],
+             description=en + " See https://lhnetworks.nl/blog/een-nederlandse-titel-hier for the details."))
+    objs.append({"type": "language-content", "spec_version": "2.1", "id": sid("language-content"),
+                 "created": created, "modified": created, "object_ref": objs[1]["id"],
+                 "object_modified": created, "contents": {"nl": {"description": nl}}})
+    # only the latest version counts: Dutch in the old version, English in the new one
+    old = base("threat-actor", name="Example Actor", threat_actor_types=["spy"], description=nl)
+    new = {**old, "modified": ts(-1), "description": en}
+    objs.append(old)
+    add(new)
+    return objs, exp
+
+
 def compare_cases():
     """Two datasets A and B for `stix-dq compare` with one case per match outcome.
 
@@ -769,6 +833,8 @@ if __name__ == "__main__":
         json.dump(bundle(timeline_cases()[0]), open(out, "w"), indent=1)
     elif kind == "validator":
         json.dump(bundle(validator_cases()[0]), open(out, "w"), indent=1)
+    elif kind == "language":
+        json.dump(bundle(language_cases()[0]), open(out, "w"), indent=1, ensure_ascii=False)
     elif kind == "compare":
         objs_a, objs_b, _ = compare_cases()
         json.dump(bundle(objs_a), open(out, "w"), indent=1)
