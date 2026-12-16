@@ -741,6 +741,80 @@ def language_cases():
     return objs, exp
 
 
+def language_scope_cases():
+    """Prose outside description/content: campaign objective, goals, contact
+    information, marking statements, extension-definition descriptions, custom
+    properties (x_ and toplevel-property-extension) and property extensions, on SDOs
+    and SCOs. Returns (objects, expected) like language_cases()."""
+    ident = author()
+    created = ts(-30)
+
+    def base(kind, **kw):
+        return {"type": kind, "spec_version": "2.1", "id": sid(kind), "created": created,
+                "modified": created, "created_by_ref": ident["id"],
+                "object_marking_refs": [TLP1_GREEN], **kw}
+
+    def sco(kind, **kw):
+        return {"type": kind, "spec_version": "2.1", "id": sid(kind), **kw}
+
+    en = ("The group sends spear-phishing e-mails with malicious attachments to ministries "
+          "and research institutes in Europe.")
+    nl = ("De groep stuurt gerichte phishingmails met kwaadaardige bijlagen naar ministeries "
+          "en onderzoeksinstellingen in Europa.")
+    fr = ("Le groupe envoie des courriels d'hameçonnage ciblés avec des pièces jointes "
+          "malveillantes aux ministères européens.")
+    de = ("Die Gruppe verschickt gezielte Phishing-E-Mails mit schädlichen Anhängen an "
+          "Ministerien und Forschungsinstitute in Europa.")
+    es = ("El grupo envía correos electrónicos de phishing dirigidos con archivos adjuntos "
+          "maliciosos a ministerios europeos.")
+    ext_id = sid("extension-definition")
+    objs, exp = [ident], {}
+
+    def add(obj, *found):
+        objs.append(obj)
+        exp[obj["id"]] = set(found)
+        return obj
+
+    nf = "LANGUAGE_NOT_PREFERRED"
+    add(base("campaign", name="Example Campaign", objective=nl), (nf, "objective"))
+    add(base("intrusion-set", name="Example Set", goals=[en, fr]), (nf, "goals[1]"))
+    add(base("threat-actor", name="Example Actor", threat_actor_types=["spy"], goals=[de]),
+        (nf, "goals[0]"))
+    add(base("identity", name="Example CERT", identity_class="organization",
+             contact_information=nl), (nf, "contact_information"))
+    add(base("malware", name="ExampleRAT", is_family=True, x_opencti_description=nl,
+             x_example_analysis={"summary": {"text": de}, "score": 70, "verified": True}),
+        (nf, "x_opencti_description"), (nf, "x_example_analysis.summary.text"))
+    # custom property without x_ prefix (toplevel-property-extension), also with lang: en
+    add(base("indicator", name="ioc", pattern_type="stix", valid_from=created, lang="en",
+             pattern="[ipv4-addr:value = '198.51.100.7']", analyst_comment=es),
+        (nf, "analyst_comment"), ("LANGUAGE_TAG_MISMATCH", "lang"))
+    add(base("tool", name="ExampleTool", extensions={
+        ext_id: {"extension_type": "property-extension", "assessment": fr}}),
+        (nf, f"extensions.{ext_id}.assessment"))
+    add({"type": "marking-definition", "spec_version": "2.1", "id": sid("marking-definition"),
+         "created": created, "created_by_ref": ident["id"], "definition_type": "statement",
+         "definition": {"statement": nl}}, (nf, "definition.statement"))
+    add({"type": "extension-definition", "spec_version": "2.1", "id": ext_id,
+         "created": created, "modified": created, "created_by_ref": ident["id"],
+         "name": "Example extension", "schema": "https://example.org/schema.json",
+         "version": "1.0.0", "extension_types": ["property-extension"], "description": de},
+        (nf, "description"))
+    add(sco("domain-name", value="example.org", x_opencti_description=nl),
+        (nf, "x_opencti_description"))
+    # negative cases
+    add(base("malware", name=nl, aliases=[fr, de], is_family=True,
+             x_example_note=en, x_example_refs=[ident["id"]]))  # names, English, ids
+    add(base("location", name="Example HQ", country="NL", street_address=nl))  # address
+    add(base("opinion", opinion="strongly-disagree", explanation=en, object_refs=[ident["id"]]))
+    add(sco("email-message", is_multipart=False, subject=nl, body=fr))  # observed text
+    add(sco("file", name="archive.zip", extensions={"archive-ext": {"comment": nl}}))
+    add(base("tool", name="Deep", x_deep={"a": {"b": {"c": {"d": {"e": {"f": {"g": nl}}}}}}}))
+    add(base("course-of-action", name="Unlabelled", lang="zxx", x_example_text=nl,
+             extensions={ext_id: {"extension_type": "property-extension", "assessment": fr}}))
+    return objs, exp
+
+
 def compare_cases():
     """Two datasets A and B for `stix-dq compare` with one case per match outcome.
 

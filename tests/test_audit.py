@@ -940,6 +940,38 @@ def test_language_findings_hit_only_the_right_objects(tmp_path, workers):
 
 
 @needs_langid
+@pytest.mark.parametrize("workers", ["1", "2"])
+def test_language_check_covers_all_prose_but_not_names_or_observed_values(tmp_path, workers):
+    objs, expected = gen.language_scope_cases()
+    data = tmp_path / "scope.json"
+    data.write_text(json.dumps(gen.bundle(objs), ensure_ascii=False), encoding="utf-8")
+    summary, rows, _ = run_audit(tmp_path, data, extra=("--skip-schema", "--workers", workers))
+    found = {}
+    for r in rows:
+        if r["code"].startswith("LANGUAGE_"):
+            found.setdefault(r["object_id"], set()).add((r["code"], r["path"]))
+    for oid, want in expected.items():
+        assert found.get(oid, set()) == want, (oid, found.get(oid), want)
+    assert set(found) <= set(expected)
+    assert summary["language"]["texts"] == 11 and summary["language"]["objects"] == 10
+
+
+def test_language_spec_properties_match_the_oasis_schemas():
+    """Every property of the validator's STIX 2.1 schemas is a known spec property, so
+    that only custom properties are walked as free text."""
+    import stix2validator
+    from stix_data_quality.language import SPEC_PROPERTIES
+    base = Path(stix2validator.__file__).parent / "schemas-2.1" / "schemas"
+    missing = set()
+    for sub in ("sdos", "sros", "observables", "common"):
+        for f in (base / sub).glob("*.json"):
+            props = json.loads(f.read_text(encoding="utf-8")).get("allOf", [{}])
+            for part in props if isinstance(props, list) else [props]:
+                missing |= set(part.get("properties", {})) - SPEC_PROPERTIES
+    assert not missing, sorted(missing)
+
+
+@needs_langid
 def test_language_check_does_not_change_scores_and_can_be_switched_off(tmp_path):
     objs, _ = gen.language_cases()
     data = tmp_path / "lang.json"

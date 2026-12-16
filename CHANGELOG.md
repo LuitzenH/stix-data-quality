@@ -1,5 +1,25 @@
 # Changelog
 
+## 3.7.0 - unreleased
+
+- Language check covers all prose in a STIX file, on every object type: besides
+  descriptions, note content/abstract, opinion explanations and external reference
+  descriptions it now checks `campaign.objective`, `goals` of intrusion sets and threat
+  actors (per item, e.g. `goals[1]`), identity `contact_information`, the `statement` of
+  statement marking definitions, extension-definition descriptions, and every string in
+  custom properties (`x_...`, and properties of a toplevel-property-extension without
+  prefix) and in property extensions (`extensions.extension-definition--...`), also on
+  SCOs. Nested values are followed up to 6 levels; at most 200 texts per object.
+- Not checked, on purpose: names and aliases (too short), vocabularies and enums (the
+  `opinion` enum is no longer in the list), addresses, `*_ref(s)`, ids and hashes, and
+  observed values: SCO properties such as an e-mail body or subject and the predefined SCO
+  extensions (`archive-ext` comment, ...) are evidence, not the producer's text.
+  `language-content` stays skipped, `lang: zxx` still switches the check off per object.
+- A test keeps the list of STIX 2.1 property names in line with the OASIS schemas, so
+  only custom properties are walked as free text.
+- Regression against 3.6.0 (tools/compare_summaries.py): sample dataset and a generated
+  50,000-object dataset unchanged; scores unchanged; run time +2% on 50,000 objects.
+
 ## 3.6.0 - 2026-12-16
 
 - URL spelling, for `url:value` in observables and indicator patterns and for external

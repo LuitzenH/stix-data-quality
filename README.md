@@ -193,7 +193,7 @@ Descriptions, notes, opinions and other prose are expected in English (change wi
 
 | Code | Check |
 |---|---|
-| `LANGUAGE_NOT_PREFERRED` | `description`, `content`, `abstract`, `explanation`, `opinion`, `x_opencti_description`, `x_mitre_detection`/`x_mitre_detail` or an external reference `description` is in another language. The message names the language and the `lang` property, never the text itself. |
+| `LANGUAGE_NOT_PREFERRED` | A text in another language. Checked on every object type (SDOs, SROs, SCOs, marking and extension definitions): `description`, note `content`/`abstract`, opinion `explanation`, campaign `objective`, `goals` (per item), identity `contact_information`, external reference `description`, marking `definition.statement`, and every string in custom properties (`x_...` or without prefix) and in property extensions (`extensions.extension-definition--...`). The path says where, e.g. `goals[1]` or `x_example.summary.text`. The message names the language and the `lang` property, never the text itself. |
 | `LANGUAGE_TAG_MISMATCH` | `lang` says English, but the text is another language. |
 
 How it decides:
@@ -202,6 +202,7 @@ How it decides:
 - Before detection, URLs (also defanged), e-mail addresses, IP addresses, hashes, STIX IDs, CVE and ATT&CK IDs, file paths and code are removed. A text needs at least 40 letters and 6 words (15 letters in a non-Latin script such as Chinese or Cyrillic), so names, aliases and short labels are never judged.
 - A text only counts as another language when the classifier is confident it is *not* English (probability of English below 10% and of the other language at least 50%). Mixed texts, for example English with a Dutch quote, are left alone. Non-Latin text where the exact language is unsure is reported as an unidentified language with the best guess.
 - Objects with `lang: "zxx"` (no linguistic content) and `language-content` objects (which hold translations on purpose) are skipped. Only the latest version of an object counts.
+- Not checked: names and aliases, vocabularies and enums, addresses, ids, hashes and references, and observed values (SCO properties such as an e-mail body or subject, and the predefined SCO extensions such as `archive-ext`), which are evidence rather than the producer's text. Custom values are followed 6 levels deep, at most 200 texts per object.
 - `--no-language-check` switches it off. On 50,000 objects with long descriptions it adds about 5 seconds with two workers; identical texts are classified once.
 
 ## Report charts
