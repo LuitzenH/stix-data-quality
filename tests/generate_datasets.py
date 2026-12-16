@@ -482,6 +482,81 @@ def consistency_cases():
 
 
 # --------------------------------------------------------------------------
+def url_pattern_cases():
+    """URL spelling and pattern object paths: one case per finding plus negative cases.
+
+    Returns (objects, {x_case: set of expected codes}).
+    """
+    ident = author()
+    base_time = ts(-15)
+
+    def sco(case, value, **kw):
+        return {"type": "url", "spec_version": "2.1", "id": det_id("url", {"value": value}),
+                "value": value, "object_marking_refs": [TLP1_GREEN], "x_case": case, **kw}
+
+    def ind(case, pattern):
+        return {"type": "indicator", "spec_version": "2.1", "id": sid("indicator"),
+                "created": base_time, "modified": base_time, "created_by_ref": ident["id"],
+                "object_marking_refs": [TLP1_GREEN], "name": case, "pattern": pattern,
+                "pattern_type": "stix", "valid_from": base_time, "x_case": case}
+
+    def report(case, url):
+        return {"type": "report", "spec_version": "2.1", "id": sid("report"),
+                "created": base_time, "modified": base_time, "created_by_ref": ident["id"],
+                "object_marking_refs": [TLP1_GREEN], "name": case, "published": base_time,
+                "report_types": ["threat-report"], "object_refs": [ident["id"]],
+                "description": "Report with a link", "x_case": case,
+                "external_references": [{"source_name": "blog", "url": url}]}
+
+    sha256 = "5d41402abc4b2a76b9719d911017c592" * 2
+    objs = [ident,
+            sco("url-edge-lead", "|https://shop.example.nl/"),
+            sco("url-edge-trail", "https://shop.example.nl/a "),
+            sco("url-doubled", "https://https://shop.example.nl/"),
+            sco("url-scheme-dot", "http.//shop.example.nl/"),
+            sco("url-unencoded", "https://shop.example.nl/a b<c>"),
+            sco("url-pipe", "https://shop.example.nl/a|b"),
+            sco("url-defanged", "hxxps://shop[.]example.nl/"),
+            sco("neg-url-defanged-flag", "hxxps://shop[.]example.nl/x", defanged=True),
+            sco("neg-url-apostrophe", "https://shop.example.nl/it's"),
+            sco("neg-url-encoded", "https://shop.example.nl/a%20b?q=%7C"),
+            sco("neg-url-localhost", "http://localhost:8080/x"),
+            ind("ind-url-edge", "[url:value = ' https://shop.example.nl/']"),
+            ind("ind-url-localhost", "[url:value = 'http://localhost:8080/x']"),
+            ind("ind-path-type", "[hostname:value = 'shop.example.nl']"),
+            ind("ind-path-prop", "[url:valeu = 'https://shop.example.nl/']"),
+            ind("ind-path-ref", "[network-traffic:dst_ref.valeu = '198.51.100.7']"),
+            ind("ind-path-ext", "[file:extensions.'tcp-ext'.src_flags_hex = '02']"),
+            ind("ind-path-custom", "[x-acme-host:name = 'a' AND url:x_note = 'b']"),
+            ind("neg-ind-paths",
+                f"[file:hashes.'SHA-256' = '{sha256}' AND "
+                "file:extensions.'windows-pebinary-ext'.sections[*].name = '.text' AND "
+                "network-traffic:dst_ref.value = '198.51.100.7' AND "
+                "email-message:to_refs[*].value = 'info@shop.example.nl' AND "
+                "process:image_ref.name = 'tool.exe' AND "
+                "windows-registry-key:values[*].data = 'x']"),
+            report("extref-doubled", "https://https://shop.example.nl/r"),
+            report("neg-extref-ok", "https://shop.example.nl/r?id=1")]
+    expected = {
+        "url-edge-lead": {"URL_EDGE_CHARACTER"},
+        "url-edge-trail": {"URL_EDGE_CHARACTER"},
+        "url-doubled": {"URL_SCHEME_MALFORMED"},
+        "url-scheme-dot": {"URL_SCHEME_MALFORMED"},
+        "url-unencoded": {"URL_NOT_PERCENT_ENCODED"},
+        "url-pipe": {"URL_PIPE_CHARACTER"},
+        "url-defanged": {"URL_DEFANGED"},
+        "ind-url-edge": {"URL_EDGE_CHARACTER"},
+        "ind-url-localhost": {"FP_RESERVED_DOMAIN"},
+        "ind-path-type": {"PATTERN_OBJECT_TYPE_UNKNOWN"},
+        "ind-path-prop": {"PATTERN_PROPERTY_UNKNOWN"},
+        "ind-path-ref": {"PATTERN_PROPERTY_UNKNOWN"},
+        "ind-path-ext": {"PATTERN_PROPERTY_UNKNOWN"},
+        "ind-path-custom": {"PATTERN_CUSTOM_PATH"},
+        "extref-doubled": {"URL_SCHEME_MALFORMED"},
+    }
+    return objs, expected
+
+
 def validator_cases():
     """Interplay with the OASIS validator: crashing best-practice checks, checks that
     must stay active, and validator warnings that duplicate checks of this tool.
@@ -833,6 +908,8 @@ if __name__ == "__main__":
         json.dump(bundle(timeline_cases()[0]), open(out, "w"), indent=1)
     elif kind == "validator":
         json.dump(bundle(validator_cases()[0]), open(out, "w"), indent=1)
+    elif kind == "urls":
+        json.dump(bundle(url_pattern_cases()[0]), open(out, "w"), indent=1)
     elif kind == "language":
         json.dump(bundle(language_cases()[0]), open(out, "w"), indent=1, ensure_ascii=False)
     elif kind == "compare":

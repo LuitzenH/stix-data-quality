@@ -173,6 +173,14 @@ The report shows the distribution over these levels and, per indicator, how many
 | | `KILL_CHAIN_PHASE_UNKNOWN` | info | Phase that does not exist in `mitre-attack` (Enterprise ATT&CK v20.1 tactics plus names of earlier versions such as `defense-evasion`) or in the Lockheed Martin kill chain. |
 | | `KILL_CHAIN_FORMAT` | info | Phase not in lower case with hyphens. Only with `--skip-schema`; otherwise the OASIS validator reports it. |
 | Observable values | `OBSERVABLE_DOMAIN_INVALID`, `OBSERVABLE_EMAIL_INVALID`, `OBSERVABLE_URL_INVALID`, `OBSERVABLE_ASN_INVALID` | warning | Syntax of domain names, e-mail addresses, URLs (in SCOs and in indicator patterns) and AS numbers. |
+| URL spelling | `URL_EDGE_CHARACTER` | warning, urgent | A URL (`url:value` in an SCO or pattern, or an external reference URL) that starts with whitespace or one of `\| " ' \\ < > ` { } ^`, or ends with whitespace: a leftover from HTML, JSON, CSV or a log line, so the value never matches as written. |
+| | `URL_SCHEME_MALFORMED` | warning | Doubled scheme (`https://https://`, `http://http://`) or a misspelled one (`http.//`, `https.//`, `http:/`, `http//`). Replaces the generic "not a valid URL" message for these values. |
+| | `URL_NOT_PERCENT_ENCODED` | warning | `< > " \\ ` { } ^` or whitespace in the path, query or fragment; RFC 3986 requires them percent-encoded. An apostrophe is a valid URL character and is never reported. |
+| | `URL_PIPE_CHARACTER` | info | `\|` in the path or query. Not allowed unencoded either, but common in tracking and analytics URLs, so informational only. |
+| | `URL_DEFANGED` | warning | `hxxp://`, `[.]`, `(.)`, `[:]` ... in `url:value`: a defanged value never matches traffic. Not reported for SCOs with `defanged: true`. |
+| Pattern paths | `PATTERN_OBJECT_TYPE_UNKNOWN` | warning | Object type in a pattern that is not a STIX 2.1 cyber-observable, such as `hostname`, `user-agent`, `phone-number` or `text`; the finding names the STIX way where there is one (`hostname` → `domain-name:value`). stix2-patterns and the OASIS validator do not check this. |
+| | `PATTERN_PROPERTY_UNKNOWN` | warning | Property or extension that the type does not have in STIX 2.1 (`url:valeu`, `file:nmae`, `network-traffic:dst_ref.valeu`, `file:extensions.'tcp-ext'`), with a "did you mean" hint. References (`dst_ref`, `to_refs[*]`, ...) are followed to the types they may point to; dictionaries such as `hashes` and `request_header` are not checked further. Not an error: STIX does not forbid it, but the comparison never matches standard data. |
+| | `PATTERN_CUSTOM_PATH` | info | Custom object type (`x-...`), property (`x_...`) or extension (`extension-definition--...`, `x-...`). |
 | | `OBSERVABLE_TLD_UNKNOWN` | warning | Top-level domain that does not exist. Needs a TLD list: `--tld-list`, or automatically the MISP `tlds` list with `--misp-warninglists`. Reserved names (`.test`, `.local`, ...) are reported as false positives instead. |
 | Completeness | `INCOMPLETE_OBJECT` | info | Missing fields per type: threat actor (types, aliases, description), intrusion set (aliases, description), malware, tool and infrastructure (types, description), campaign (description, first_seen), attack pattern (description, kill chain phases), identity (identity_class; sectors for organisations), report, vulnerability, course of action and incident (description). |
 | Identities | `DUPLICATE_ENTITY_NAME` | info | Now also for identities with the same name. |
@@ -300,7 +308,8 @@ An example made from the synthetic test pair is in `examples/example-compare-rep
 | `FP_NON_PUBLIC_IP` | Indicator pattern matches a private, loopback, link-local, multicast, reserved, documentation or otherwise non-global IP range |
 | `FP_BROAD_CIDR` | CIDR broader than /16 (IPv4) or /32 (IPv6) |
 | `FP_EMPTY_FILE_HASH` | MD5/SHA-1/SHA-256/SHA-512 of an empty file |
-| `FP_RESERVED_DOMAIN` | Special-use names: `example.com/.net/.org`, `.test`, `.example`, `.invalid`, `.localhost`, `.local` (RFC 2606, 6761, 6762) |
+| `FP_RESERVED_DOMAIN` | Special-use names: `localhost`, `example.com/.net/.org`, `.test`, `.example`, `.invalid`, `.localhost`, `.local` (RFC 2606, 6761, 6762), also as the host of a URL (`http://localhost:8080/`) |
+| `URL_EDGE_CHARACTER` | URL that starts with whitespace or a stray character, or ends with whitespace (see URL spelling) |
 | `FP_WARNINGLIST` | Value on a warninglist (`--warninglist`, `--misp-warninglists`); the finding names the list |
 | `MARKING_MULTIPLE_TLP` | Object carries more than one TLP level |
 | `MARKING_NO_TLP` | Object has markings, but none of them is TLP (for example only PAP or a statement) |
@@ -522,6 +531,8 @@ src/stix_data_quality/
   warninglists.py  warninglists and false-positive checks
   overlap.py       duplicates, deterministic SCO IDs, multihash checks
   consistency.py   locations, vocabularies, references, kill chains, completeness
+  urls.py          how URLs are written (stray characters, schemes, encoding, defanging)
+  pattern_paths.py object paths in patterns against the STIX 2.1 observables
   worker.py        per-object checks for one batch (runs in worker processes)
   inputs.py        input discovery and streaming, OPSEC-safe file names
   store.py         disk-backed SQLite store

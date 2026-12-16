@@ -16,6 +16,7 @@ from .constants import (
     tlp_rank,
 )
 from .deps import stix_enums
+from .urls import BLOCKING, looks_defanged, url_findings
 
 
 # --------------------------------------------------------------------------
@@ -255,7 +256,10 @@ def external_reference_checks(obj, add_defer):
             if src in ATTACK_SOURCES and not ATTACK_ID_RE.fullmatch(ext_id):
                 add_defer("EXTREF_ATTACK_ID_INVALID", where,
                           f"'{ext_id}' is not a valid ATT&CK ID (e.g. T1059.001, TA0001)")
-        if isinstance(url, str):
+        found = url_findings(url) if isinstance(url, str) else []
+        for code, msg in found:
+            add_defer(code, f"{where}.url", msg)
+        if isinstance(url, str) and not BLOCKING & {c for c, _ in found}:
             try:
                 parts = urllib.parse.urlsplit(url.strip())
                 ok = parts.scheme in ("http", "https", "ftp") and bool(parts.netloc)
@@ -318,7 +322,8 @@ def domain_problem(host, tlds):
     except ValueError:
         pass
     labels = host.split(".")
-    if len(labels) < 2:
+    reserved = labels[-1] in RESERVED_TLDS or host in RESERVED_DOMAINS
+    if len(labels) < 2 and not reserved:  # 'localhost' is reserved, not a missing TLD
         return "has no top-level domain"
     for label in labels:
         try:
@@ -330,7 +335,7 @@ def domain_problem(host, tlds):
                 return f"label '{label[:40]}' is not valid"
         if not DOMAIN_LABEL_RE.fullmatch(label):
             return f"label '{label[:40]}' is not valid"
-    if labels[-1] in RESERVED_TLDS or host in RESERVED_DOMAINS:
+    if reserved:
         return None  # reported as FP_RESERVED_DOMAIN for indicators
     if tlds and labels[-1] not in tlds:
         try:
@@ -342,11 +347,20 @@ def domain_problem(host, tlds):
     return None
 
 
-def value_checks(kind, value, where, defer, tlds):
-    """Syntax of observable values (SCO value or indicator literal)."""
+def value_checks(kind, value, where, defer, tlds, defanged=False):
+    """Syntax of observable values (SCO value or indicator literal).
+
+    defanged: the SCO has defanged: true, so a defanged URL is expected there.
+    """
     if not isinstance(value, str):
         return
     v = value.strip()
+    if kind == "url":
+        found = url_findings(value, defanged_ok=defanged)
+        for code, msg in found:
+            defer(code, where, msg)
+        if BLOCKING & {c for c, _ in found} or (defanged and looks_defanged(value)):
+            return
     if kind == "domain-name":
         problem = domain_problem(v, tlds)
         if problem:

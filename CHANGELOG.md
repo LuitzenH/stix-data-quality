@@ -1,5 +1,25 @@
 # Changelog
 
+## 3.6.0 - 2026-12-16
+
+- URL spelling, for `url:value` in observables and indicator patterns and for external
+  reference URLs: `URL_EDGE_CHARACTER` (urgent warning: starts with whitespace or one of
+  `| " ' \\ < > ` { } ^`, or ends with whitespace), `URL_SCHEME_MALFORMED` (doubled scheme
+  such as `https://https://`, or `http.//`, `https.//`, `http:/`), `URL_NOT_PERCENT_ENCODED`
+  (`< > " \\ ` { } ^` or whitespace in the path or query), `URL_PIPE_CHARACTER` (info) and
+  `URL_DEFANGED` (`hxxp`, `[.]` ...; not for SCOs with `defanged: true`). An apostrophe is a
+  valid URL character and is not reported. These replace the generic, sometimes misleading
+  `OBSERVABLE_URL_INVALID`/`EXTREF_URL_INVALID` message for the same value.
+- `localhost` (also as a URL host, e.g. `http://localhost:8080/`) is treated as a reserved
+  name: `FP_RESERVED_DOMAIN` for indicators instead of "host has no top-level domain".
+- Pattern object paths are checked against the STIX 2.1 cyber-observables and their
+  predefined extensions (neither stix2-patterns nor the OASIS validator does this):
+  `PATTERN_OBJECT_TYPE_UNKNOWN` (e.g. `hostname`, `user-agent`, with the STIX alternative),
+  `PATTERN_PROPERTY_UNKNOWN` (e.g. `url:valeu`, with a "did you mean"), both warnings, and
+  `PATTERN_CUSTOM_PATH` (info) for `x-`/`x_`/extension-definition paths. A test keeps the
+  table in line with the STIX 2.1 JSON schemas shipped with the OASIS validator.
+- Regression tests for all of the above (positive and negative cases, 1 and 2 workers).
+
 ## 3.5.0 - 2026-12-16
 
 - Language check (low priority): descriptions, note content/abstract, opinion

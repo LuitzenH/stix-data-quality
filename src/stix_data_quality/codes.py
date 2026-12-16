@@ -112,6 +112,14 @@ CODE_INFO = {
     "OBSERVABLE_EMAIL_INVALID": ("consistency", "E-mail address is not valid"),
     "OBSERVABLE_URL_INVALID": ("consistency", "URL is not valid"),
     "OBSERVABLE_ASN_INVALID": ("consistency", "AS number out of range"),
+    "URL_EDGE_CHARACTER": ("consistency", "URL starts or ends with whitespace or a stray character"),
+    "URL_SCHEME_MALFORMED": ("consistency", "URL with a doubled or misspelled scheme"),
+    "URL_NOT_PERCENT_ENCODED": ("consistency", "URL path or query has characters that must be percent-encoded"),
+    "URL_PIPE_CHARACTER": ("consistency", "URL path or query contains '|'"),
+    "URL_DEFANGED": ("consistency", "URL value is defanged"),
+    "PATTERN_OBJECT_TYPE_UNKNOWN": ("consistency", "Pattern uses an object type that is not in STIX 2.1"),
+    "PATTERN_PROPERTY_UNKNOWN": ("consistency", "Pattern uses a property or extension that is not in STIX 2.1"),
+    "PATTERN_CUSTOM_PATH": ("consistency", "Pattern uses a custom object type, property or extension"),
     "INCOMPLETE_OBJECT": ("completeness", "Object misses fields analysts expect"),
     # low priority (end of the report)
     "LANGUAGE_NOT_PREFERRED": ("language", "Text is not in the preferred language (English)"),
@@ -124,7 +132,7 @@ URGENT_CODES = {
     "MARKING_RELATIONSHIP_LEAK", "MARKING_CONTAINER_MISMATCH", "INDICATOR_EXPIRED",
     "INDICATOR_STALE", "INDICATOR_THIN_CONTEXT", "RELATIONSHIP_TYPE_UNEXPECTED", "RELATIONSHIP_SELF",
     "RELATIONSHIP_TO_REVOKED", "INDICATOR_DUPLICATE", "SCO_DUPLICATE",
-    "HASH_PAIRING_CONFLICT", "INDICATOR_OBSERVABLE_MISMATCH",
+    "HASH_PAIRING_CONFLICT", "INDICATOR_OBSERVABLE_MISMATCH", "URL_EDGE_CHARACTER",
 }
 RECOMMENDATION_CODES = {
     "CONFIDENCE_MISSING", "DUPLICATE_ENTITY_NAME",
@@ -161,6 +169,8 @@ WARNING_CODES = {
     "EXTREF_ATTACK_ID_INVALID", "EXTREF_URL_INVALID", "KILL_CHAIN_NAME_VARIANT",
     "OBSERVABLE_DOMAIN_INVALID", "OBSERVABLE_TLD_UNKNOWN", "OBSERVABLE_EMAIL_INVALID",
     "OBSERVABLE_URL_INVALID", "OBSERVABLE_ASN_INVALID",
+    "URL_SCHEME_MALFORMED", "URL_NOT_PERCENT_ENCODED", "URL_DEFANGED",
+    "PATTERN_OBJECT_TYPE_UNKNOWN", "PATTERN_PROPERTY_UNKNOWN",
 }
 
 
@@ -201,6 +211,14 @@ CODE_ADVICE = {
     "VULN_CVE_REFERENCE_MISSING": "Add an external reference with source_name 'cve' and the CVE ID as external_id.",
     "KILL_CHAIN_PHASE_UNKNOWN": "Use a phase name of this kill chain (for ATT&CK: the tactic short name, e.g. initial-access).",
     "KILL_CHAIN_FORMAT": "Write kill chain names and phases in lower case with hyphens.",
+    "URL_EDGE_CHARACTER": "Remove the stray character or whitespace; usually a leftover from HTML, JSON, CSV or a log line. As written the value never matches.",
+    "URL_SCHEME_MALFORMED": "Write the scheme once and as scheme:// (e.g. https://); usually a copy/paste or parser error.",
+    "URL_NOT_PERCENT_ENCODED": "Percent-encode the characters (space = %20, < = %3C, > = %3E, \" = %22, \\ = %5C, ` = %60, { = %7B, } = %7D, ^ = %5E) the way they appear on the wire.",
+    "URL_PIPE_CHARACTER": "Usually harmless; '|' is sent as %7C, so write it that way if matching depends on it.",
+    "URL_DEFANGED": "Store the real value and set defanged: true where needed; a defanged pattern or observable never matches traffic.",
+    "PATTERN_OBJECT_TYPE_UNKNOWN": "Use a STIX 2.1 cyber-observable type (e.g. domain-name instead of hostname); define custom types with an extension-definition.",
+    "PATTERN_PROPERTY_UNKNOWN": "Correct the property name; custom properties start with x_ or belong to an extension-definition.",
+    "PATTERN_CUSTOM_PATH": "No fix needed if consumers know the custom type or property; standard tools ignore it.",
     "INCOMPLETE_OBJECT": "Fill in the missing fields; they are what analysts search and filter on.",
     "VALUE_MULTIPLE_SOURCES": "No fix needed: independent sources confirm the value. Useful for confidence scoring.",
     "CONFIDENCE_MISSING": "Set confidence (0-100) so consumers can weigh and filter the intelligence.",

@@ -996,3 +996,122 @@ def test_language_text_cleaning():
         assert noise not in cleaned, (noise, cleaned)
     assert not long_enough(cleaned)
     assert clean_text("[the report](https://example.org/x) says") == "the report says"
+
+
+# --------------------------------------------------------------------------
+# URL spelling and pattern object paths
+# --------------------------------------------------------------------------
+
+URL_PATH_CODES = {"URL_EDGE_CHARACTER", "URL_SCHEME_MALFORMED", "URL_NOT_PERCENT_ENCODED",
+                  "URL_PIPE_CHARACTER", "URL_DEFANGED", "PATTERN_OBJECT_TYPE_UNKNOWN",
+                  "PATTERN_PROPERTY_UNKNOWN", "PATTERN_CUSTOM_PATH", "OBSERVABLE_URL_INVALID",
+                  "EXTREF_URL_INVALID", "FP_RESERVED_DOMAIN"}
+
+
+@pytest.mark.parametrize("workers", ["1", "2"])
+def test_url_and_pattern_path_checks_hit_only_the_right_objects(tmp_path, workers):
+    objs, expected = gen.url_pattern_cases()
+    data, tlds = tmp_path / "urls.json", tmp_path / "tlds.txt"
+    json.dump(gen.bundle(objs), open(data, "w"))
+    tlds.write_text("NL\nCOM\n")
+    summary, rows, _ = run_audit(tmp_path, data, extra=(
+        "--skip-schema", "--tld-list", str(tlds), "--workers", workers))
+    case = {o["id"]: o.get("x_case") for o in objs}
+    found = {}
+    for r in rows:
+        if r["code"] in URL_PATH_CODES:
+            found.setdefault(case.get(r["object_id"]), set()).add(r["code"])
+    assert found == expected
+    sev = {(r["code"], r["severity"], r["priority"]) for r in rows if r["code"] in URL_PATH_CODES}
+    assert ("URL_EDGE_CHARACTER", "warning", "urgent") in sev
+    assert ("URL_PIPE_CHARACTER", "info", "standard") in sev
+    assert ("PATTERN_CUSTOM_PATH", "info", "standard") in sev
+    assert ("PATTERN_PROPERTY_UNKNOWN", "warning", "standard") in sev
+    msgs = {r["message"] for r in rows}
+    assert any("did you mean 'value'" in m for m in msgs)
+    assert any("(use domain-name:value)" in m for m in msgs)
+    # informational findings never lower the consistency score
+    assert "URL_PIPE_CHARACTER" not in {x["code"] for x in summary["urgent_fixes"]}
+
+
+def test_url_findings_unit():
+    from stix_data_quality.urls import url_findings
+
+    def codes(v, **kw):
+        return {c for c, _ in url_findings(v, **kw)}
+    assert codes("https://https://shop.example.nl/") == {"URL_SCHEME_MALFORMED"}
+    assert codes("http://http://shop.example.nl/") == {"URL_SCHEME_MALFORMED"}
+    assert codes("https.//shop.example.nl/") == {"URL_SCHEME_MALFORMED"}
+    assert codes("http:/shop.example.nl/") == {"URL_SCHEME_MALFORMED"}
+    for ch in '|"\'\\<>`{}^ \t':
+        assert "URL_EDGE_CHARACTER" in codes(ch + "https://shop.example.nl/"), repr(ch)
+    assert codes("https://shop.example.nl/x\n") == {"URL_EDGE_CHARACTER"}
+    for ch in '<>"\\`{}^ ':
+        assert codes(f"https://shop.example.nl/a{ch}b") == {"URL_NOT_PERCENT_ENCODED"}, repr(ch)
+    assert codes("https://shop.example.nl/a|b") == {"URL_PIPE_CHARACTER"}
+    assert codes("hxxp://shop.example.nl/") == {"URL_DEFANGED"}
+    assert codes("https://shop(.)example.nl/") == {"URL_DEFANGED"}
+    assert codes("hxxp://shop.example.nl/", defanged_ok=True) == set()
+    # valid URLs: apostrophe (RFC 3986 sub-delim), encoded characters, ports, case
+    for ok in ("https://shop.example.nl/it's", "https://shop.example.nl/a%20b%7Cc",
+               "HTTPS://Shop.Example.nl:8443/a?b=c&d=e#f", "ftp://files.example.nl/a.zip",
+               "https://shop.example.nl/a'b'", "https://198.51.100.7/x"):
+        assert codes(ok) == set(), ok
+
+
+def test_pattern_path_unit():
+    from stix_data_quality.pattern_paths import check_path
+    from stix_data_quality.patterns import analyze_pattern
+
+    def code(pattern):
+        _, info = analyze_pattern(pattern)
+        hits = [check_path(t, p) for t, p, _, _ in info["comparisons"]]
+        return {h[0] if h else None for h in hits}
+    assert code("[url:value = 'a']") == {None}
+    assert code("[hostname:value = 'a']") == {"PATTERN_OBJECT_TYPE_UNKNOWN"}
+    for t in ("phone-number", "text", "user-agent"):
+        assert code(f"[{t}:value = 'a']") == {"PATTERN_OBJECT_TYPE_UNKNOWN"}
+    assert code("[file:nmae = 'a']") == {"PATTERN_PROPERTY_UNKNOWN"}
+    assert code("[file:hashes.MD5 = '5d41402abc4b2a76b9719d911017c592']") == {None}
+    assert code("[file:hashes.SSDEEP = '3:a:b']") == {None}
+    assert code("[file:parent_directory_ref.path = 'C:\\\\tmp']") == {None}
+    assert code("[file:parent_directory_ref.name = 'a']") == {"PATTERN_PROPERTY_UNKNOWN"}
+    assert code("[file:extensions.'ntfs-ext'.alternate_data_streams[0].name = 'a']") == {None}
+    assert code("[file:extensions.'ntfs-ext'.alternate_data_streams[0].nmae = 'a']") == \
+        {"PATTERN_PROPERTY_UNKNOWN"}
+    assert code("[process:extensions.'windows-service-ext'.service_dll_refs[*].name = 'a']") == {None}
+    assert code("[network-traffic:extensions.'http-request-ext'.request_header.'User-Agent' = 'a']") \
+        == {None}
+    assert code("[user-account:extensions.'unix-account-ext'.shell = 'a']") == {None}
+    assert code("[x509-certificate:x509_v3_extensions.key_usage = 'a']") == {None}
+    assert code("[email-message:body_multipart[*].body_raw_ref.name = 'a']") == {None}
+    assert code("[file:contains_refs[*].value = 'a']") == {None}
+    assert code("[x-acme:value = 'a']") == {"PATTERN_CUSTOM_PATH"}
+    assert code("[url:x_score = 1]") == {"PATTERN_CUSTOM_PATH"}
+    assert code("[file:extensions.'extension-definition--4527e5de-8572-446a-a57a-706f15467461'"
+                ".foo = 'a']") == {"PATTERN_CUSTOM_PATH"}
+
+
+def test_pattern_path_table_matches_the_oasis_schemas():
+    """Every property in the validator's STIX 2.1 SCO schemas is in the table, and
+    every property in the table occurs in that type's schema."""
+    import stix2validator
+    from stix_data_quality.pattern_paths import COMMON, EXTENSIONS, SCO_PROPERTIES
+    base = Path(stix2validator.__file__).parent / "schemas-2.1" / "schemas" / "observables"
+    files = {f.stem: f for f in base.glob("*.json")}
+    assert set(files) == set(SCO_PROPERTIES)
+    for kind, f in files.items():
+        schema = json.loads(f.read_text(encoding="utf-8"))
+        text = f.read_text(encoding="utf-8")
+        props = set(schema.get("properties", {}))
+        for part in schema.get("allOf", []):
+            props |= set(part.get("properties", {}))
+        table = set(SCO_PROPERTIES[kind]) | set(COMMON)
+        assert props <= table, (kind, props - table)
+        for name in SCO_PROPERTIES[kind]:
+            assert f'"{name}"' in text, (kind, name)
+        all_text = "".join(x.read_text(encoding="utf-8") for x in files.values())
+        for ext, props_ in EXTENSIONS.get(kind, {}).items():
+            assert ext in text or ext in all_text, (kind, ext)
+            for name in props_:
+                assert f'"{name}"' in all_text, (kind, ext, name)

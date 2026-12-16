@@ -41,6 +41,7 @@ from .overlap import (
     normalise_value,
 )
 from .language import language_checks
+from .pattern_paths import check_path
 from .warninglists import false_positive_checks
 
 
@@ -308,12 +309,23 @@ def process_batch(file_no, batch):
                       f"reference with source_name 'cve'")
         kill_chain_checks(obj, defer, _SKIP_SCHEMA)
         if kind in ("domain-name", "email-addr", "url"):
-            value_checks(kind, obj.get("value"), "value", defer, tlds)
+            value_checks(kind, obj.get("value"), "value", defer, tlds,
+                         defanged=obj.get("defanged") is True)
         if kind == "autonomous-system":
             num = obj.get("number")
             if not isinstance(num, int) or isinstance(num, bool) or not 0 <= num <= 4294967295:
                 defer("OBSERVABLE_ASN_INVALID", "number", f"{num!r} is not a valid AS number")
         if kind == "indicator":
+            info = pattern_info.get("info") or {}
+            seen_paths = set()
+            for otype, ppath, _op, _lit in info.get("comparisons", ()):
+                key = (otype, tuple(p for p in ppath if isinstance(p, (str, int))))
+                if key in seen_paths:
+                    continue
+                seen_paths.add(key)
+                hit = check_path(otype, ppath)
+                if hit:
+                    defer(hit[0], "pattern", hit[1])
             for path, val in pattern_values:
                 low = path.lower()
                 if low in ("domain-name:value", "email-addr:value", "url:value"):
