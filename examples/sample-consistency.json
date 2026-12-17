@@ -13,7 +13,7 @@
    "sectors": [
     "technology"
    ],
-   "contact_information": "https://lhnetworks.nl"
+   "contact_information": "https://www.lhnetworks.nl"
   },
   {
    "type": "location",
@@ -272,7 +272,7 @@
     "marking-definition--34098fce-860f-48ae-8e50-ebd3cc5e41da"
    ],
    "x_case": "extref-cve-invalid",
-   "name": "CVE-2024-1234",
+   "name": "CVE-2099-1234",
    "description": "Vulnerability with a malformed CVE reference",
    "external_references": [
     {
@@ -292,12 +292,12 @@
     "marking-definition--34098fce-860f-48ae-8e50-ebd3cc5e41da"
    ],
    "x_case": "vuln-cve-missing",
-   "name": "CVE-2023-9999",
+   "name": "CVE-2099-9999",
    "description": "Vulnerability without a CVE reference",
    "external_references": [
     {
      "source_name": "vendor",
-     "url": "https://lhnetworks.nl/a"
+     "url": "https://example.nl/a"
     }
    ]
   },
@@ -350,7 +350,7 @@
    "external_references": [
     {
      "source_name": "blog",
-     "url": "lhnetworks.nl/report"
+     "url": "example.nl/report"
     }
    ]
   },
@@ -371,11 +371,11 @@
    "external_references": [
     {
      "source_name": "blog",
-     "url": "https://lhnetworks.nl/c"
+     "url": "https://example.nl/c"
     },
     {
      "source_name": "blog",
-     "url": "https://lhnetworks.nl/c"
+     "url": "https://example.nl/c"
     }
    ]
   },
@@ -516,12 +516,12 @@
   {
    "type": "domain-name",
    "spec_version": "2.1",
-   "id": "domain-name--1ecfeb1b-a189-5726-aed2-37c04f650d4e",
+   "id": "domain-name--360c34af-d776-5201-b8bc-c33bde3c4cbf",
    "x_case": "obs-domain-invalid",
    "object_marking_refs": [
     "marking-definition--34098fce-860f-48ae-8e50-ebd3cc5e41da"
    ],
-   "value": "bad..lhnetworks.nl"
+   "value": "bad..example.nl"
   },
   {
    "type": "domain-name",
@@ -546,12 +546,12 @@
   {
    "type": "url",
    "spec_version": "2.1",
-   "id": "url--4027d3e6-2dca-56ed-b651-059875bc1915",
+   "id": "url--20597ae5-482e-5cd6-a866-115a8270ffe1",
    "x_case": "obs-url-invalid",
    "object_marking_refs": [
     "marking-definition--34098fce-860f-48ae-8e50-ebd3cc5e41da"
    ],
-   "value": "lhnetworks.nl/path"
+   "value": "example.nl/path"
   },
   {
    "type": "autonomous-system",
@@ -566,12 +566,12 @@
   {
    "type": "domain-name",
    "spec_version": "2.1",
-   "id": "domain-name--ad6524f8-c3cb-530e-b7df-5326ec3acc5c",
+   "id": "domain-name--740816a9-5110-5ee8-b097-b0cfdde15ced",
    "x_case": "neg-obs-valid",
    "object_marking_refs": [
     "marking-definition--34098fce-860f-48ae-8e50-ebd3cc5e41da"
    ],
-   "value": "www.lhnetworks.nl"
+   "value": "www.example.nl"
   },
   {
    "type": "threat-actor",
@@ -617,7 +617,7 @@
    "sectors": [
     "technology"
    ],
-   "contact_information": "https://lhnetworks.nl",
+   "contact_information": "https://example.nl",
    "x_case": "identity-dup-1"
   },
   {
@@ -631,7 +631,7 @@
    "sectors": [
     "technology"
    ],
-   "contact_information": "https://lhnetworks.nl",
+   "contact_information": "https://example.nl",
    "x_case": "identity-dup-2"
   }
  ]

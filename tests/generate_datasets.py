@@ -40,7 +40,7 @@ def author():
     return {"type": "identity", "spec_version": "2.1", "id": sid("identity"),
             "created": ts(-60), "modified": ts(-60), "name": "LH Networks B.V.",
             "identity_class": "organization", "sectors": ["technology"],
-            "contact_information": "https://lhnetworks.nl"}
+            "contact_information": "https://www.lhnetworks.nl"}
 
 
 # --------------------------------------------------------------------------
@@ -102,7 +102,7 @@ def basic():
 def checks():
     ident = author()
     ident["object_marking_refs"] = [TLP1_GREEN]
-    ext = [{"source_name": "lh-networks", "url": "https://lhnetworks.nl/",
+    ext = [{"source_name": "example-vendor", "url": "https://example.nl/",
             "hashes": {"SHA-256": "a" * 64}}]
 
     def obj(kind, marks=(TLP1_GREEN,), **kw):
@@ -302,8 +302,8 @@ def overlap_cases():
     objs += [ind("multi-src-a", "[ipv6-addr:value = '2001:DB8:0:0::1']"),
              ind("multi-src-b", "[ipv6-addr:value = '2001:db8::1']", who=author_b)]
     # 3. SCO_DUPLICATE (+ SCO_ID_NOT_DETERMINISTIC on the random one)
-    objs += [sco("sco-dup-det", "domain-name", value="dup.lhnetworks.nl"),
-             sco("sco-dup-random", "domain-name", deterministic=False, value="dup.lhnetworks.nl")]
+    objs += [sco("sco-dup-det", "domain-name", value="dup.example.nl"),
+             sco("sco-dup-random", "domain-name", deterministic=False, value="dup.example.nl")]
     # 4. HASH_COVERED_BY_MULTIHASH: single SHA256 covered by an OR multihash
     objs += [ind("multihash", f"[file:hashes.MD5 = '{md5}' OR file:hashes.'SHA-1' = '{sha1}' "
                               f"OR file:hashes.'SHA-256' = '{sha_a}']"),
@@ -316,9 +316,9 @@ def overlap_cases():
                  f"[file:hashes.MD5 = '{md5_x}'] OR [file:hashes.'SHA-256' = '{sha_c}']")]
     # --- negative cases -------------------------------------------------------
     # a. same SCO value, different authors -> no SCO_DUPLICATE (multiple sources instead)
-    objs += [sco("neg-sco-author-a", "url", value="https://lhnetworks.nl/a",
+    objs += [sco("neg-sco-author-a", "url", value="https://example.nl/a",
                  x_opencti_created_by_ref=author_a["id"]),
-             sco("neg-sco-author-b", "url", deterministic=False, value="https://lhnetworks.nl/a",
+             sco("neg-sco-author-b", "url", deterministic=False, value="https://example.nl/a",
                  x_opencti_created_by_ref=author_b["id"])]
     # b. AND pattern with hashes is not a multihash: nothing covered, no conflict
     md5_and, sha_and = "6" * 31 + "a", "7" * 63 + "b"
@@ -403,23 +403,23 @@ def consistency_cases():
              sdo("rel-2", "relationship", relationship_type="based-on", source_ref=ind_ok["id"],
                  target_ref=v6_obs["id"])]
     # --- external references, CVE, ATT&CK
-    objs += [sdo("extref-cve-invalid", "vulnerability", name="CVE-2024-1234",
+    objs += [sdo("extref-cve-invalid", "vulnerability", name="CVE-2099-1234",
                  description="Vulnerability with a malformed CVE reference",
                  external_references=[{"source_name": "cve", "external_id": "CVE-24-1"}]),
-             sdo("vuln-cve-missing", "vulnerability", name="CVE-2023-9999",
+             sdo("vuln-cve-missing", "vulnerability", name="CVE-2099-9999",
                  description="Vulnerability without a CVE reference",
-                 external_references=[{"source_name": "vendor", "url": "https://lhnetworks.nl/a"}]),
+                 external_references=[{"source_name": "vendor", "url": "https://example.nl/a"}]),
              sdo("extref-attack-invalid", "attack-pattern", name="Phishing",
                  description="Phishing technique", kill_chain_phases=phases,
                  external_references=[{"source_name": "mitre-attack", "external_id": "T12345"}]),
              sdo("extref-url-invalid", "report", name="Report", published=base_time,
                  report_types=["threat-report"], object_refs=[ident["id"]],
                  description="Report with a broken link",
-                 external_references=[{"source_name": "blog", "url": "lhnetworks.nl/report"}]),
+                 external_references=[{"source_name": "blog", "url": "example.nl/report"}]),
              sdo("extref-dup", "campaign", name="Campaign", description="Campaign",
                  first_seen=base_time,
-                 external_references=[{"source_name": "blog", "url": "https://lhnetworks.nl/c"},
-                                      {"source_name": "blog", "url": "https://lhnetworks.nl/c"}]),
+                 external_references=[{"source_name": "blog", "url": "https://example.nl/c"},
+                                      {"source_name": "blog", "url": "https://example.nl/c"}]),
              sdo("extref-source-variant", "attack-pattern", name="Valid accounts",
                  description="Valid accounts technique", kill_chain_phases=phases,
                  external_references=[{"source_name": "MITRE ATT&CK", "external_id": "T1078"}])]
@@ -441,12 +441,12 @@ def consistency_cases():
                  kill_chain_phases=[{"kill_chain_name": "mitre-attack", "phase_name": "defense-evasion"},
                                     {"kill_chain_name": "mitre-attack", "phase_name": "stealth"}])]
     # --- observable values
-    objs += [sco("obs-domain-invalid", "domain-name", value="bad..lhnetworks.nl"),
+    objs += [sco("obs-domain-invalid", "domain-name", value="bad..example.nl"),
              sco("obs-tld-unknown", "domain-name", value="evil.notatld"),
              sco("obs-email-invalid", "email-addr", value="not-an-email"),
-             sco("obs-url-invalid", "url", value="lhnetworks.nl/path"),
+             sco("obs-url-invalid", "url", value="example.nl/path"),
              sco("obs-asn-invalid", "autonomous-system", number=5000000000),
-             sco("neg-obs-valid", "domain-name", value="www.lhnetworks.nl")]
+             sco("neg-obs-valid", "domain-name", value="www.example.nl")]
     # --- completeness and duplicate identities
     objs += [sdo("incomplete", "threat-actor", name="Unknown actor"),
              sdo("neg-complete", "threat-actor", name="Known actor", threat_actor_types=["crime-syndicate"],
@@ -727,9 +727,9 @@ def language_cases():
     add(base("indicator", name="ioc-text", pattern_type="stix", valid_from=created,
              pattern="[ipv4-addr:value = '198.51.100.7']",
              description="C2 198.51.100.7 hxxp://bad[.]example/x d41d8cd98f00b204e9800998ecf8427f "
-                         "indicator--6f1c2a7e-3b9d-4c51-8a0e-2d7f4b9c1e03 CVE-2024-12345 T1566.001"))
+                         "indicator--6f1c2a7e-3b9d-4c51-8a0e-2d7f4b9c1e03 CVE-2099-12345 T1566.001"))
     add(base("report", name="Example report", published=created, object_refs=[ident["id"]],
-             description=en + " See https://lhnetworks.nl/blog/een-nederlandse-titel-hier for the details."))
+             description=en + " See https://example.nl/blog/een-nederlandse-titel-hier for the details."))
     objs.append({"type": "language-content", "spec_version": "2.1", "id": sid("language-content"),
                  "created": created, "modified": created, "object_ref": objs[1]["id"],
                  "object_modified": created, "contents": {"nl": {"description": nl}}})

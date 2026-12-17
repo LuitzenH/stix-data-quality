@@ -13,7 +13,7 @@
    "sectors": [
     "technology"
    ],
-   "contact_information": "https://lhnetworks.nl",
+   "contact_information": "https://www.lhnetworks.nl",
    "object_marking_refs": [
     "marking-definition--34098fce-860f-48ae-8e50-ebd3cc5e41da"
    ]
@@ -107,8 +107,8 @@
    "confidence": 80,
    "external_references": [
     {
-     "source_name": "lh-networks",
-     "url": "https://lhnetworks.nl/",
+     "source_name": "example-vendor",
+     "url": "https://example.nl/",
      "hashes": {
       "SHA-256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
      }
@@ -146,8 +146,8 @@
    "confidence": 80,
    "external_references": [
     {
-     "source_name": "lh-networks",
-     "url": "https://lhnetworks.nl/",
+     "source_name": "example-vendor",
+     "url": "https://example.nl/",
      "hashes": {
       "SHA-256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
      }
@@ -185,8 +185,8 @@
    "confidence": 80,
    "external_references": [
     {
-     "source_name": "lh-networks",
-     "url": "https://lhnetworks.nl/",
+     "source_name": "example-vendor",
+     "url": "https://example.nl/",
      "hashes": {
       "SHA-256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
      }
@@ -224,8 +224,8 @@
    "confidence": 80,
    "external_references": [
     {
-     "source_name": "lh-networks",
-     "url": "https://lhnetworks.nl/",
+     "source_name": "example-vendor",
+     "url": "https://example.nl/",
      "hashes": {
       "SHA-256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
      }
@@ -263,8 +263,8 @@
    "confidence": 80,
    "external_references": [
     {
-     "source_name": "lh-networks",
-     "url": "https://lhnetworks.nl/",
+     "source_name": "example-vendor",
+     "url": "https://example.nl/",
      "hashes": {
       "SHA-256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
      }
@@ -302,8 +302,8 @@
    "confidence": 80,
    "external_references": [
     {
-     "source_name": "lh-networks",
-     "url": "https://lhnetworks.nl/",
+     "source_name": "example-vendor",
+     "url": "https://example.nl/",
      "hashes": {
       "SHA-256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
      }
@@ -341,8 +341,8 @@
    "confidence": 80,
    "external_references": [
     {
-     "source_name": "lh-networks",
-     "url": "https://lhnetworks.nl/",
+     "source_name": "example-vendor",
+     "url": "https://example.nl/",
      "hashes": {
       "SHA-256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
      }
@@ -381,8 +381,8 @@
    "confidence": 80,
    "external_references": [
     {
-     "source_name": "lh-networks",
-     "url": "https://lhnetworks.nl/",
+     "source_name": "example-vendor",
+     "url": "https://example.nl/",
      "hashes": {
       "SHA-256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
      }
@@ -420,8 +420,8 @@
    "confidence": 80,
    "external_references": [
     {
-     "source_name": "lh-networks",
-     "url": "https://lhnetworks.nl/",
+     "source_name": "example-vendor",
+     "url": "https://example.nl/",
      "hashes": {
       "SHA-256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
      }
@@ -459,8 +459,8 @@
    "confidence": 80,
    "external_references": [
     {
-     "source_name": "lh-networks",
-     "url": "https://lhnetworks.nl/",
+     "source_name": "example-vendor",
+     "url": "https://example.nl/",
      "hashes": {
       "SHA-256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
      }
@@ -497,8 +497,8 @@
    "confidence": 80,
    "external_references": [
     {
-     "source_name": "lh-networks",
-     "url": "https://lhnetworks.nl/",
+     "source_name": "example-vendor",
+     "url": "https://example.nl/",
      "hashes": {
       "SHA-256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
      }
@@ -535,8 +535,8 @@
    ],
    "external_references": [
     {
-     "source_name": "lh-networks",
-     "url": "https://lhnetworks.nl/",
+     "source_name": "example-vendor",
+     "url": "https://example.nl/",
      "hashes": {
       "SHA-256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
      }
@@ -574,8 +574,8 @@
    "confidence": 80,
    "external_references": [
     {
-     "source_name": "lh-networks",
-     "url": "https://lhnetworks.nl/",
+     "source_name": "example-vendor",
+     "url": "https://example.nl/",
      "hashes": {
       "SHA-256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
      }
@@ -613,8 +613,8 @@
    "confidence": 80,
    "external_references": [
     {
-     "source_name": "lh-networks",
-     "url": "https://lhnetworks.nl/",
+     "source_name": "example-vendor",
+     "url": "https://example.nl/",
      "hashes": {
       "SHA-256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
      }
@@ -652,8 +652,8 @@
    "confidence": 80,
    "external_references": [
     {
-     "source_name": "lh-networks",
-     "url": "https://lhnetworks.nl/",
+     "source_name": "example-vendor",
+     "url": "https://example.nl/",
      "hashes": {
       "SHA-256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
      }
@@ -691,8 +691,8 @@
    "confidence": 80,
    "external_references": [
     {
-     "source_name": "lh-networks",
-     "url": "https://lhnetworks.nl/",
+     "source_name": "example-vendor",
+     "url": "https://example.nl/",
      "hashes": {
       "SHA-256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
      }
@@ -730,8 +730,8 @@
    "confidence": 80,
    "external_references": [
     {
-     "source_name": "lh-networks",
-     "url": "https://lhnetworks.nl/",
+     "source_name": "example-vendor",
+     "url": "https://example.nl/",
      "hashes": {
       "SHA-256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
      }
@@ -796,8 +796,8 @@
    "confidence": 80,
    "external_references": [
     {
-     "source_name": "lh-networks",
-     "url": "https://lhnetworks.nl/",
+     "source_name": "example-vendor",
+     "url": "https://example.nl/",
      "hashes": {
       "SHA-256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
      }
@@ -829,8 +829,8 @@
    "confidence": 80,
    "external_references": [
     {
-     "source_name": "lh-networks",
-     "url": "https://lhnetworks.nl/",
+     "source_name": "example-vendor",
+     "url": "https://example.nl/",
      "hashes": {
       "SHA-256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
      }
@@ -868,8 +868,8 @@
    "confidence": 80,
    "external_references": [
     {
-     "source_name": "lh-networks",
-     "url": "https://lhnetworks.nl/",
+     "source_name": "example-vendor",
+     "url": "https://example.nl/",
      "hashes": {
       "SHA-256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
      }
@@ -970,8 +970,8 @@
    ],
    "external_references": [
     {
-     "source_name": "lh-networks",
-     "url": "https://lhnetworks.nl/",
+     "source_name": "example-vendor",
+     "url": "https://example.nl/",
      "hashes": {
       "SHA-256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
      }
@@ -1013,8 +1013,8 @@
    ],
    "external_references": [
     {
-     "source_name": "lh-networks",
-     "url": "https://lhnetworks.nl/",
+     "source_name": "example-vendor",
+     "url": "https://example.nl/",
      "hashes": {
       "SHA-256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
      }

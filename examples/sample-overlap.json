@@ -13,7 +13,7 @@
    "sectors": [
     "technology"
    ],
-   "contact_information": "https://lhnetworks.nl"
+   "contact_information": "https://www.lhnetworks.nl"
   },
   {
    "type": "identity",
@@ -26,7 +26,7 @@
    "sectors": [
     "technology"
    ],
-   "contact_information": "https://lhnetworks.nl"
+   "contact_information": "https://example.nl"
   },
   {
    "type": "indicator",
@@ -111,12 +111,12 @@
   {
    "type": "domain-name",
    "spec_version": "2.1",
-   "id": "domain-name--c058ac19-e5bc-59eb-8ddb-ba54d88a6f98",
+   "id": "domain-name--0c66af62-573c-5d8d-9b03-ec1d245fcaf2",
    "x_case": "sco-dup-det",
    "object_marking_refs": [
     "marking-definition--34098fce-860f-48ae-8e50-ebd3cc5e41da"
    ],
-   "value": "dup.lhnetworks.nl"
+   "value": "dup.example.nl"
   },
   {
    "type": "domain-name",
@@ -126,7 +126,7 @@
    "object_marking_refs": [
     "marking-definition--34098fce-860f-48ae-8e50-ebd3cc5e41da"
    ],
-   "value": "dup.lhnetworks.nl"
+   "value": "dup.example.nl"
   },
   {
    "type": "indicator",
@@ -204,12 +204,12 @@
   {
    "type": "url",
    "spec_version": "2.1",
-   "id": "url--98475c99-b7ac-5e8b-83f9-c01d08e5eef4",
+   "id": "url--559c6870-e319-5488-9059-851e4a532e22",
    "x_case": "neg-sco-author-a",
    "object_marking_refs": [
     "marking-definition--34098fce-860f-48ae-8e50-ebd3cc5e41da"
    ],
-   "value": "https://lhnetworks.nl/a",
+   "value": "https://example.nl/a",
    "x_opencti_created_by_ref": "identity--b3a50a08-1330-4028-a1c6-e3364953009b"
   },
   {
@@ -220,7 +220,7 @@
    "object_marking_refs": [
     "marking-definition--34098fce-860f-48ae-8e50-ebd3cc5e41da"
    ],
-   "value": "https://lhnetworks.nl/a",
+   "value": "https://example.nl/a",
    "x_opencti_created_by_ref": "identity--d6c78d9c-8685-4664-aece-2d023c6e96b8"
   },
   {

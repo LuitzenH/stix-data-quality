@@ -502,7 +502,7 @@ python3 tests/generate_datasets.py large /tmp/large.json.gz 200000
 python3 tests/generate_datasets.py compare /tmp/a.json /tmp/b.json
 ```
 
-The test data uses *LH Networks B.V.* as its author identity.
+The test data uses *LH Networks B.V.* as its author identity. All indicator values, domains and URLs in the test data are fictional (`example.nl` and similar); the IP addresses are public-looking on purpose, because documentation ranges are reported as non-public.
 
 ## Limitations
 
@@ -556,4 +556,4 @@ See [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## License
 
-BSD 3-Clause, see [LICENSE](LICENSE). This is the license of the OASIS STIX validator and other OASIS CTI Open Repositories. Copyright © 2026 LH Networks B.V.
+BSD 3-Clause, see [LICENSE](LICENSE). This is the license of the OASIS STIX validator and other OASIS CTI Open Repositories. Copyright © 2026 [LH Networks B.V.](https://www.lhnetworks.nl).

@@ -27,6 +27,10 @@ dependencies = [
     "pycountry>=22.0",
 ]
 
+[project.urls]
+Homepage = "https://github.com/LuitzenH/stix-data-quality"
+"LH Networks B.V." = "https://www.lhnetworks.nl"
+
 [project.optional-dependencies]
 lang = ["py3langid>=0.3"]
 test = ["pytest>=7"]

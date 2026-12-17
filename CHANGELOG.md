@@ -2,6 +2,12 @@
 
 ## 3.7.0 - unreleased
 
+- Test and example data: fictional domains and URLs (`example.nl`) instead of
+  `lhnetworks.nl` as indicator and observable values, and fictional CVE ids
+  (`CVE-2099-...`); deterministic SCO ids in the samples recomputed for the new values.
+  The author identity stays *LH Networks B.V.*, now with `https://www.lhnetworks.nl`.
+  Regression on the sample datasets (tools/compare_summaries.py): unchanged.
+- README and pyproject.toml link to https://www.lhnetworks.nl.
 - Language check covers all prose in a STIX file, on every object type: besides
   descriptions, note content/abstract, opinion explanations and external reference
   descriptions it now checks `campaign.objective`, `goals` of intrusion sets and threat

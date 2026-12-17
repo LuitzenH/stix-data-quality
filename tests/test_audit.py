@@ -112,9 +112,9 @@ def make_misp_repo(root):
     lists = {
         "public-dns-v4": ("cidr", ["8.8.8.0/24"]),
         "google": ("hostname", ["google.com"]),
-        "exact-only": ("string", ["exact.lhnetworks.nl"]),
+        "exact-only": ("string", ["exact.example.nl"]),
         "fragments": ("substring", ["/tracking-pixel/"]),
-        "patterns": ("regex", [r"^cdn\d+\.lhnetworks\.nl$"]),
+        "patterns": ("regex", [r"^cdn\d+\.example\.nl$"]),
         "tor-exit-nodes": ("cidr", ["185.220.101.0/24"]),
         "demo-scanning": ("cidr", ["198.20.69.0/24"]),
     }
@@ -146,10 +146,10 @@ def test_misp_types_and_list_names(tmp_path):
     json.dump(wl_bundle([
         "[ipv4-addr:value = '8.8.8.8']",                          # cidr
         "[domain-name:value = 'mail.google.com']",                # hostname incl. subdomain
-        "[domain-name:value = 'exact.lhnetworks.nl']",            # string, exact
-        "[domain-name:value = 'sub.exact.lhnetworks.nl']",        # string must NOT match subdomain
-        "[url:value = 'https://lhnetworks.nl/tracking-pixel/1']",  # substring on full URL
-        "[domain-name:value = 'cdn42.lhnetworks.nl']",            # regex
+        "[domain-name:value = 'exact.example.nl']",               # string, exact
+        "[domain-name:value = 'sub.exact.example.nl']",           # string must NOT match subdomain
+        "[url:value = 'https://example.nl/tracking-pixel/1']",    # substring on full URL
+        "[domain-name:value = 'cdn42.example.nl']",               # regex
         "[ipv4-addr:value = '185.220.101.5']",                    # tor list
     ]), open(data, "w"))
     _, rows, _ = run_audit(tmp_path, data, extra=("--warninglist", str(repo / "lists"),
@@ -158,7 +158,7 @@ def test_misp_types_and_list_names(tmp_path):
     assert len(msgs) == 6, msgs
     assert any("'public-dns-v4'" in m for m in msgs)
     assert any("mail.google.com" in m and "'google'" in m for m in msgs)
-    assert any("exact.lhnetworks.nl" in m and "'exact-only'" in m and "sub." not in m for m in msgs)
+    assert any("exact.example.nl" in m and "'exact-only'" in m and "sub." not in m for m in msgs)
     assert any("'fragments'" in m for m in msgs)
     assert any("'patterns'" in m for m in msgs)
     assert any("'tor-exit-nodes'" in m for m in msgs)
@@ -324,8 +324,8 @@ def test_deterministic_sco_ids_match_spec_examples():
     from stix_data_quality.overlap import expected_sco_id
     # computed independently in the test generator (same STIX 2.1 section 2.9 rule)
     for kind, props in (("ipv4-addr", {"value": "8.8.8.8"}),
-                        ("domain-name", {"value": "lhnetworks.nl"}),
-                        ("url", {"value": "https://lhnetworks.nl/ä"})):
+                        ("domain-name", {"value": "example.nl"}),
+                        ("url", {"value": "https://example.nl/ä"})):
         expected = gen.det_id(kind, props)
         assert expected_sco_id({"type": kind, **props})[0] == expected
     # file: MD5 is preferred over SHA-256 for the ID
@@ -1022,7 +1022,7 @@ def test_language_text_cleaning():
     from stix_data_quality.language import clean_text, long_enough
     text = ("See https://example.org/a/b and hxxp://bad[.]example/x, 198.51.100.7, "
             "d41d8cd98f00b204e9800998ecf8427f, indicator--6f1c2a7e-3b9d-4c51-8a0e-2d7f4b9c1e03, "
-            "CVE-2024-12345, T1566.001, C:\\Windows\\System32\\cmd.exe and `rm -rf /tmp/x`")
+            "CVE-2099-12345, T1566.001, C:\\Windows\\System32\\cmd.exe and `rm -rf /tmp/x`")
     cleaned = clean_text(text)
     for noise in ("example.org", "198.51", "d41d8", "indicator--", "CVE-", "T1566", "System32", "rm -rf"):
         assert noise not in cleaned, (noise, cleaned)
